@@ -1,6 +1,6 @@
 {
   "schema": "wnp-watch-source-index/v1",
-  "collected_at_utc": "2026-11-28T12:55:37.986096Z",
+  "collected_at_utc": "2026-11-28T22:28:50.162973Z",
   "assessment_status": "SOURCE_COLLECTION_ONLY; NO WEATHER CLEARANCE",
   "regions": [
     "prd",
@@ -11,10 +11,10 @@
   "payload": {
     "relative_path": "latest.json.gz",
     "encoding": "gzip",
-    "sha256": "01cc72601a9b0462ec2836e0908b0fd239296a20997057280fbf41be82d99ba4",
-    "uncompressed_bytes": 38907488,
-    "compressed_sha256": "0588aacbea3998f97ff188a57ac19f29f88e097fac553a5176024ed9c1dbc323",
-    "compressed_bytes": 663557
+    "sha256": "dda185cbadb4dc752f97831c4223049c36b5e8abfb7be1f4ded239f437db726e",
+    "uncompressed_bytes": 45909416,
+    "compressed_sha256": "7c46bfb5228300e92d0575ba805fbbdc5e775fe10f5bb52fdf515c3db592a9b5",
+    "compressed_bytes": 822863
   },
   "jtwc": {
     "status": "advisory_timestamp_checked",
@@ -25,11 +25,11 @@
   "ecmwf_ifs_track_inventory": {
     "2026-11-28T12:00:00Z": {
       "enfo": {
-        "status": "PENDING",
+        "status": "available",
         "cycle_utc": "2026-11-28T12:00:00Z"
       },
       "oper": {
-        "status": "PENDING",
+        "status": "available",
         "cycle_utc": "2026-11-28T12:00:00Z"
       }
     },
@@ -55,17 +55,17 @@
     }
   },
   "ecmwf_aifs_ens_track_inventory": {
-    "2026-11-28T12:00:00Z": {
+    "2026-11-28T18:00:00Z": {
       "status": "PENDING",
+      "cycle_utc": "2026-11-28T18:00:00Z"
+    },
+    "2026-11-28T12:00:00Z": {
+      "status": "available",
       "cycle_utc": "2026-11-28T12:00:00Z"
     },
     "2026-11-28T06:00:00Z": {
       "status": "available",
       "cycle_utc": "2026-11-28T06:00:00Z"
-    },
-    "2026-11-28T00:00:00Z": {
-      "status": "available",
-      "cycle_utc": "2026-11-28T00:00:00Z"
     }
   },
   "publication": {
@@ -73,9 +73,9 @@
     "event": "schedule",
     "repository": "c933103/weather",
     "workflow": ".github/workflows/wnp-watch-sources.yml",
-    "run_id": "46147039849",
+    "run_id": "46196838461",
     "run_attempt": "1",
     "collector_commit": "a3061ee386cef1d40bf747c7c1fb197190b44504",
-    "run_url": "https://github.com/c933103/weather/actions/runs/46147039849/attempts/1"
+    "run_url": "https://github.com/c933103/weather/actions/runs/46196838461/attempts/1"
   }
 }
