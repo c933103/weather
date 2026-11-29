@@ -254,7 +254,9 @@ def check_products(products, latest):
             # These are mechanical checks only: the explicit unverified line
             # is a valid shape, not a valid official cyclone assessment.
             summary = lines[:-1] if lines and lines[-1].startswith('熱帯擾乱（JTWC・北西太平洋）：') else lines
-            if summary not in (['熱帯低気圧：なし'], ['熱帯低気圧：JTWCの情報を確認できず']):
+            if summary not in (['熱帯低気圧：なし'],
+                               ['熱帯低気圧（JTWC）：なし'],
+                               ['熱帯低気圧：JTWCの情報を確認できず']):
                 if pipe_rows < 2:
                     problems.append(f'only {pipe_rows} pipe rows')
                 if '名称' not in text:

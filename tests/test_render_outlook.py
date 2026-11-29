@@ -98,6 +98,10 @@ class RenderOutlookTests(unittest.TestCase):
                                  point('2026-11-08T09:00:00Z', 34.8, 138.4))}}
         t3, t4 = render_outlook(raw(), calculated(cyclone_watch=cw))
         self.assertTrue(t3.startswith('熱帯低気圧（JTWC）：なし'))
+        with tempfile.TemporaryDirectory() as tmp:
+            latest = Path(tmp)
+            (latest / 'table3.md').write_text(t3, encoding='utf-8')
+            self.assertEqual(check_products({}, latest)['table3']['status'], 'ok')
         self.assertIn('HTTP 404', t4)
         rows = {line.split('|')[1].strip(): line for line in t4.splitlines()[2:]}
         self.assertIn('確認できた予報点に300km以内の中心なし', rows['IFS中心・香港'])
@@ -115,6 +119,18 @@ class RenderOutlookTests(unittest.TestCase):
         self.assertEqual(t4.count('中心の接近は判定できず'), 4)
         self.assertEqual(t4.count('enfo：ファイル未公開'), 4)
         self.assertNotIn('70W', t4)
+
+    def test_table3_rejects_invalid_quiet_summary(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            latest = Path(tmp)
+            table = latest / 'table3.md'
+            for text in ('熱帯低気圧（JTWC）：確認中\n',
+                         '熱帯低気圧（JTWC）：なし<br>\n',
+                         '熱帯低気圧（JTWC）：なし\n予期しない本文\n',
+                         '熱帯擾乱（JTWC・北西太平洋）：なし\n'):
+                with self.subTest(text=text):
+                    table.write_text(text, encoding='utf-8')
+                    self.assertEqual(check_products({}, latest)['table3']['status'], 'invalid')
 
     def test_table3_reads_the_current_warning(self):
         t3, _t4 = render_outlook(raw(), calculated())
