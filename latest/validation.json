@@ -1,7 +1,7 @@
 {
   "schema": "east_asia_weather_validation_v1",
-  "generated_at_utc": "2026-11-29T01:13:52.746520+00:00",
-  "target_date_jst": "2026-11-29",
+  "generated_at_utc": "2026-11-30T01:56:36.692562+00:00",
+  "target_date_jst": "2026-11-30",
   "cities": {
     "Hong Kong": {
       "temperature": {
@@ -226,7 +226,7 @@
       },
       "official_warning": {
         "status": "ok",
-        "detail": "3 exact-area official alerts; zero is a current warning snapshot, not a 24h safety forecast"
+        "detail": "2 exact-area official alerts; zero is a current warning snapshot, not a 24h safety forecast"
       }
     },
     "Takamatsu": {
@@ -299,8 +299,8 @@
         "detail": "pollen state (in season / out of season / not yet published / unavailable) must be read from the source itself; none of these states is a zero"
       },
       "official_warning": {
-        "status": "ok",
-        "detail": "2 exact-area official alerts; zero is a current warning snapshot, not a 24h safety forecast"
+        "status": "caution",
+        "detail": "municipal warning applicability: caution; R8 JSON is per-phenomenon latest history, not a current full municipal snapshot; issue times can be old for ongoing event-driven warnings"
       }
     }
   },
@@ -373,18 +373,16 @@
       "Urban inundation warning/risk feeds still need independent city-specific validation; rainfall and GloFAS point discharge alone do not establish inundation depth.",
       "Weathernews pollen numeric arrays were retrieved, but the public pages are closed for spring-season preparation; operational applicability remains unverified.",
       "Regional 3x3 sample grids provide actual 384h mean/spread guidance; official cyclone tracks and warnings must be combined with the grid at 06:00. The grid alone is not complete spatial cyclone coverage.",
-      "wra/inundation_warning: request failed (403)",
       "wra/river_level_warning: request failed (403)",
+      "wra/inundation_warning: request failed (403)",
       "ecmwf/cyclone_product: request failed (404)"
     ],
-    "products_invalid": [
-      "table3"
-    ]
+    "products_invalid": []
   },
   "products": {
     "chart": {
       "status": "ok",
-      "detail": "PNG signature ok, 299776 bytes"
+      "detail": "PNG signature ok, 319918 bytes"
     },
     "chart_svg": {
       "status": "ok",
@@ -392,7 +390,7 @@
     },
     "chart_aifs": {
       "status": "ok",
-      "detail": "PNG signature ok, 301688 bytes"
+      "detail": "PNG signature ok, 298448 bytes"
     },
     "chart_aifs_svg": {
       "status": "ok",
@@ -407,8 +405,8 @@
       "detail": "7 pipe rows; shape ok; no <br>"
     },
     "table3": {
-      "status": "invalid",
-      "detail": "only 0 pipe rows; cyclone header 名称 absent"
+      "status": "ok",
+      "detail": "0 pipe rows; shape ok; no <br>"
     },
     "table4": {
       "status": "ok",
