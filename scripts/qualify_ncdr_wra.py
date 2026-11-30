@@ -2,6 +2,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
+import argparse
 import math
 import json
 import re
@@ -17,6 +18,13 @@ ACTIVE = f"{ROOT}/webapi/RssAtomFeeds.ashx"
 ARCHIVE = f"{ROOT}/webapi/RssAtomFeed.ashx?AlertType=8"
 TAIPEI = f"{ROOT}/webapi/RssAtomFeed.ashx?County={quote('臺北市')}"
 CAP_PATH = re.compile(r"/Capstorage/WRA/(\d{4})/Flood/(WRA_FloodWarn_\d{14}_\d{4})\.cap")
+HIGH_WATER_CAP_PATH = re.compile(r"/Capstorage/WRA/(\d{4})/highWater/(WRA_WaterLevelWarn_\d{14}_\d{4})\.cap")
+HIGH_WATER_ARCHIVE = f"{ROOT}/webapi/RssAtomFeed.ashx?AlertType=11"
+HIGH_WATER_FIXED = (
+    "WRA_WaterLevelWarn_20261023220900_0000",  # Taipei Datong, L3
+    "WRA_WaterLevelWarn_20261023222900_0000",  # cancellation of the above
+    "WRA_WaterLevelWarn_20261023232900_0000",  # New Taipei, not Taipei City
+)
 ATOM = "{http://www.w3.org/2005/Atom}"
 CAP = "{urn:oasis:names:tc:emergency:cap:1.2}"
 MAX_BYTES = 2_000_000
@@ -38,9 +46,10 @@ def clock(value):
     return parsed
 
 
-def cap_url(url):
+def cap_url(url, *, high_water=False):
     p = urlsplit(url)
-    return CAP_PATH.fullmatch(p.path) if (
+    path = HIGH_WATER_CAP_PATH if high_water else CAP_PATH
+    return path.fullmatch(p.path) if (
         p.scheme == "https" and p.netloc == HOST and not p.query and not p.fragment
     ) else None
 
@@ -54,7 +63,7 @@ def xml(data, root_tag):
     return root
 
 
-def parse_atom(data, now):
+def parse_atom(data, now, *, high_water=False):
     root = xml(data, ATOM + "feed")
     updated = clock(root.findtext(ATOM + "updated", ""))
     wra_urls = {}
@@ -62,7 +71,7 @@ def parse_atom(data, now):
     for entry in entries:
         for link in entry.findall(ATOM + "link"):
             url = link.get("href", "")
-            match = cap_url(url)
+            match = cap_url(url, high_water=high_water)
             if link.get("rel") == "alternate" and match:
                 wra_urls[match[2]] = url
     age = now - updated
@@ -76,8 +85,11 @@ def named(node, tag):
             for p in node.findall(CAP + tag)]
 
 
-def parse_cap(data, url):
-    match = cap_url(url)
+def parse_cap(data, url, *, high_water=False):
+    match = cap_url(url, high_water=high_water)
+    event_code = "highWater" if high_water else "Flood"
+    id_prefix = "WRA_WaterLevelWarn" if high_water else "WRA_FloodWarn"
+    levels = {"一級警戒", "二級警戒", "三級警戒"} if high_water else {"一級警戒", "二級警戒"}
     if not match:
         raise ValueError("unexpected WRA CAP URL")
     root = xml(data, CAP + "alert")
@@ -88,20 +100,20 @@ def parse_cap(data, url):
         raise ValueError("unexpected CAP identity, issuer, or publication status")
     mode = field("msgType")
     if mode not in {"Alert", "Update", "Cancel"}:
-        raise ValueError("unexpected flood CAP message type")
+        raise ValueError("unexpected WRA CAP message type")
     sent = clock(field("sent"))
     refs = set()
     for ref in field("references").split():
         sender, identifier, issued = ref.split(",", 2)
         issued = clock(issued)
-        if sender != SENDER or not re.fullmatch(r"WRA_FloodWarn_\d{14}_\d{4}", identifier) or issued >= sent:
+        if sender != SENDER or not re.fullmatch(rf"{id_prefix}_\d{{14}}_\d{{4}}", identifier) or issued >= sent:
             raise ValueError("invalid CAP reference")
         refs.add((identifier, issued))
     if mode in {"Update", "Cancel"} and not refs:
         raise ValueError("missing CAP lifecycle reference")
     rows, recognized = [], False
     for info in root.findall(CAP + "info"):
-        if (EVENT, "Flood") not in named(info, "eventCode"):
+        if (EVENT, event_code) not in named(info, "eventCode"):
             continue
         recognized = True
         if mode == "Cancel":
@@ -109,16 +121,17 @@ def parse_cap(data, url):
         start = clock(info.findtext(CAP + "effective", ""))
         end = clock(info.findtext(CAP + "expires", ""))
         level = dict(named(info, "parameter")).get("severity_level")
-        if end <= start or level not in {"一級警戒", "二級警戒"}:
+        if end <= start or level not in levels:
             raise ValueError("invalid WRA validity interval or severity")
         for area in info.findall(CAP + "area"):
             for key, code in named(area, "geocode"):
                 if key == "Taiwan_Geocode_103" and code in DISTRICTS:
                     rows.append({"district": area.findtext(CAP + "areaDesc", ""), "geocode": code,
                                  "level": level, "effective": start, "expires": end,
-                                 "meaning": "conditional inundation warning", "source_url": url})
+                                 "meaning": ("river high-water warning" if high_water else
+                                             "conditional inundation warning"), "source_url": url})
     if not recognized:
-        raise ValueError("missing WRA Flood event code")
+        raise ValueError(f"missing WRA {event_code} event code")
     return {"key": (field("identifier"), sent), "type": mode, "refs": refs, "rows": rows}
 
 
@@ -148,8 +161,9 @@ def retry_delay(value, now):
     return max(1, delay) if delay <= 60 else None
 
 
-def get(url, *, is_cap=False):
-    if (is_cap and not cap_url(url)) or (not is_cap and url not in {ACTIVE, ARCHIVE, TAIPEI}):
+def get(url, *, is_cap=False, high_water=False):
+    feeds = {ACTIVE, HIGH_WATER_ARCHIVE} if high_water else {ACTIVE, ARCHIVE, TAIPEI}
+    if (is_cap and not cap_url(url, high_water=high_water)) or (not is_cap and url not in feeds):
         raise ValueError("unexpected source URL")
     for attempt in range(2):
         try:
@@ -220,5 +234,48 @@ def main():
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 
+def qualify_high_water():
+    """Check real published warnings, not gauge observations or production coverage."""
+    feeds = {}
+    for label, url in (("active", ACTIVE), ("high_water_archive", HIGH_WATER_ARCHIVE)):
+        data, transport = get(url, high_water=True)
+        summary = parse_atom(data, clock(transport["fetched_utc"]), high_water=True)
+        feeds[label] = {**transport, **summary}
+
+    def fetch_cap(url):
+        payload, _ = get(url, is_cap=True, high_water=True)
+        return parse_cap(payload, url, high_water=True)
+
+    fixed_urls = [f"{ROOT}/Capstorage/WRA/2026/highWater/{key}.cap" for key in HIGH_WATER_FIXED]
+    alert, cancel, other = map(fetch_cap, fixed_urls)
+    before = taipei_as_of([cancel, other, alert], clock("2026-10-23T22:28:59+08:00"))
+    after = taipei_as_of([cancel, other, alert], clock("2026-10-23T22:29:00+08:00"))
+    if ([m["type"] for m in (alert, cancel, other)] != ["Alert", "Cancel", "Alert"] or
+            alert["key"] not in cancel["refs"] or other["rows"] or len(before) != 1 or after or
+            before[0]["geocode"] != "6300600" or before[0]["level"] != "三級警戒" or
+            before[0]["expires"] - before[0]["effective"] != timedelta(hours=3)):
+        raise ValueError("historical high-water jurisdiction or lifecycle did not verify")
+
+    live = feeds["active"]
+    active_urls = list(live["wra_urls"].values())
+    sampled = active_urls[:4] if live["fresh"] else []
+    validated = list(map(fetch_cap, sampled))
+    current_rows = taipei_as_of(validated, datetime.now(timezone.utc))
+    print(json.dumps({
+        "rule": "issuer CAP highWater, never station gauge or urban Flood",
+        "historical_taipei_level": before[0]["level"],
+        "historical_cancellation_verified": True,
+        "historical_outside_taipei_excluded": True,
+        "feeds": feeds,
+        "active_sample_validated": len(validated),
+        "active_sample_taipei_districts": sorted({row["geocode"] for row in current_rows}),
+        "qualification": "evidence_only_not_live_coverage",
+        "forecast_reporting_enabled": False,
+    }, ensure_ascii=False, indent=2))
+
+
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--high-water", action="store_true", help="qualify the separate river CAP source")
+    args = parser.parse_args()
+    (qualify_high_water if args.high_water else main)()

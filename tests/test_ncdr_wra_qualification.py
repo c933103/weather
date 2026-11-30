@@ -83,3 +83,45 @@ class TestNcdr(unittest.TestCase):
         self.assertEqual(retry_delay(None, now), 20)
         self.assertIsNone(retry_delay("120", now))
         self.assertIsNone(retry_delay("invalid", now))
+
+
+class TestHighWater(unittest.TestCase):
+    def river(self, hour, **kwargs):
+        raw, url = fixture(hour, event="highWater", **kwargs)
+        return (raw.replace(b"WRA_FloodWarn_", b"WRA_WaterLevelWarn_")
+                .replace("二級警戒".encode(), "三級警戒".encode()),
+                url.replace("/Flood/", "/highWater/").replace("WRA_FloodWarn_", "WRA_WaterLevelWarn_"))
+
+    def test_high_water_does_not_mix_with_flood_or_out_of_area(self):
+        payload, url = self.river(11)
+        alert = parse_cap(payload, url, high_water=True)
+        other = parse_cap(*self.river(12, code="6500600"), high_water=True)
+        self.assertEqual(other["rows"], [])
+        self.assertEqual(alert["rows"][0]["level"], "三級警戒")
+        self.assertEqual(alert["rows"][0]["meaning"], "river high-water warning")
+        with self.assertRaises(ValueError):
+            parse_cap(payload, url)
+        with self.assertRaises(ValueError):
+            parse_cap(payload.replace(b"highWater", b"Flood"), url, high_water=True)
+
+    def test_high_water_lifecycle_validity(self):
+        alert = parse_cap(*self.river(11), high_water=True)
+        update = parse_cap(*self.river(12, mode="Update", prior=alert["key"]), high_water=True)
+        cancel = parse_cap(*self.river(13, mode="Cancel", prior=update["key"]), high_water=True)
+        unordered = [cancel, alert, update]
+        row, = taipei_as_of(unordered, clock(T + "12:59:59+08:00"))
+        self.assertEqual(row["geocode"], "6300600")
+        self.assertFalse(taipei_as_of(unordered, clock(T + "13:00:00+08:00")))
+
+    def test_selects_separate_archive_links_and_reports_stale_timestamp(self):
+        _, url = self.river(11)
+        _, urban = fixture(11)
+        data = f"""<feed xmlns="http://www.w3.org/2005/Atom">
+          <updated>{T}11:00:00+08:00</updated>
+          <entry><link rel="alternate" href="{url}"/></entry>
+          <entry><link rel="alternate" href="{urban}"/></entry></feed>""".encode()
+        now = clock(T + "13:00:00+08:00")
+        summary = parse_atom(data, now, high_water=True)
+        self.assertFalse(summary["fresh"])
+        self.assertEqual(list(summary["wra_urls"].values()), [url])
+        self.assertEqual(list(parse_atom(data, now)["wra_urls"].values()), [urban])
