@@ -1,4 +1,5 @@
 from datetime import timedelta
+from http.client import IncompleteRead
 from pathlib import Path
 import sys
 import unittest
@@ -81,3 +82,16 @@ class TestRelay(unittest.TestCase):
         self.assertEqual([c.args[0] for c in get.call_args_list], [ACTIVE, self.url])
         self.assertTrue(all(c.kwargs['socket_timeout'] == 8 and c.kwargs['max_backoff'] == 10
                             for c in get.call_args_list))
+
+    def test_partial_feed_or_cap_transport_failure_stays_unavailable(self):
+        snap = self.snapshot((self.raw, self.url))
+        stamp = {'fetched_utc': snap['fetched_at_utc']}
+        feed = (snap['response']['feed_xml'].encode(), stamp)
+        for exc in (ConnectionResetError('fixture reset'), IncompleteRead(b'', 4)):
+            for outcomes in ([exc], [feed, exc]):
+                with self.subTest(exc=type(exc), phase=len(outcomes)):
+                    with patch('ncdr_river_relay.get', side_effect=outcomes):
+                        result = collect_wra_river_relay()
+                    self.assertFalse(result['ok'])
+                    self.assertIsNone(result['response'])
+                    self.assertEqual(result['error']['code'], 'NCDR_RIVER_NOT_QUALIFIED')

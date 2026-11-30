@@ -1,6 +1,7 @@
 """Positive-only fallback for WRA river alerts, without asserting feed coverage."""
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
+from http.client import HTTPException
 from xml.etree.ElementTree import ParseError
 
 from qualify_ncdr_wra import ACTIVE, clock, get, parse_atom, parse_cap, taipei_as_of
@@ -36,7 +37,7 @@ def collect_wra_river_relay():
         with ThreadPoolExecutor(max_workers=MAX_CAPS) as pool:
             caps = dict(pool.map(fetch, urls))
         out.update(ok=True, response={"feed_xml": feed.decode("utf-8"), "caps": caps})
-    except (RuntimeError, ValueError, TypeError, ParseError) as exc:
+    except (OSError, HTTPException, RuntimeError, ValueError, TypeError, ParseError) as exc:
         out["error"] = {"code": "NCDR_RIVER_NOT_QUALIFIED", "message": str(exc)[:300]}
     return out
 

@@ -1053,7 +1053,13 @@ def collect(day, out):
     from ncdr_river_relay import SOURCE_KEY, collect_wra_river_relay
     primary_wra = root['sources'].get('wra/river_level_warning')
     if primary_wra is not None and parse_wra_kml(primary_wra, 'river_level')['status'] not in ('ready', 'caution'):
-        relay = collect_wra_river_relay()
+        try:
+            relay = collect_wra_river_relay()
+        except Exception as exc:
+            # An optional alert relay must not interrupt the four-city collection.
+            relay = {'ok': False, 'http_status': None, 'response': None,
+                     'fetched_at_utc': iso_now(),
+                     'error': {'code': 'NCDR_RIVER_ADAPTER_ERROR', 'message': str(exc)[:300]}}
         root['sources'][SOURCE_KEY] = relay
         print(json.dumps({'source': SOURCE_KEY, 'http': relay['http_status'], 'ok': relay['ok']}), flush=True)
     # A live official Atom feed is an independent fallback for stale bosai JSON.
