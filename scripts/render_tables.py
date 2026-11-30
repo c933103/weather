@@ -243,9 +243,15 @@ def _tokki_floor(c, digest, official=None):
             if isinstance(water, dict):
                 for warning in water.get('warnings') or []:
                     level = warning.get('level')
-                    tokens.append(f"{label}{level}級警戒" if level else f"{label}警戒・級別未確認")
+                    text = f"{label}{level}級警戒" if level else f"{label}警戒・級別未確認"
+                    if warning.get('source') == 'ncdr/wra_river_active_relay':
+                        text += '（NCDR中継）'
+                    tokens.append(text)
                 if water.get('status') != 'ready':
-                    tokens.append(f"{label}情報未検証")
+                    if water.get('source') == 'ncdr/wra_river_active_relay':
+                        tokens.append(f"{label}警戒の網羅性未検証")
+                    else:
+                        tokens.append(f"{label}情報未検証")
     return '・'.join(dict.fromkeys(tokens)) if tokens else '無'
 
 

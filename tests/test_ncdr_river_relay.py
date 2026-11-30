@@ -1,0 +1,83 @@
+from datetime import timedelta
+from pathlib import Path
+import sys
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+from ncdr_river_relay import ACTIVE, SOURCE_KEY, collect_wra_river_relay, positive_taipei_warnings
+from official_hazards import summarize
+from qualify_ncdr_wra import clock, parse_cap
+from render_tables import _tokki_floor
+import test_ncdr_wra_qualification as qualification
+
+T = qualification.T
+
+
+class TestRelay(unittest.TestCase):
+    def setUp(self):
+        self.now = clock(T + '11:15:00+08:00')
+        self.raw, self.url = qualification.TestHighWater().river(11)
+        self.alert = parse_cap(self.raw, self.url, high_water=True)
+
+    def snapshot(self, *pairs, stamp=None):
+        updated = (stamp or self.now).isoformat()
+        links = ''.join(f'<entry><link rel="alternate" href="{url}"/></entry>'
+                        for _, url in pairs)
+        feed = f'<feed xmlns="http://www.w3.org/2005/Atom"><updated>{updated}</updated>{links}</feed>'
+        return {'ok': True, 'url': ACTIVE, 'fetched_at_utc': self.now.isoformat(),
+                'response': {'feed_xml': feed, 'caps': {url: raw.decode() for raw, url in pairs}}}
+
+    def summary(self, relay, primary=None):
+        sources = {SOURCE_KEY: relay, 'wra/river_level_warning': primary}
+        return summarize(sources, self.now.isoformat(),
+                         (self.now + timedelta(days=1)).isoformat())
+
+    def test_verified_alert_is_positive_only_caution_with_provenance(self):
+        relay = self.snapshot((self.raw, self.url))
+        row, = positive_taipei_warnings(relay, self.now)
+        self.assertEqual((row['level'], row['source'], row['source_url']), ('三', SOURCE_KEY, self.url))
+        taipei = self.summary(relay)['cities']['taipei']
+        self.assertEqual(taipei['river_level']['status'], 'caution')
+        self.assertEqual(taipei['river_level']['warnings'], [row])
+        self.assertEqual(taipei['urban_inundation']['status'], 'missing')
+        rendered = _tokki_floor({}, {}, taipei)
+        self.assertIn('河川水位三級警戒（NCDR中継）', rendered)
+        self.assertIn('河川水位警戒の網羅性未検証', rendered)
+
+    def test_quiet_stale_or_wrong_location_never_upgrades_missing(self):
+        ob = qualification.TestHighWater().river(11, code='6500600')
+        for sample in (self.snapshot(), self.snapshot(ob),
+                       self.snapshot((self.raw, self.url), stamp=self.now - timedelta(days=1))):
+            with self.subTest(sample=sample):
+                self.assertEqual(self.summary(sample)['cities']['taipei']['river_level'],
+                                 {'status': 'missing', 'warnings': []})
+
+    def test_complete_link_validation_and_cancellation(self):
+        original = (self.raw, self.url)
+        cancel = qualification.TestHighWater().river(12, mode='Cancel', prior=self.alert['key'])
+        complete = self.snapshot(original, cancel)
+        later = clock(T + '12:01:00+08:00')
+        complete['fetched_at_utc'] = later.isoformat()
+        complete['response']['feed_xml'] = complete['response']['feed_xml'].replace(
+            self.now.isoformat(), later.isoformat())
+        self.assertEqual(positive_taipei_warnings(complete, later), [])
+        del complete['response']['caps'][cancel[1]]
+        self.assertEqual(positive_taipei_warnings(complete, later), [])
+
+    def test_uses_unmodified_primary_when_ready(self):
+        relay = self.snapshot((self.raw, self.url))
+        primary = {'ok': True, 'response': '<kml><Folder><name>目前無水位警示</name></Folder></kml>'}
+        self.assertEqual(self.summary(relay, primary)['cities']['taipei']['river_level'],
+                         {'status': 'ready', 'warnings': []})
+
+    def test_fetches_only_safe_bounded_relay_and_never_archive(self):
+        snap = self.snapshot((self.raw, self.url))
+        stamp = {'fetched_utc': snap['fetched_at_utc']}
+        with patch('ncdr_river_relay.get', side_effect=[(snap['response']['feed_xml'].encode(), stamp),
+                                                       (self.raw, stamp)]) as get:
+            result = collect_wra_river_relay()
+        self.assertEqual(result['response'], snap['response'])
+        self.assertEqual([c.args[0] for c in get.call_args_list], [ACTIVE, self.url])
+        self.assertTrue(all(c.kwargs['socket_timeout'] == 8 and c.kwargs['max_backoff'] == 10
+                            for c in get.call_args_list))

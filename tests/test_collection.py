@@ -152,9 +152,13 @@ class ForecastRecoveryTests(unittest.TestCase):
                     with (patch('urllib.request.urlopen', side_effect=offline_get),
                           patch('collect.FORECAST_RETRY_COOLDOWN', (0, 0)),
                           patch('collect.time.sleep'), patch('coastal.collect_coastal', return_value={}),
+                          patch('ncdr_river_relay.collect_wra_river_relay',
+                                return_value={'http_status': None, 'ok': False, 'response': None}) as river_probe,
                           patch('collect.collect_tracks', return_value={'ok': False, 'status': 'unpublished'}),
                           contextlib.redirect_stdout(io.StringIO())):
                         raw = collect(day, out)
+                    river_probe.assert_called_once_with()
+                    self.assertFalse(raw["sources"]["ncdr/wra_river_active_relay"]["ok"])
                     manifest = json.loads((out / 'latest' / 'manifest.json').read_text())
 
                 self.assertEqual(manifest['target_date_jst'], day.isoformat())

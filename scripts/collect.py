@@ -1047,6 +1047,15 @@ def collect(day, out):
             root['sources'][name] = source
             print(json.dumps({'source': name, 'http': source.get('http_status'),
                               'status': source['status']}), flush=True)
+    # Leave a conclusive primary WRA result alone. When it is unavailable, capture
+    # the NCDR active relay as a separate source; do not replace the failed input.
+    from official_hazards import parse_wra_kml
+    from ncdr_river_relay import SOURCE_KEY, collect_wra_river_relay
+    primary_wra = root['sources'].get('wra/river_level_warning')
+    if primary_wra is not None and parse_wra_kml(primary_wra, 'river_level')['status'] not in ('ready', 'caution'):
+        relay = collect_wra_river_relay()
+        root['sources'][SOURCE_KEY] = relay
+        print(json.dumps({'source': SOURCE_KEY, 'http': relay['http_status'], 'ok': relay['ok']}), flush=True)
     # A live official Atom feed is an independent fallback for stale bosai JSON.
     entries = warning_feed_entries(root['sources']['jma/warning_feed'].get('response'))
     for region, label in [('tokyo', '東京都'), ('kagawa', '香川県')]:
