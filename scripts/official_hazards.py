@@ -323,6 +323,7 @@ def parse_wra_kml(source, kind):
 
 
 def summarize(sources, as_of_utc, window_end_utc):
+    from ncdr_river_relay import SOURCE_KEY, positive_taipei_warnings
     now, end = _time(as_of_utc), _time(window_end_utc)
     if now is None or end is None:
         raise ValueError("official hazard clock/window missing")
@@ -347,6 +348,12 @@ def summarize(sources, as_of_utc, window_end_utc):
             cwa = fallback
     urban = parse_wra_kml(sources.get("wra/inundation_warning"), "urban_inundation")
     river = parse_wra_kml(sources.get("wra/river_level_warning"), "river_level")
+    if river["status"] not in ("ready", "caution"):
+        relayed = positive_taipei_warnings(sources.get(SOURCE_KEY), now)
+        if relayed:
+            river = {**river, "primary_status": river["status"], "status": "caution",
+                     "source": SOURCE_KEY, "warnings": relayed, "taipei_applicability": True,
+                     "reason": "verified NCDR CAP positives only; primary coverage is still unavailable"}
     cwa_city = [x for x in cwa["warnings"] if x.get("applies_taipei")]
     cities["taipei"] = {
         "status": cwa["status"], "source": cwa["source"], "active": cwa_city,
@@ -354,7 +361,8 @@ def summarize(sources, as_of_utc, window_end_utc):
         "urban_inundation": {"status": urban["status"], "warnings": [
             x for x in urban["warnings"] if x.get("applies_taipei")]},
         "river_level": {"status": river["status"], "warnings": [
-            x for x in river["warnings"] if x.get("applies_taipei")]}}
+            x for x in river["warnings"] if x.get("applies_taipei")],
+            **({"source": river["source"]} if river.get("source") else {})}}
     return {"schema": "east_asia_official_hazards_v1",
             "as_of_utc": now.isoformat(), "window_end_utc": end.isoformat(),
             "cities": cities, "regional": {"cwa": cwa,

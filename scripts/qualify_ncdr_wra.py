@@ -161,7 +161,7 @@ def retry_delay(value, now):
     return max(1, delay) if delay <= 60 else None
 
 
-def get(url, *, is_cap=False, high_water=False):
+def get(url, *, is_cap=False, high_water=False, socket_timeout=10, max_backoff=60):
     feeds = {ACTIVE, HIGH_WATER_ARCHIVE} if high_water else {ACTIVE, ARCHIVE, TAIPEI}
     if (is_cap and not cap_url(url, high_water=high_water)) or (not is_cap and url not in feeds):
         raise ValueError("unexpected source URL")
@@ -170,7 +170,7 @@ def get(url, *, is_cap=False, high_water=False):
             with build_opener(NoRedirects()).open(Request(url, headers={
                     "User-Agent": "Weather NCDR qualification / c933103/weather",
                     "Accept": "application/atom+xml,application/cap+xml,application/xml,text/xml",
-            }), timeout=10) as response:
+            }), timeout=socket_timeout) as response:
                 mime = response.headers.get_content_type()
                 allowed = {"application/xml", "text/xml",
                            "application/cap+xml" if is_cap else "application/atom+xml"}
@@ -183,7 +183,7 @@ def get(url, *, is_cap=False, high_water=False):
         except HTTPError as error:
             with error:
                 delay = retry_delay(error.headers.get("Retry-After"), datetime.now(timezone.utc))
-                if error.code not in {429, 503} or attempt or delay is None:
+                if error.code not in {429, 503} or attempt or delay is None or delay > max_backoff:
                     raise RuntimeError(f"NCDR HTTP {error.code}: {url}") from None
                 print(f"NCDR HTTP {error.code} for {url}; retrying once after {delay}s", flush=True)
             time.sleep(delay)
