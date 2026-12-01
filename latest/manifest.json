@@ -1199,7 +1199,6 @@
   "products": {
     "calculation_ready": true,
     "chart_ready": true,
-    "chart_aifs_ready": true,
     "prepared_at_utc": "2026-12-01T20:52:49.994555+00:00",
     "execution": "local",
     "table1": {
@@ -1259,40 +1258,17 @@
       "bytes": 313504,
       "sha256": "5ff9750aa5fdd585da26e316de7ff13cac17ee23adddca9484ed774ea6cc14ec"
     },
-    "chart_aifs_coverage": {
-      "Tokyo Minato Ward": {
-        "high_days": 14,
-        "noon_to_noon_nights": 14,
-        "rendered_segments": 1,
-        "forecast_first_utc": "2026-12-01T00:00:00+00:00",
-        "forecast_last_utc": "2026-12-16T17:00:00+00:00",
-        "model": "ecmwf_aifs025_ensemble_mean"
-      },
-      "Hong Kong": {
-        "high_days": 14,
-        "noon_to_noon_nights": 14,
-        "rendered_segments": 1,
-        "forecast_first_utc": "2026-12-01T00:00:00+00:00",
-        "forecast_last_utc": "2026-12-16T17:00:00+00:00",
-        "model": "ecmwf_aifs025_ensemble_mean"
-      },
-      "emoji_composited": 28
-    },
-    "chart_aifs": {
-      "path": "latest/chart_aifs.png",
-      "bytes": 299945,
-      "sha256": "b3ec838989a5eb46bb72933cba7ad609284a62003cf97b2a468af67dfa7a3a4c"
-    },
-    "chart_aifs_svg": {
-      "path": "latest/chart_aifs.svg",
-      "bytes": 329946,
-      "sha256": "b075d3c263a66f6f8e6f0faeeef440348cb060c0449fb47254f2f0015c530152"
-    },
     "chart_recovery": {
       "execution": "local from checksum-verified published inputs",
       "source_data_commit": "08ec3066a7277792de83b43687858f7c8c045295",
       "renderer_commit": "e74569762671499b6cef42433ab4c4295e52da91",
-      "r_version": "4.5.0"
-    }
+      "r_version": "4.5.0",
+      "applies_to": [
+        "chart",
+        "chart_svg"
+      ]
+    },
+    "chart_aifs_ready": false,
+    "chart_aifs_error": "RuntimeError: R chart renderer failed: Fatal error: cannot open file '/home/hatch/workspace/weather-daily-report/fallback-2026-12-01/scripts/render_chart.R': No such file or directory"
   }
 }
