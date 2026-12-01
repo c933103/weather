@@ -1,0 +1,241 @@
+{
+  "source_commit": "de6ffefa668cd723c0b4456cb2b29174171a717b",
+  "source_path": "wnp-watch/latest.json.gz",
+  "raw_sha256": "98fd0673fe52acda49df3c6d1393e7a01fb7f236669900ac31e8c49821b953ec",
+  "zip_sha256": "5329056e9e108e77ca3544da039ded21efc0fdf1ef33c328bf278de3a3ac6dd2",
+  "source_collection_utc": "2026-12-01T06:46:40.607044Z",
+  "screen_method": "Approximate coastal rectangles, 15-min linear interpolation where source points <=6h apart; 250km centre proximity, NOT impact probability. Separate 1-50 perturbed members, 51 excluded. All available tracks screened; latest matched comparison window limited to 2026-12-15T00:00Z.",
+  "regions": {
+    "PRD": [
+      [
+        21.3,
+        23.7,
+        112.1,
+        115.5
+      ]
+    ],
+    "Taiwan": [
+      [
+        21.5,
+        25.8,
+        119,
+        122.5
+      ],
+      [
+        23.1,
+        24.2,
+        118,
+        119.5
+      ],
+      [
+        25.7,
+        26.4,
+        119.7,
+        120.6
+      ]
+    ],
+    "Luzon_Strait": [
+      [
+        18,
+        22,
+        119,
+        123.2
+      ]
+    ],
+    "Pacific_Belt": [
+      [
+        34.6,
+        36.2,
+        138.8,
+        141
+      ],
+      [
+        34,
+        35.6,
+        136.2,
+        139
+      ],
+      [
+        33.5,
+        35.5,
+        134.2,
+        136.9
+      ],
+      [
+        33.7,
+        35,
+        131.1,
+        134.6
+      ],
+      [
+        32.7,
+        34.2,
+        130,
+        131.8
+      ],
+      [
+        32.5,
+        34.5,
+        132,
+        135.1
+      ]
+    ],
+    "Ogasawara": [
+      [
+        26,
+        28,
+        141,
+        143
+      ]
+    ],
+    "Iwo_Volcano": [
+      [
+        24,
+        25.7,
+        140.7,
+        142.2
+      ]
+    ]
+  },
+  "ifs_ensemble": {
+    "init_utc": "2026-11-30T12:00:00Z",
+    "candidates": 13,
+    "represented_perturbed_ids": 50,
+    "hits": {
+      "PRD": [
+        11,
+        21,
+        24,
+        26,
+        28,
+        31,
+        32,
+        38
+      ],
+      "Taiwan": [
+        24,
+        31,
+        32
+      ],
+      "Luzon_Strait": [
+        31
+      ],
+      "Pacific_Belt": [
+        3
+      ],
+      "Ogasawara": [],
+      "Iwo_Volcano": []
+    },
+    "inside": {
+      "PRD": [
+        11,
+        31,
+        32
+      ],
+      "Taiwan": [
+        31
+      ]
+    },
+    "prior_cycle_hits": {
+      "PRD": [
+        26,
+        41
+      ],
+      "Taiwan": [
+        41
+      ],
+      "Luzon_Strait": [],
+      "Pacific_Belt": [
+        38,
+        43
+      ],
+      "Ogasawara": [],
+      "Iwo_Volcano": []
+    },
+    "nearest_km": {
+      "PRD": 0,
+      "Taiwan": 0,
+      "Luzon_Strait": 231.8,
+      "Pacific_Belt": 117.1,
+      "Ogasawara": 878.4,
+      "Iwo_Volcano": 1134.2
+    },
+    "examples": [
+      {
+        "region": "PRD",
+        "candidate": "70W",
+        "member": 11,
+        "time_jst": "2026-12-08T18:00:00+09:00",
+        "lat": 21.3,
+        "lon": 112.85,
+        "pressure_hpa": 999,
+        "wind_m_s": 19.6
+      },
+      {
+        "region": "Taiwan",
+        "candidate": "71W",
+        "member": 31,
+        "time_jst": "2026-12-08T20:45:00+09:00",
+        "lat": 23.96,
+        "lon": 118.04,
+        "pressure_hpa": 1001.1,
+        "wind_m_s": 23
+      },
+      {
+        "region": "Pacific_Belt",
+        "candidate": "70W",
+        "member": 3,
+        "time_jst": "2026-12-13T21:00:00+09:00",
+        "lat": 35.9,
+        "lon": 142.3,
+        "pressure_hpa": 1001,
+        "wind_m_s": 31.4
+      }
+    ]
+  },
+  "aifs_ensemble": {
+    "init_utc": "2026-12-01T00:00:00Z",
+    "candidates": 11,
+    "represented_perturbed_ids": 50,
+    "hits": {
+      "PRD": [
+        7,
+        24,
+        32,
+        38,
+        42
+      ],
+      "Taiwan": [
+        24
+      ],
+      "Luzon_Strait": [
+        24
+      ],
+      "Pacific_Belt": [
+        4
+      ],
+      "Ogasawara": [],
+      "Iwo_Volcano": []
+    },
+    "nearest_km": {
+      "PRD": 0,
+      "Taiwan": 182,
+      "Luzon_Strait": 227,
+      "Pacific_Belt": 122.7,
+      "Ogasawara": 667.8,
+      "Iwo_Volcano": 821.1
+    }
+  },
+  "ifs_deterministic": {
+    "init_utc": "2026-12-01T00:00:00Z",
+    "candidates": 2,
+    "nearest_prd_km": 504.6,
+    "nearest_prd_time_jst": "2026-12-08T09:00:00+09:00"
+  },
+  "limitations": [
+    "different IFS/AIFS initialization times; no same-cycle comparison",
+    "newer cycles unavailable",
+    "quadrant wind radius, local rainfall/marine and precise coastlines not validated",
+    "EC46 and 7-day pressure series missing"
+  ]
+}

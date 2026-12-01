@@ -1,0 +1,31 @@
+{
+  "schema": "agent-recovery-validation/v1",
+  "state": "partial",
+  "ready_for_latest": false,
+  "checks": {
+    "target_window": "24 timestamped hourly samples for each city",
+    "numeric_ranges": "verified arrays length 24, unit conversions, approximate formulas",
+    "rain": "source accumulation labeling/rounding not independently verified",
+    "gust_direction": "not substituted; missing where absent",
+    "tide": "selected extrema inside target window, official or identified CWA reprint",
+    "wnp": "ZIP and uncompressed payload SHA256 verified by container; regional centre screen only"
+  },
+  "missing": [
+    "fresh IFS/GFS/CAMS/EC46 city/regional datasets",
+    "51-member snowfall and 14-day chart data",
+    "full pressure forecast and previous same-hour changes",
+    "AQI/UV and gusts",
+    "STOFS/GloFAS/urban flood alerts and pollen/dust/fog screening",
+    "JMA R8 and Taiwan WRA live warning verification",
+    "raw proprietary third-party hourly arrays: redistribution authorization unverified",
+    "latest BUFR cycles and local 34kt/rain/marine footprints",
+    "main and AIFS charts"
+  ],
+  "collection_failure": {
+    "data_head_target": "2026-12-01",
+    "last_schedule_run_id": "46615632693",
+    "failure": "backup guard could not bind delayed run to 05:05 slot",
+    "local": "Git clone and direct numerical API DNS resolution failure; unable to run pinned collector",
+    "web": "Open-Meteo forecast/CAMS and ECMWF primary+AWS BUFR inaccessible"
+  }
+}

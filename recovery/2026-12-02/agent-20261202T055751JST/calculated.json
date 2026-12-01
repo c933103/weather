@@ -1,0 +1,162 @@
+{
+  "schema": "agent-recovery-calculated/v1",
+  "window_start_utc": "2026-12-01T21:00:00Z",
+  "window_end_utc": "2026-12-02T21:00:00Z",
+  "source_model": "alternative forecast providers, not IFS",
+  "method": {
+    "apparent": "Steadman approximation T+0.33e-0.7v-4, e hPa",
+    "wbgt": "Stull approximate wet bulb, 0.7Tw+0.3T, radiation not modeled",
+    "wind_chill": "standard valid only T<=10C and v>4.8km/h",
+    "precip": "max probability, total not claimed where interval convention unverified"
+  },
+  "cities": {
+    "hong_kong": {
+      "source": "https://www.timeanddate.com/weather/hong-kong/hong-kong/hourly",
+      "provider": "CustomWeather",
+      "source_updated": "2026-12-02T03:42:32+08:00",
+      "model_initialization": null,
+      "instantaneous_hours": 24,
+      "temperature_c": [
+        21.7,
+        26.1
+      ],
+      "apparent_temperature_c_approx": [
+        20.5,
+        28.1
+      ],
+      "wbgt_simple_c_approx": [
+        20,
+        22.7
+      ],
+      "wind_chill_min_c": null,
+      "rh_percent": {
+        "mean": 76.1,
+        "range": [
+          65,
+          83
+        ]
+      },
+      "precip_probability_max_percent": 24,
+      "precipitation_display": "0.00 inches displayed at 24 timestamps, interval convention and rounding unknown",
+      "wind_m_s": {
+        "max": 6.3,
+        "direction_at_max": null,
+        "mean": 3.2,
+        "gust": null,
+        "prevailing": null
+      },
+      "snow_ensemble_valid_members": null
+    },
+    "taipei": {
+      "source": "https://www.timeanddate.com/weather/taiwan/taipei/hourly",
+      "provider": "CustomWeather",
+      "source_updated": "2026-12-02T03:42:32+08:00",
+      "model_initialization": null,
+      "instantaneous_hours": 24,
+      "temperature_c": [
+        18.3,
+        29.4
+      ],
+      "apparent_temperature_c_approx": [
+        19.4,
+        32.4
+      ],
+      "wbgt_simple_c_approx": [
+        17.2,
+        24.8
+      ],
+      "wind_chill_min_c": null,
+      "rh_percent": {
+        "mean": 75.4,
+        "range": [
+          52,
+          89
+        ]
+      },
+      "precip_probability_max_percent": 0,
+      "precipitation_display": "0.00 inches displayed at 24 timestamps, interval convention and rounding unknown",
+      "wind_m_s": {
+        "max": 1.3,
+        "direction_at_max": null,
+        "mean": 1,
+        "gust": null,
+        "prevailing": null
+      },
+      "snow_ensemble_valid_members": null
+    },
+    "tokyo_minato": {
+      "source": "https://tenki.jp/forecast/3/16/4410/13103/1hour.html",
+      "provider": "Japan Weather Association",
+      "source_updated": "2026-12-02T05:00:00+09:00",
+      "model_initialization": null,
+      "instantaneous_hours": 24,
+      "temperature_c": [
+        9.7,
+        16.6
+      ],
+      "apparent_temperature_c_approx": [
+        7.4,
+        15.2
+      ],
+      "wbgt_simple_c_approx": [
+        8.2,
+        13.7
+      ],
+      "wind_chill_min_c": 8.8,
+      "rh_percent": {
+        "mean": 74.1,
+        "range": [
+          62,
+          85
+        ]
+      },
+      "precip_probability_max_percent": 40,
+      "precipitation_display": "0 mm/h at all available hourly labels including final boundary; source accumulation convention not confirmed",
+      "wind_m_s": {
+        "max": 3,
+        "direction_at_max": "E",
+        "mean": 2.5,
+        "gust": null,
+        "prevailing": "NNW"
+      },
+      "snow_ensemble_valid_members": null
+    },
+    "takamatsu": {
+      "source": "https://tenki.jp/forecast/8/40/7200/37201/1hour.html",
+      "provider": "Japan Weather Association",
+      "source_updated": "2026-12-02T05:00:00+09:00",
+      "model_initialization": null,
+      "instantaneous_hours": 24,
+      "temperature_c": [
+        11.4,
+        17.7
+      ],
+      "apparent_temperature_c_approx": [
+        10.7,
+        17.4
+      ],
+      "wbgt_simple_c_approx": [
+        10.6,
+        15.8
+      ],
+      "wind_chill_min_c": null,
+      "rh_percent": {
+        "mean": 86.8,
+        "range": [
+          76,
+          92
+        ]
+      },
+      "precip_probability_max_percent": 30,
+      "precipitation_display": "0 mm/h at all available hourly labels including final boundary; source accumulation convention not confirmed",
+      "wind_m_s": {
+        "max": 2,
+        "direction_at_max": "NNE",
+        "mean": 1.4,
+        "gust": null,
+        "prevailing": "E"
+      },
+      "snow_ensemble_valid_members": null
+    }
+  }
+}

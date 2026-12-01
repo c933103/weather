@@ -1,0 +1,47 @@
+{
+  "schema": "east_asia_weather_agent_recovery_v1",
+  "target_date_jst": "2026-12-02",
+  "window_start_utc": "2026-12-01T21:00:00Z",
+  "window_end_utc": "2026-12-02T21:00:00Z",
+  "collection_started_utc": "2026-12-01T20:57:51Z",
+  "collection_completed_utc": "2026-12-01T21:03:53.625Z",
+  "execution": "reporting agent independent web retrieval + computation",
+  "collector_commit": null,
+  "reference_collector_commit": "e74569762671499b6cef42433ab4c4295e52da91",
+  "state": "partial",
+  "workflow_run_id": null,
+  "files": {
+    "official.json": {
+      "path": "recovery/2026-12-02/agent-20261202T055751JST/official.json",
+      "bytes": 5396,
+      "sha256": "b4755eae8c6911d9f01ed3e1b29492bca8a3684a83375ce38e2fc117f3b95321"
+    },
+    "regional.json": {
+      "path": "recovery/2026-12-02/agent-20261202T055751JST/regional.json",
+      "bytes": 4500,
+      "sha256": "3d925678f43fd56ddde7974f1ed31c5870705b78d6e944661763888caff84521"
+    },
+    "calculated.json": {
+      "path": "recovery/2026-12-02/agent-20261202T055751JST/calculated.json",
+      "bytes": 4431,
+      "sha256": "16c5edc6eabe4402b4001a8c57bf0c7e7e3433e5fbcdd93dec7cdea332bae5e9"
+    },
+    "validation.json": {
+      "path": "recovery/2026-12-02/agent-20261202T055751JST/validation.json",
+      "bytes": 1488,
+      "sha256": "0be4d6ad47576cb08c28794040bb0b28e50fdc5e1c77578f67f7a83f01f75630"
+    }
+  },
+  "missing": [
+    "fresh IFS/GFS/CAMS/EC46 city/regional datasets",
+    "51-member snowfall and 14-day chart data",
+    "full pressure forecast and previous same-hour changes",
+    "AQI/UV and gusts",
+    "STOFS/GloFAS/urban flood alerts and pollen/dust/fog screening",
+    "JMA R8 and Taiwan WRA live warning verification",
+    "raw proprietary third-party hourly arrays: redistribution authorization unverified",
+    "latest BUFR cycles and local 34kt/rain/marine footprints",
+    "main and AIFS charts"
+  ],
+  "redistribution": "Official factual numeric inputs and derived city statistics only; third-party hourly forecast arrays excluded pending redistribution permission. Previously published WNP raw evidence retained in existing path, not copied."
+}
