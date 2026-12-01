@@ -1,7 +1,7 @@
 {
   "schema": "east_asia_weather_validation_v1",
-  "generated_at_utc": "2026-11-30T01:56:36.692562+00:00",
-  "target_date_jst": "2026-11-30",
+  "generated_at_utc": "2026-11-30T23:42:25.544659+00:00",
+  "target_date_jst": "2026-12-01",
   "cities": {
     "Hong Kong": {
       "temperature": {
@@ -143,8 +143,8 @@
         "detail": "no pollen block for this city (CAMS pollen is Europe-only: no claim either way)"
       },
       "official_warning": {
-        "status": "ok",
-        "detail": "0 exact-area official alerts; zero is a current warning snapshot, not a 24h safety forecast"
+        "status": "caution",
+        "detail": "municipal warning applicability: caution; not independently validated"
       },
       "wra_urban_warning": {
         "status": "missing",
@@ -276,7 +276,7 @@
       },
       "fog": {
         "status": "ok",
-        "detail": "classification: none"
+        "detail": "low visibility corroborated by humidity / dew-point spread / low cloud at the same hours"
       },
       "frost": {
         "status": "ok",
@@ -323,8 +323,8 @@
     },
     "official_warnings": {
       "cwa": {
-        "status": "ok",
-        "detail": "ready: exact-area alerts and issue/valid times retained"
+        "status": "caution",
+        "detail": "caution: some active warnings have missing issue, expiry or exact area"
       },
       "wra_urban_inundation": {
         "status": "missing",
@@ -373,28 +373,29 @@
       "Urban inundation warning/risk feeds still need independent city-specific validation; rainfall and GloFAS point discharge alone do not establish inundation depth.",
       "Weathernews pollen numeric arrays were retrieved, but the public pages are closed for spring-season preparation; operational applicability remains unverified.",
       "Regional 3x3 sample grids provide actual 384h mean/spread guidance; official cyclone tracks and warnings must be combined with the grid at 06:00. The grid alone is not complete spatial cyclone coverage.",
-      "wra/river_level_warning: request failed (403)",
+      "jma/kagawa_warnings: stale official issue timestamp; not current warning evidence",
       "wra/inundation_warning: request failed (403)",
+      "wra/river_level_warning: request failed (403)",
       "ecmwf/cyclone_product: request failed (404)"
     ],
     "products_invalid": []
   },
   "products": {
     "chart": {
-      "status": "ok",
-      "detail": "PNG signature ok, 319918 bytes"
+      "status": "missing",
+      "detail": "product absent"
     },
     "chart_svg": {
-      "status": "ok",
-      "detail": "SVG root element present"
+      "status": "missing",
+      "detail": "SVG twin absent"
     },
     "chart_aifs": {
-      "status": "ok",
-      "detail": "PNG signature ok, 298448 bytes"
+      "status": "missing",
+      "detail": "product absent"
     },
     "chart_aifs_svg": {
-      "status": "ok",
-      "detail": "SVG root element present"
+      "status": "missing",
+      "detail": "SVG twin absent"
     },
     "table1": {
       "status": "ok",
