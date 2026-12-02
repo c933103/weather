@@ -88,7 +88,7 @@ class MixedBufrOutlookTests(unittest.TestCase):
                     self.assertIn(f'{good}は対象海域の進路0件', analysis)
                     self.assertIn(f'{bad}は{detail}', analysis)
                     self.assertNotIn('ECMWF製品・代替サンプルとも取得不可', analysis)
-                    self.assertIn(f'IFS BUFR {good} 2026-11-21T00:00:00Z・0件', values)
+                    self.assertIn(f'IFS BUFR {good} 2026-11-21T00:00:00Z・抽出レコード0件', values)
 
     def test_partial_bufr_status_does_not_hide_available_chart(self):
         watch = {'ifs_cyclone_tracks': {'oper': {'status': 'no_regional_tracks'},
