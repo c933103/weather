@@ -1,0 +1,19 @@
+{
+  "schema": "east_asia_agent_supplement_manifest_v1",
+  "target_date_jst": "2026-12-03",
+  "collection_utc": "2026-12-02T21:07:52Z",
+  "window_start_utc": "2026-12-02T21:00:00Z",
+  "window_end_utc": "2026-12-03T21:00:00Z",
+  "execution": "agent extension of regional track analysis",
+  "collector_commit": "842d787289d46bc57262a1685437f2618d37ab37",
+  "source_data_commit": "c941b0140d0a734e0c7d234c732e2510df640bae",
+  "prior_audit_commit": "bb04d99238549d70af08435f66d5d7d41c4b0d96",
+  "status": "partial",
+  "files": [
+    {
+      "path": "regional_extension.json",
+      "bytes": 787,
+      "sha256": "e2b7d7b477961d102c66f0b0159adce6e5053b4ae73cf520a42ec89c4a6ed1eb"
+    }
+  ]
+}
