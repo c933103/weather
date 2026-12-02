@@ -1,7 +1,7 @@
 {
   "schema": "east_asia_weather_validation_v1",
-  "generated_at_utc": "2026-12-01T20:52:52.105997+00:00",
-  "target_date_jst": "2026-12-02",
+  "generated_at_utc": "2026-12-02T20:14:35.302168+00:00",
+  "target_date_jst": "2026-12-03",
   "cities": {
     "Hong Kong": {
       "temperature": {
@@ -202,7 +202,7 @@
       },
       "fog": {
         "status": "ok",
-        "detail": "classification: none"
+        "detail": "low visibility corroborated by humidity / dew-point spread / low cloud at the same hours"
       },
       "frost": {
         "status": "ok",
@@ -225,8 +225,8 @@
         "detail": "pollen state (in season / out of season / not yet published / unavailable) must be read from the source itself; none of these states is a zero"
       },
       "official_warning": {
-        "status": "ok",
-        "detail": "0 exact-area official alerts; zero is a current warning snapshot, not a 24h safety forecast"
+        "status": "caution",
+        "detail": "municipal warning applicability: caution; R8 JSON is per-phenomenon latest history, not a current full municipal snapshot; issue times can be old for ongoing event-driven warnings"
       }
     },
     "Takamatsu": {
@@ -276,7 +276,7 @@
       },
       "fog": {
         "status": "ok",
-        "detail": "low visibility corroborated by humidity / dew-point spread / low cloud at the same hours"
+        "detail": "classification: mist"
       },
       "frost": {
         "status": "ok",
@@ -306,12 +306,12 @@
   },
   "hazards": {
     "jtwc_advisory": {
-      "status": "invalid",
-      "detail": "JTWC ABPW validity at report time: validity_unverified; no current advisory conclusion"
+      "status": "ok",
+      "detail": "the WNP ABPW advisory explicitly reports no active systems"
     },
     "jtwc_disturbances": {
-      "status": "missing",
-      "detail": "no current, recognized WNP ABPW Section B conclusion"
+      "status": "caution",
+      "detail": "current WNP ABPW Section B lists a disturbance; formation alerts, track and regional effects are not assessed here"
     },
     "cyclone_verification": {
       "status": "caution",
@@ -364,16 +364,7 @@
       }
     ],
     "new_source_failures": [
-      "hong_kong/ec46",
-      "hong_kong/ec46_members",
-      "hong_kong/glofas_unvalidated",
-      "hong_kong/marine_reference",
-      "taipei/glofas_unvalidated",
-      "taipei/marine_reference",
-      "takamatsu/glofas_unvalidated",
-      "tokyo_minato/ec46",
-      "tokyo_minato/ec46_members",
-      "tokyo_minato/glofas_unvalidated",
+      "ncdr/wra_river_active_relay",
       "wra/inundation_warning",
       "wra/river_level_warning"
     ],
@@ -383,39 +374,30 @@
       "Urban inundation warning/risk feeds still need independent city-specific validation; rainfall and GloFAS point discharge alone do not establish inundation depth.",
       "Weathernews pollen numeric arrays were retrieved, but the public pages are closed for spring-season preparation; operational applicability remains unverified.",
       "Regional 3x3 sample grids provide actual 384h mean/spread guidance; official cyclone tracks and warnings must be combined with the grid at 06:00. The grid alone is not complete spatial cyclone coverage.",
-      "hong_kong/ec46: request failed (None)",
-      "hong_kong/glofas_unvalidated: request failed (None)",
-      "hong_kong/ec46_members: request failed (None)",
-      "taipei/glofas_unvalidated: request failed (None)",
-      "tokyo_minato/ec46: request failed (None)",
-      "tokyo_minato/ec46_members: request failed (None)",
-      "tokyo_minato/glofas_unvalidated: request failed (None)",
-      "takamatsu/glofas_unvalidated: request failed (None)",
-      "hong_kong/marine_reference: request failed (None)",
-      "taipei/marine_reference: request failed (None)",
       "jma/kagawa_warnings: stale official issue timestamp; not current warning evidence",
-      "wra/river_level_warning: request failed (403)",
       "wra/inundation_warning: request failed (403)",
+      "wra/river_level_warning: request failed (403)",
+      "ncdr/wra_river_active_relay: request failed (200)",
       "ecmwf/cyclone_product: request failed (404)"
     ],
     "products_invalid": []
   },
   "products": {
     "chart": {
-      "status": "missing",
-      "detail": "product absent"
+      "status": "ok",
+      "detail": "PNG signature ok, 295836 bytes"
     },
     "chart_svg": {
-      "status": "missing",
-      "detail": "SVG twin absent"
+      "status": "ok",
+      "detail": "SVG root element present"
     },
     "chart_aifs": {
-      "status": "missing",
-      "detail": "product absent"
+      "status": "ok",
+      "detail": "PNG signature ok, 298796 bytes"
     },
     "chart_aifs_svg": {
-      "status": "missing",
-      "detail": "SVG twin absent"
+      "status": "ok",
+      "detail": "SVG root element present"
     },
     "table1": {
       "status": "ok",
