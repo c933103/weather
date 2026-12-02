@@ -60,7 +60,19 @@ local snapshot; keep non-promotable material in its dated recovery directory.
 
 The same GitHub workflow schedules a lightweight 浸水キキクル refresh at 05:45 JST. It publishes `jma_inundation_current.json` on `data-kikikuru`, independently of the forecast snapshot. The reader pins the refresh to its own commit and exposes it as `jma_inundation_current`. For a connected GitHub read, resolve the `data-kikikuru` head and fetch that file at its commit. Check the JST report date and require an analysis time less than one hour old when reporting a category.
 
-This is the current JMA map display at the two configured points. It uses JMA's display timing and categories and is a separate observation-window summary alongside the daily forecast. Report a fresh transparent tile as 「危険度の着色表示なし」. An expired or unavailable reading is 「取得不可」. A late GitHub job or an unavailable tile does not affect the forecast bundle.
+If the core forecast bundle was collected with an older reader revision, keep that
+reader pinned for core data. Use the qualified newer reader separately to fetch the
+optional JMA file, without selecting or re-reading any core forecast:
+
+```sh
+python3 scripts/read_bundle.py --jma-only --target-date-jst YYYY-MM-DD --out jma.json
+```
+
+This is the current [JMA map display](https://www.jma.go.jp/jma/kishou/know/bosai/riskmap_inundation.html)
+at the two configured points, not ward- or city-wide coverage. JMA uses the current surface runoff index
+and its forecast through the following hour and displays the maximum risk category from
+the preceding 30 minutes. This is a short observation window alongside the daily forecast, not a 24-hour forecast.
+Report a fresh transparent tile as 「危険度の着色表示なし」. An expired or unavailable reading is 「取得不可」. A late GitHub job or an unavailable tile does not affect the forecast bundle.
 
 ## GitHub calculation and chart preparation
 

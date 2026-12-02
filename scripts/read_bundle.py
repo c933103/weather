@@ -128,10 +128,18 @@ def main():
     parser.add_argument('--target-date-jst', required=True)
     parser.add_argument('--max-age-hours', type=float, default=DEFAULT_MAX_AGE_HOURS)
     parser.add_argument('--out', type=Path, required=True)
+    parser.add_argument('--jma-only', action='store_true',
+                        help='Read only the published JMA inundation display, independently of the forecast')
     args = parser.parse_args()
     if not re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', args.repository):
         raise ValueError('INVALID_REPOSITORY')
-    # Pin all reads to a single commit to avoid mixing adjacent collection runs.
+    if args.jma_only:
+        result = read_kikikuru(args.repository, args.target_date_jst)
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(result, ensure_ascii=False, separators=(',', ':')) + '\n',
+                            encoding='utf-8')
+        return
+    # Pin all reads of the forecast bundle to one commit to avoid mixing adjacent runs.
     ref = json.loads(get_bytes(f'https://api.github.com/repos/{args.repository}/git/ref/heads/data'))
     commit = ref['object']['sha']
     if not re.fullmatch(r'[0-9a-f]{40}', commit):

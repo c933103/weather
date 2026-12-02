@@ -1,8 +1,9 @@
 import datetime as dt
 from io import BytesIO
+from pathlib import Path
+import tempfile
 import json
 import sys
-from pathlib import Path
 import unittest
 from unittest.mock import patch
 
@@ -70,6 +71,35 @@ class InundationDisplayTests(unittest.TestCase):
                              commit)
         self.assertTrue(get.call_args_list[0].args[0].endswith('/heads/data-kikikuru'))
         self.assertIn(f'/{commit}/', get.call_args_list[1].args[0])
+
+
+    def test_jma_only_cli_reads_the_sidecar_without_a_core_bundle(self):
+        record = jma.collect_display(self.at, self.fetch)
+        commit = 'a' * 40
+        for available in (True, False):
+            with self.subTest(available=available), tempfile.TemporaryDirectory() as tmp:
+                out = Path(tmp) / 'new' / 'jma.json'
+                responses = ([json.dumps({'object': {'sha': commit}}).encode(),
+                              json.dumps(record).encode()] if available else [OSError('missing ref')])
+                with patch.object(read_bundle, 'get_bytes', side_effect=responses) as get, \
+                        patch.object(read_bundle.dt, 'datetime', wraps=dt.datetime) as clock, \
+                        patch.object(sys, 'argv', ['read_bundle.py', '--jma-only',
+                                                   '--target-date-jst', self.date, '--out', str(out)]):
+                    clock.now.return_value = self.at
+                    read_bundle.main()
+                result = json.loads(out.read_text(encoding='utf-8'))
+                self.assertEqual(get.call_args_list[0].args[0],
+                                 'https://api.github.com/repos/c933103/weather/git/ref/heads/data-kikikuru')
+                self.assertEqual(get.call_count, 2 if available else 1)
+                if available:
+                    self.assertEqual(get.call_args_list[1].args[0],
+                                     f'https://raw.githubusercontent.com/c933103/weather/{commit}/'
+                                     'jma_inundation_current.json')
+                    self.assertEqual(result['data_commit'], commit)
+                    self.assertEqual(result['cities']['tokyo_minato']['category'], '危険')
+                else:
+                    self.assertNotIn('data_commit', result)
+                    self.assertEqual({c['status'] for c in result['cities'].values()}, {'unavailable'})
 
 
 if __name__ == '__main__':
