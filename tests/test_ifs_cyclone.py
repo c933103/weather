@@ -32,6 +32,21 @@ def point(member, lead):
     return next(p for p in member['points'] if p['lead_hours'] == lead)
 
 
+class ReportCountSemanticsTests(unittest.TestCase):
+    def test_overlapping_provider_tracks_are_reported_as_records_not_storms(self):
+        point = {'valid_at_utc': '2026-11-29T00:00:00+00:00',
+                 'latitude': 6.9, 'longitude': 101.5}
+        source = {'status': 'available', 'cycle_utc': CYCLE.isoformat(), 'tracks': [
+            {'storm_id': storm_id, 'members': [{'member_number': 51, 'points': [point]}]}
+            for storm_id in ('70W', '70B')
+        ]}
+        watch = {'ifs_cyclone_tracks': {'oper': source}}
+        self.assertIn('抽出レコード2件', _ecmwf_values(watch))
+        self.assertIn('別々の擾乱の数ではない', _ecmwf_analysis(watch))
+        self.assertIn('警報との照合・EC46の進路は未検証', _ecmwf_analysis(watch))
+        self.assertEqual([t['storm_id'] for t in source['tracks']], ['70W', '70B'])
+
+
 class DecoderTests(unittest.TestCase):
     def test_native_aifs_short_cycle_wrapper_and_long_horizon(self):
         cycle = dt.datetime(2026, 11, 25, 6, tzinfo=dt.timezone.utc)

@@ -872,7 +872,8 @@ _BUFR_STATUS_LABELS = {
 def _ecmwf_analysis(cw):
     bufr = (cw or {}).get('ifs_cyclone_tracks') or {}
     if any(source.get('status') == 'available' for source in bufr.values()):
-        return '中期IFS BUFRの進路を取得。警報との照合・EC46の進路は未検証'
+        return ('中期IFS BUFRの進路を取得。件数は抽出レコード数で、別々の擾乱の数ではない。'
+                '警報との照合・EC46の進路は未検証')
     streams = ('oper', 'enfo')
     zero = [name for name in streams if (bufr.get(name) or {}).get('status') == 'no_regional_tracks']
     if len(zero) == len(streams):
@@ -991,7 +992,7 @@ def _ecmwf_values(cw):
     bufr = (cw or {}).get('ifs_cyclone_tracks') or {}
     for stream, source in bufr.items():
         if source.get('cycle_utc'):
-            info = f"{source['cycle_utc'].removesuffix('+00:00')}Z・{len(source.get('tracks') or [])}件"
+            info = f"{source['cycle_utc'].removesuffix('+00:00')}Z・抽出レコード{len(source.get('tracks') or [])}件"
         else:
             info = _BUFR_STATUS_LABELS.get(source.get('status'), '取得状況不明')
         head += f'｜IFS BUFR {stream} {info}'
