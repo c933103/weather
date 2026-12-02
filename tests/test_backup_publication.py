@@ -11,7 +11,8 @@ import unittest
 SCRIPTS = Path(__file__).resolve().parents[1] / 'scripts'
 sys.path.insert(0, str(SCRIPTS))
 from backup_guard import BACKUP_CRON, scheduled_report_date
-from collect import CITIES, MANIFEST_SCHEMA
+from collect import CITIES, MANIFEST_SCHEMA, collector_identity
+from unittest.mock import patch
 
 
 class BackupDateTests(unittest.TestCase):
@@ -32,6 +33,21 @@ class BackupDateTests(unittest.TestCase):
                 scheduled_report_date(BACKUP_CRON, created_at)
         with self.assertRaisesRegex(ValueError, 'Unknown backup schedule'):
             scheduled_report_date('0 20 * * *', '2026-11-22T00:16:00Z')
+
+
+class CollectorProvenanceTests(unittest.TestCase):
+    def test_local_revision_preserves_null_workflow_id(self):
+        with patch.dict(os.environ, {}, clear=True):
+            self.assertEqual(collector_identity('a' * 40), ('a' * 40, None))
+            with self.assertRaisesRegex(ValueError, 'INVALID_LOCAL_COLLECTOR_COMMIT'):
+                collector_identity('main')
+
+    def test_actions_identity_cannot_be_replaced_by_local_flag(self):
+        with patch.dict(os.environ, {'GITHUB_SHA': 'b' * 40, 'GITHUB_RUN_ID': '42',
+                                     'GITHUB_ACTIONS': 'true'}, clear=True):
+            self.assertEqual(collector_identity(), ('b' * 40, '42'))
+            with self.assertRaisesRegex(ValueError, 'LOCAL_COLLECTOR_COMMIT_NOT_ALLOWED_IN_ACTIONS'):
+                collector_identity('a' * 40)
 
 
 class DataBranchTests(unittest.TestCase):
@@ -73,10 +89,10 @@ class DataBranchTests(unittest.TestCase):
         self.assertEqual(self.outputs.read_text().splitlines(),
                          ['target_date_jst=2026-11-22', f'proceed={expected_proceed}'])
 
-    def write_bundle(self, day='2026-11-22', revision=1, collection='2026-11-21T20:01:36+00:00', omit=None):
+    def write_bundle(self, day='2026-11-22', revision=1, collection='2026-11-21T20:01:36+00:00', omit=None, local=False):
         manifest = {'schema': MANIFEST_SCHEMA, 'target_date_jst': day, 'quality': {'ready': False},
-                    'collection_utc': collection, 'collector_commit': 'collector',
-                    'workflow_run_id': str(revision), 'window_start_utc': '2026-11-21T21:00:00+00:00',
+                    'collection_utc': collection, 'collector_commit': '1' * 40 if local else 'collector',
+                    'workflow_run_id': None if local else str(revision), 'window_start_utc': '2026-11-21T21:00:00+00:00',
                     'window_end_utc': '2026-11-22T21:00:00+00:00',
                     'chart_end_utc': '2026-11-27T21:00:00+00:00',
                     'long_end_utc': '2026-12-06T21:00:00+00:00', 'raw_artifact': {'sha256': 'raw'},
@@ -94,6 +110,46 @@ class DataBranchTests(unittest.TestCase):
         if omit:
             del manifest[omit]
         (self.latest / 'manifest.json').write_text(json.dumps(manifest), encoding='utf-8')
+
+    def test_local_recovery_can_publish_without_an_actions_run_id(self):
+        self.write_bundle(local=True)
+        self.publish()
+        self.guard('false')
+        manifest = json.loads(self.git('--git-dir', str(self.remote), 'show',
+                                       f'{self.data_head()}:latest/manifest.json'))
+        self.assertIsNone(manifest['workflow_run_id'])
+        self.assertEqual(manifest['collector_commit'], '1' * 40)
+
+    def test_local_recovery_identity_mismatch_leaves_latest_unchanged(self):
+        self.write_bundle(local=True)
+        self.publish()
+        prior = self.data_head()
+        manifest_path = self.latest / 'manifest.json'
+        manifest = json.loads(manifest_path.read_bytes())
+        calc_path = self.latest / 'calculated.json'
+        calculated = json.loads(calc_path.read_bytes())
+        calculated['collector_commit'] = None
+        blob = json.dumps(calculated).encode()
+        calc_path.write_bytes(blob)
+        manifest['files']['calculated'] = self.product_entry(calc_path.name, blob)
+        manifest_path.write_text(json.dumps(manifest), encoding='utf-8')
+        result = self.publish(check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('CALCULATION_IDENTITY_MISMATCH: collector_commit', result.stderr)
+        self.assertEqual(self.data_head(), prior)
+
+    def test_local_recovery_without_revision_leaves_latest_unchanged(self):
+        self.write_bundle(local=True)
+        self.publish()
+        prior = self.data_head()
+        manifest_path = self.latest / 'manifest.json'
+        manifest = json.loads(manifest_path.read_bytes())
+        manifest['collector_commit'] = None
+        manifest_path.write_text(json.dumps(manifest), encoding='utf-8')
+        result = self.publish(check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('MISSING_OR_INVALID_LOCAL_COLLECTOR_COMMIT', result.stderr)
+        self.assertEqual(self.data_head(), prior)
 
     def test_only_publication_for_the_intended_date_suppresses_backup(self):
         self.guard('true')

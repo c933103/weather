@@ -51,6 +51,13 @@ This pins reads to one `data` commit, rejects another report date or a collectio
 
 When direct GitHub HTTPS access is unavailable, the connected GitHub reader can retrieve the same manifest and files at a single pinned commit. The raw Actions artifact is available for detailed source investigation.
 
+
+For local recovery from a verified checkout or release archive, pass its full Git SHA to
+`scripts/collect.py --collector-commit <sha>` **before** running `scripts/prepare_report.py`.
+The local bundle has no Actions run ID. Never update only the manifest's collector commit
+after calculating the products. `scripts/publish_data.py` refuses to promote an incompatible
+local snapshot; keep non-promotable material in its dated recovery directory.
+
 ## GitHub calculation and chart preparation
 
 ```bash
