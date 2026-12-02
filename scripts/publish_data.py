@@ -4,11 +4,14 @@ import argparse
 from datetime import date
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
 
-from collect import MANIFEST_SCHEMA
+from collect import CITIES, MANIFEST_SCHEMA
+from read_bundle import (bundle_envelope, report_product_entries, validate_calculated,
+                         validate_manifest_identity, verify_bytes, verify_report_product)
 
 
 def git(*args, cwd=None, check=True, text=True):
@@ -49,12 +52,42 @@ def data_manifest(commit, repository=None):
         raise ValueError(f'Cannot read the published manifest at data commit {commit}: {exc}') from exc
 
 
+def verify_local_snapshot(latest, manifest, report_date):
+    """Use the report reader's checks before promoting manual recovery."""
+    commit = manifest.get('collector_commit')
+    if not isinstance(commit, str) or not re.fullmatch(r'[0-9a-f]{40}', commit):
+        raise ValueError('MISSING_OR_INVALID_LOCAL_COLLECTOR_COMMIT')
+    validate_manifest_identity(manifest, report_date.isoformat())
+    bundle_envelope(manifest)
+    for key in (*CITIES, 'official', 'regional', 'calculated'):
+        entry = manifest['files'][key]
+        filename = f'{key}.json'
+        if entry['path'] != f'latest/{filename}':
+            raise ValueError(f'UNEXPECTED_DATASET_PATH: {key}')
+        blob = (latest / filename).read_bytes()
+        verify_bytes(blob, entry)
+        record = json.loads(blob)
+        if not isinstance(record, dict):
+            raise ValueError(f'INVALID_DATASET: {key}')
+        if key in CITIES and record.get('key') != key:
+            raise ValueError(f'CITY_IDENTITY_MISMATCH: {key}')
+        if key == 'calculated':
+            validate_calculated(record, manifest)
+    for key, entry, _ in report_product_entries(manifest.get('products', {})):
+        verify_report_product(key, entry, lambda path: (latest / Path(path).name).read_bytes())
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--output', type=Path, default=Path('output'))
     args = parser.parse_args()
     source = (args.output / 'latest').resolve()
     manifest, candidate_date = read_manifest((source / 'manifest.json').read_bytes())
+    if not manifest.get('workflow_run_id'):
+        try:
+            verify_local_snapshot(source, manifest, candidate_date)
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            parser.exit(1, f'Local snapshot not promoted; preserve only as dated recovery: {exc}\n')
     repository = Path(git('rev-parse', '--show-toplevel').stdout.strip())
     parent = fetch_data_head(repository)
     if parent is not None:

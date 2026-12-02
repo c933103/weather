@@ -988,7 +988,18 @@ def redact_secrets(value):
     return value
 
 
-def collect(day, out):
+def collector_identity(local_commit=None):
+    """Bind local artifacts to the verified source revision at collection start."""
+    if local_commit is None:
+        return os.getenv('GITHUB_SHA'), os.getenv('GITHUB_RUN_ID')
+    if not re.fullmatch(r'[0-9a-f]{40}', local_commit):
+        raise ValueError('INVALID_LOCAL_COLLECTOR_COMMIT')
+    if os.getenv('GITHUB_ACTIONS') == 'true' or os.getenv('GITHUB_RUN_ID'):
+        raise ValueError('LOCAL_COLLECTOR_COMMIT_NOT_ALLOWED_IN_ACTIONS')
+    return local_commit, None
+
+
+def collect(day, out, *, local_commit=None):
     from specialists import extract_snow, extract_pollen, extract_region, extract_temperature_ensemble, extract_ec46_daily, REGIONS
     from coastal import collect_coastal
     now = dt.datetime.now(UTC)
@@ -996,13 +1007,14 @@ def collect(day, out):
     end = start+dt.timedelta(hours=24)
     long_end = start+dt.timedelta(hours=384)
     chart_end = start+dt.timedelta(hours=320)
+    revision, workflow_run_id = collector_identity(local_commit)
     root = {'schema': MANIFEST_SCHEMA, 'phase': 'collection',
             'reader': {'min_reader_version': 2,
                        'pin': 'reader scripts are used at this collector commit, never refreshed from floating main'},
             'target_date_jst': day.isoformat(), 'collection_utc': now.isoformat(),
             'window_start_utc': start.isoformat(), 'window_end_utc': end.isoformat(),
             'long_end_utc': long_end.isoformat(), 'chart_end_utc': chart_end.isoformat(), 'cities': {}, 'sources': {},
-            'collector_commit': os.getenv('GITHUB_SHA'), 'workflow_run_id': os.getenv('GITHUB_RUN_ID'),
+            'collector_commit': revision, 'workflow_run_id': workflow_run_id,
             'quality': {'ready': False, 'core_24h_ready': False, 'air_24h_ready': False,
                         'chart_320h_ready': False, 'reasons': []}}
     jobs = build_jobs(day)
@@ -1361,10 +1373,15 @@ def collect(day, out):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--target-date-jst')
+    parser.add_argument('--collector-commit', help='Verified Git commit of this local checkout or release archive; do not set in Actions.')
     parser.add_argument('--out-dir', type=Path, default=Path('output'))
     args = parser.parse_args()
     day = dt.date.fromisoformat(args.target_date_jst) if args.target_date_jst else report_date(dt.datetime.now(UTC))
-    root = collect(day, args.out_dir)
+    try:
+        collector_identity(args.collector_commit)
+    except ValueError as exc:
+        parser.error(str(exc))
+    root = collect(day, args.out_dir, local_commit=args.collector_commit)
     # Missing core numerical inputs are operational failure, but files are still
     # published by the workflow so the 06:00 report can explain the exact gaps.
     gates = ('core_24h_ready', 'air_24h_ready', 'chart_320h_ready', 'all_city_hourly_tides_ready', 'coastal_surge_24h_ready', 'snow_probability_inputs_ready', 'regional_384h_sample_inputs_ready')
