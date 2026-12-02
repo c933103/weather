@@ -10,6 +10,8 @@ import re
 import urllib.request
 
 from collect import CITIES, MANIFEST_SCHEMA, UTC, iso_now, parse_time
+from jma_kikikuru import BRANCH as KIKIKURU_BRANCH, FILE as KIKIKURU_FILE
+from jma_kikikuru import CITY_KEYS as KIKIKURU_CITIES, fresh_snapshot, unavailable
 
 # The reader is pinned to the bundle's own collector commit by the 06:00
 # run (never refreshed from floating main). A bundle whose manifest
@@ -25,14 +27,14 @@ def bundle_envelope(manifest):
     return {key: manifest[key] for key in ENVELOPE_KEYS}
 
 
-def get_bytes(url, expected_size=None):
+def get_bytes(url, expected_size=None, *, timeout=30):
     # Regional member tracks can grow beyond the default download size.
     # Manifest-backed reads are still bounded and checked against the hash.
     if (expected_size is not None
             and (type(expected_size) is not int or not 0 <= expected_size <= 100 * 1024 * 1024)):
         raise ValueError('INVALID_DATASET_SIZE')
     with urllib.request.urlopen(urllib.request.Request(url, headers={
-        'User-Agent': 'EastAsiaWeatherDaily/3.0', 'Accept': 'application/vnd.github+json'}), timeout=30) as response:
+        'User-Agent': 'EastAsiaWeatherDaily/3.0', 'Accept': 'application/vnd.github+json'}), timeout=timeout) as response:
         return response.read(12_000_000 if expected_size is None else expected_size + 1)
 
 
@@ -106,6 +108,20 @@ def verify_report_product(key, entry, load):
     return blob
 
 
+def read_kikikuru(repository, day):
+    try:
+        ref_url = f'https://api.github.com/repos/{repository}/git/ref/heads/{KIKIKURU_BRANCH}'
+        commit = json.loads(get_bytes(ref_url, timeout=4))['object']['sha']
+        if not re.fullmatch(r'[0-9a-f]{40}', commit):
+            raise ValueError('invalid JMA inundation data commit')
+        url = f'https://raw.githubusercontent.com/{repository}/{commit}/{KIKIKURU_FILE}'
+        snapshot = json.loads(get_bytes(url, timeout=4))
+        return dict(fresh_snapshot(snapshot, day, dt.datetime.now(UTC)), data_commit=commit)
+    except (AttributeError, KeyError, OSError, TypeError, ValueError) as exc:
+        return {'target_date_jst': day, 'cities': {
+            key: unavailable(str(exc)) for key in KIKIKURU_CITIES}}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--repository', default='c933103/weather')
@@ -157,6 +173,7 @@ def main():
         local.write_bytes(value)
         bundle[f'{key}_local_path'] = str(local)
         bundle[f'{key}_url'] = base+entry['path']
+    bundle['jma_inundation_current'] = read_kikikuru(args.repository, args.target_date_jst)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(bundle, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
     print(json.dumps({'date': args.target_date_jst, 'data_commit': commit,
