@@ -262,6 +262,8 @@ class CollectionTests(unittest.TestCase):
             def offline_bundle(request, timeout):
                 if request.full_url.endswith('/git/ref/heads/data'):
                     return io.BytesIO(json.dumps({'object': {'sha': 'a' * 40}}).encode())
+                if request.full_url.endswith('/git/ref/heads/data-kikikuru'):
+                    raise HTTPError(request.full_url, 404, 'Not Found', {}, None)
                 name = request.full_url.rsplit('/latest/', 1)[1]
                 return io.BytesIO((out / 'latest' / name).read_bytes())
 
@@ -277,6 +279,8 @@ class CollectionTests(unittest.TestCase):
             official = bundle['sources']
             calculated = bundle['calculated']
 
+        self.assertEqual(bundle['jma_inundation_current']['cities']['takamatsu']['status'],
+                         'unavailable')
         self.assertEqual(raw['sources']['ecmwf/cyclone_product']['http_status'], 404)
         watch = calculated['cyclone_watch']
         self.assertIn('ecmwf_opendata/cyclone_check_31w', watch['track_checks'])
