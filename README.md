@@ -51,6 +51,13 @@ This pins reads to one `data` commit, rejects another report date or a collectio
 
 When direct GitHub HTTPS access is unavailable, the connected GitHub reader can retrieve the same manifest and files at a single pinned commit. The raw Actions artifact is available for detailed source investigation.
 
+
+For local recovery from a verified checkout or release archive, pass its full Git SHA to
+`scripts/collect.py --collector-commit <sha>` **before** running `scripts/prepare_report.py`.
+The local bundle has no Actions run ID. Never update only the manifest's collector commit
+after calculating the products. `scripts/publish_data.py` refuses to promote an incompatible
+local snapshot; keep non-promotable material in its dated recovery directory.
+
 The same GitHub workflow schedules a lightweight 浸水キキクル refresh at 05:45 JST. It publishes `jma_inundation_current.json` on `data-kikikuru`, independently of the forecast snapshot. The reader pins the refresh to its own commit and exposes it as `jma_inundation_current`. For a connected GitHub read, resolve the `data-kikikuru` head and fetch that file at its commit. Check the JST report date and require an analysis time less than one hour old when reporting a category.
 
 This is the current JMA map display at the two configured points. It uses JMA's display timing and categories and is a separate observation-window summary alongside the daily forecast. Report a fresh transparent tile as 「危険度の着色表示なし」. An expired or unavailable reading is 「取得不可」. A late GitHub job or an unavailable tile does not affect the forecast bundle.
