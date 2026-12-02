@@ -1,0 +1,29 @@
+{
+  "schema": "east_asia_agent_supplement_manifest_v1",
+  "target_date_jst": "2026-12-03",
+  "collection_utc": "2026-12-02T21:06:07Z",
+  "window_start_utc": "2026-12-02T21:00:00Z",
+  "window_end_utc": "2026-12-03T21:00:00Z",
+  "execution": "agent supplemental audit, not GitHub Actions collection",
+  "collector_commit": "842d787289d46bc57262a1685437f2618d37ab37",
+  "source_data_commit": "c941b0140d0a734e0c7d234c732e2510df640bae",
+  "status": "partial supplement",
+  "files": [
+    {
+      "path": "official_supplement.json",
+      "bytes": 2583,
+      "sha256": "4f5458007b3f29d1a5b21245edda6e247f9c37ffd4a48c61d4e57004110c6df9"
+    },
+    {
+      "path": "regional_screen.json",
+      "bytes": 5243,
+      "sha256": "7528db78c8539c56760a2cc005a3d1c383006501ec6343c02b51bb410bf184d6"
+    },
+    {
+      "path": "validation.json",
+      "bytes": 1104,
+      "sha256": "a767c09ad355343c62dcab57b4685ea5e2710bc479453cac68d3ab6b28edb691"
+    }
+  ],
+  "base_bundle_already_published": true
+}

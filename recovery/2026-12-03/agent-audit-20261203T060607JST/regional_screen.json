@@ -1,0 +1,286 @@
+{
+  "schema": "agent_regional_screen_v1",
+  "source_data_commit": "c941b0140d0a734e0c7d234c732e2510df640bae",
+  "source_raw_sha256": "d7b7ea6be1dbec9738ae0946cace75576003f10a6c3dacacb8788dc877cbe2be",
+  "wnp_evidence_sha256": "530736b59cc90cb39b8492c09ef76a50911abb6422a7eaf38922c9aed0fd5f2b",
+  "window_utc": [
+    "2026-12-02T21:00:00Z",
+    "2026-12-16T21:00:00Z"
+  ],
+  "region_rectangles_latmin_latmax_lonmin_lonmax": {
+    "PRD": [
+      [
+        21.4,
+        23.9,
+        112.2,
+        115.4
+      ]
+    ],
+    "Taiwan": [
+      [
+        21.6,
+        25.6,
+        119.7,
+        122.2
+      ],
+      [
+        23,
+        24.4,
+        118,
+        120
+      ],
+      [
+        25.6,
+        26.5,
+        119.7,
+        120.7
+      ],
+      [
+        21.8,
+        23.1,
+        120.8,
+        122.3
+      ]
+    ],
+    "Luzon": [
+      [
+        18.3,
+        21.7,
+        119.4,
+        123.5
+      ]
+    ],
+    "Belt": [
+      [
+        34.7,
+        36.1,
+        138.7,
+        141.2
+      ],
+      [
+        34.2,
+        35.7,
+        136,
+        139
+      ],
+      [
+        33.7,
+        35.3,
+        134.5,
+        136.4
+      ],
+      [
+        33.3,
+        35,
+        131.1,
+        134.7
+      ],
+      [
+        32.9,
+        34.6,
+        129.6,
+        131.7
+      ],
+      [
+        32.7,
+        34.6,
+        132,
+        135
+      ]
+    ],
+    "Ogasawara": [
+      [
+        26.1,
+        28.1,
+        141.4,
+        143
+      ]
+    ],
+    "Iwo": [
+      [
+        24.2,
+        25.7,
+        140.7,
+        142
+      ]
+    ]
+  },
+  "method": "approximate distance to union of coastal rectangles; 15-minute linear interpolation only between consecutive nonmissing positions at most six hours apart, rounded km; unique perturbation member IDs 1-50, exclude 51 and 52; 250 km is a screening threshold not impact probability",
+  "region_order": [
+    "PRD",
+    "Taiwan",
+    "Luzon",
+    "Belt",
+    "Ogasawara",
+    "Iwo"
+  ],
+  "runs": [
+    {
+      "model": "IFS ENS",
+      "cycle_utc": "2026-12-02T12:00:00Z",
+      "represented_perturbed_members": 50,
+      "nominal": 50,
+      "candidate_records": 11,
+      "near250": [
+        14,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "inside": [
+        8,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimum_distance_km": [
+        0,
+        155,
+        394,
+        522,
+        461,
+        391
+      ],
+      "closest_jst": [
+        "12-08 09:00",
+        "12-08 03:00",
+        "12-07 15:00",
+        "12-17 03:00",
+        "12-17 03:00",
+        "12-17 03:00"
+      ],
+      "PRD_strong_case": {
+        "id": "70W",
+        "member": 49,
+        "jst": "12-07 14:45",
+        "lat": 21.44,
+        "lon": 113.88,
+        "pressure_hpa": 993.96,
+        "max_wind_ms": 28.72
+      }
+    },
+    {
+      "model": "IFS ENS",
+      "cycle_utc": "2026-12-02T00:00:00Z",
+      "represented_perturbed_members": 49,
+      "nominal": 50,
+      "near250": [
+        8,
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      "inside": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "minimum_distance_km": [
+        0,
+        448,
+        500,
+        0,
+        548,
+        768
+      ]
+    },
+    {
+      "model": "IFS deterministic",
+      "cycle_utc": "2026-12-02T12:00:00Z",
+      "minimum_distance_km": [
+        550,
+        1085,
+        971,
+        2657,
+        2637,
+        2430
+      ],
+      "PRD_closest_jst": "12-07 15:00"
+    },
+    {
+      "model": "AIFS ENS",
+      "cycle_utc": "2026-12-02T00:00:00Z",
+      "represented_perturbed_members": 50,
+      "nominal": 50,
+      "near250": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimum_distance_km": [
+        379,
+        885,
+        768,
+        542,
+        1120,
+        1405
+      ]
+    },
+    {
+      "model": "AIFS ENS",
+      "cycle_utc": "2026-12-02T06:00:00Z",
+      "represented_perturbed_members": 49,
+      "nominal": 50,
+      "near250": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimum_distance_km": [
+        172,
+        698,
+        753,
+        1327,
+        1620,
+        1883
+      ]
+    }
+  ],
+  "limitations": [
+    "not exact geographic boundaries",
+    "34kt quadrants absent from decoded points",
+    "rain and marine footprint not evaluated",
+    "missing paths do not prove absent member forecasts",
+    "latest 12 UTC AIFS tracks unavailable in WNP handoff",
+    "full 384 h not covered"
+  ],
+  "corrections": {
+    "hko_quarry_bay": {
+      "high_jst_equivalent": "2026-12-03T19:05:00+09:00",
+      "high_local": "18:05",
+      "high_m": 2,
+      "low_local": "10:41",
+      "low_m": 1.06,
+      "source": "hko/tide_extremes_0"
+    },
+    "tokyo_timeline": {
+      "issued_jst": "2026-12-03T05:00:00+09:00",
+      "wind_and_wave_advisory_level_start_jst": "2026-12-03T12:00:00+09:00",
+      "through_report_window": true,
+      "code": "20",
+      "not_active_advisory": true
+    },
+    "takamatsu_mist": {
+      "visibility_m": 1780,
+      "humidity_pct": 97,
+      "dewpoint_spread_c": 0.5,
+      "low_cloud_pct": 96,
+      "valid_utc": "2026-12-03T04:00:00Z"
+    }
+  }
+}

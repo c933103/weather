@@ -1,0 +1,20 @@
+{
+  "schema": "agent_supplement_validation_v1",
+  "status": "partial",
+  "main_bundle_accepted": true,
+  "all_16_manifest_entries_sha256_verified": true,
+  "raw_artifact_sha256_verified": true,
+  "all_17_artifact_latest_git_blob_ids_match_data_commit": true,
+  "reader_version": 2,
+  "required_reader_version": 2,
+  "reader_script_not_executed": "network DNS unavailable; equivalent checks executed locally",
+  "charts_visual": "Both 14-slot charts visually inspected; main caption incorrectly implies member extrema although all plotted source samples are deterministic IFS; AIFS footer clipped and contradictory, mean member extrema confirmed in normalized input; images unchanged",
+  "missing": [
+    "fresh municipal primary R8 recheck",
+    "Taiwan WRA inundation and river warnings",
+    "34kt wind radii, rain, marine candidate impacts",
+    "newer AIFS trajectory cycle",
+    "full 384h coverage"
+  ],
+  "data_note": "Supplement only; all unchanged raw and calculated city data, tables, charts, and official sources are already in the accepted pinned source bundle. No stale latest promotion."
+}

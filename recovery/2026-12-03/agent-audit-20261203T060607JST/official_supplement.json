@@ -1,0 +1,85 @@
+{
+  "schema": "east_asia_agent_supplement_v1",
+  "target_date_jst": "2026-12-03",
+  "source_checks": [
+    {
+      "url": "https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=warnsum&lang=en",
+      "response": {},
+      "status": "retrieved"
+    },
+    {
+      "url": "https://m.a-alert.net/c/13103",
+      "as_of_jst": "2026-12-03T00:46:40+09:00",
+      "area": "1310300",
+      "active_warnings_reported": 0,
+      "latest_cancellation": {
+        "date_jst": "2026-12-01T10:05:00+09:00",
+        "phenomena": [
+          "strong wind",
+          "waves"
+        ]
+      },
+      "status": "secondary snapshot, not 06:00 official confirmation"
+    },
+    {
+      "url": "https://minna-no-saigai.jp/area/kagawa/takamatsu-shi/",
+      "as_of_jst": "2026-12-03T00:15:00+09:00",
+      "area": "3720100",
+      "active_warnings_reported": 0,
+      "status": "secondary snapshot, not 06:00 official confirmation"
+    },
+    {
+      "url": "https://www.metoc.navy.mil/jtwc/products/abpwweb.txt",
+      "issued_utc": "2026-12-02T06:00:00Z",
+      "valid_until_utc": "2026-12-03T06:00:00Z",
+      "active_tropical_cyclones": 0,
+      "disturbances": [
+        {
+          "id": "91P",
+          "lat": -7.9,
+          "lon": 179.9,
+          "pressure_hpa": 1008,
+          "wind_knots_range": [
+            18,
+            23
+          ],
+          "movement": "southwest",
+          "development_24h": "low",
+          "geographical_note": "Southern Hemisphere; listed in WNP advisory section despite coordinates"
+        }
+      ]
+    },
+    {
+      "url": "https://services.swpc.noaa.gov/text/3-day-forecast.txt",
+      "issued_utc": "2026-12-02T12:30:00Z",
+      "max_kp": 5,
+      "expected_peak_start_utc": "2026-12-04T03:00:00Z",
+      "expected_peak_end_utc": "2026-12-04T06:00:00Z",
+      "R1_R2_pct": 15,
+      "R3_plus_pct": 5,
+      "S1_plus_pct": 1
+    }
+  ],
+  "failed": [
+    {
+      "url": "https://www.jma.go.jp/bosai/warning/data/r8/130000.json",
+      "status": "web inaccessible; DNS failure direct"
+    },
+    {
+      "url": "https://www.jma.go.jp/bosai/warning/data/r8/370000.json",
+      "status": "web inaccessible; DNS failure direct"
+    },
+    {
+      "url": "https://fhy.wra.gov.tw/pub_web_2011/kml/KmlShare/NewstFloodWarm.kml",
+      "status": "web inaccessible; 403 in collector"
+    },
+    {
+      "url": "https://fhy.wra.gov.tw/pub_web_2011/kml/KmlShare/NewstWaterWarm.kml",
+      "status": "web inaccessible; 403 in collector"
+    },
+    {
+      "url": "https://fhy.wra.gov.tw/fhy/Warning",
+      "status": "web inaccessible"
+    }
+  ]
+}
