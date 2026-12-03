@@ -459,10 +459,24 @@ def parse_jtwc_abpw(text):
                         wnp_body[b[0].end():], maxsplit=1, flags=re.M)[0].strip()
         if body == 'NONE.':
             disturbance_status = 'none'
-        elif re.search(r'\b(?:INVEST[ \t\r\n]+[0-9]{2}W|AREA OF CONVECTION|'
-                       r'TROPICAL DISTURBANCE (?:IS|WAS|HAS))\b', body):
-            disturbance_status = 'reported'
-            invest_ids = list(dict.fromkeys(re.findall(r'\bINVEST\s+([0-9]{2}W)\b', body)))
+        else:
+            # Trust neither the section heading nor the generic prose when
+            # the entry's own basin suffix or initial position contradict it.
+            # Keep each numbered item independent so a good WNP item survives.
+            for entry in re.split(r'^[ \t]*\([0-9]+\)[ \t]*', body, flags=re.M):
+                ids = re.findall(r'\bINVEST\s+([0-9]{2}[A-Z])\b', entry)
+                position = re.search(r'\b([0-9]+(?:\.[0-9]+)?)\s*([NS])\s+'
+                                     r'([0-9]+(?:\.[0-9]+)?)\s*([EW])\b', entry)
+                if ids and any(not ident.endswith('W') for ident in ids):
+                    continue
+                if position and (position[2] != 'N' or not 0 < float(position[1]) <= 90
+                                 or not 0 <= float(position[3]) <= 180
+                                 or (position[4] == 'W' and float(position[3]) != 180)):
+                    continue
+                if ids or (position and re.search(
+                        r'\b(?:AREA OF CONVECTION|TROPICAL DISTURBANCE (?:IS|WAS|HAS))\b', entry)):
+                    disturbance_status = 'reported'
+                    invest_ids.extend(ident for ident in ids if ident not in invest_ids)
     return {'systems': systems,
             'advisory_status': 'active' if systems else 'quiet' if explicit_none else 'unrecognized',
             'no_other_cyclones': 'NO OTHER TROPICAL CYCLONES' in cyclone_summary,

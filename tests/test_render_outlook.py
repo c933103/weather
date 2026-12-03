@@ -241,6 +241,36 @@ class RenderOutlookTests(unittest.TestCase):
                 self.assertEqual(build_validation({}, report_data)['hazards']['jtwc_disturbances']['status'],
                                  validation)
 
+    def test_jtwc_disturbance_quarantines_conflicting_basin_without_losing_valid_entries(self):
+        header = ('ABPW10 PGTW 020600\r\n'
+                  'SUBJ/SIGNIFICANT TROPICAL WEATHER ADVISORY FOR THE WESTERN AND SOUTH\r\n'
+                  'PACIFIC OCEANS/020600Z-030600ZDEC2026//\r\nRMKS/\r\n'
+                  '1. WESTERN NORTH PACIFIC AREA (180 TO MALAY PENINSULA):\r\n'
+                  ' A. TROPICAL CYCLONE SUMMARY: NONE.\r\n'
+                  ' B. TROPICAL DISTURBANCE SUMMARY:\r\n')
+        wrong = (' (1) AN AREA OF CONVECTION (INVEST 91P) HAS PERSISTED NEAR 7.9S \r\n'
+                 '179.9E, APPROXIMATELY 570 NM WEST-NORTHWEST OF SWAINS ISLAND.\r\n')
+        valid = ' (2) AN AREA OF CONVECTION (INVEST 92W) IS NEAR 12.0N 148.3E.\r\n'
+        footer = (' C. SUBTROPICAL SYSTEM SUMMARY: NONE.\r\n'
+                  '2. SOUTH PACIFIC AREA:\r\n B. TROPICAL DISTURBANCE SUMMARY: NONE.//\r\n')
+        for body, status, ids, rendered in (
+                (wrong, 'unverified', [], '情報を確認できず'),
+                (wrong.replace('91P', '91W'), 'unverified', [], '情報を確認できず'),
+                (wrong.replace('7.9S', '7.9N'), 'unverified', [], '情報を確認できず'),
+                (wrong.replace(' (INVEST 91P)', ''), 'unverified', [], '情報を確認できず'),
+                (wrong.replace('91P', '91W').replace('7.9S', '7.9N').replace('179.9E', '170W'),
+                 'unverified', [], '情報を確認できず'),
+                (wrong + valid, 'reported', ['92W'], '記載あり（92W）')):
+            with self.subTest(body=body):
+                watch = jtwc_advisory_from_source(
+                    {'ok': True, 'response': header + body + footer}, '2026-12-02T21:00:00Z')
+                self.assertEqual(watch['advisory_status'], 'quiet')
+                self.assertEqual(watch['disturbance_status'], status)
+                self.assertEqual(watch['disturbance_invest_ids'], ids)
+                t3, _ = render_outlook(raw(), {'cyclone_watch': watch})
+                self.assertIn('熱帯擾乱（JTWC・北西太平洋）：' + rendered, t3)
+                self.assertNotIn('91P', t3)
+
     def test_corrected_jtwc_archived_advisory_preserves_invests_and_expiry(self):
         # NTSB DCA19FM045, Weather Study Attachment 2, pp. 5–7, ID 10109554.
         # Abridged: retain the weather wire heading, subject and both invest tags.
