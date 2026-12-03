@@ -1,0 +1,30 @@
+{
+  "schema": "agent_recovery_manifest_v1",
+  "target_date_jst": "2026-12-04",
+  "execution": "manual agent supplemental audit",
+  "window_utc": [
+    "2026-12-03T21:00:00Z",
+    "2026-12-04T21:00:00Z"
+  ],
+  "source_core_commit": "16249cdd1d95a3b984bedf42fdc17ee8fba369d5",
+  "collection_utc": "2026-12-03T20:10:24.923397Z",
+  "audit_time_utc": "2026-12-03T20:59:26Z",
+  "files": [
+    {
+      "path": "regional_screen_summary.json",
+      "bytes": 5862,
+      "sha256": "fc16ff7b0c345d022b8ef04a296841a53d3cc80d432fc9eadf17efbb5edac595"
+    },
+    {
+      "path": "audit.json",
+      "bytes": 2330,
+      "sha256": "15bdc0528087bf303eeb732e728e04dc81d3c6d28c77574eff74ce6061cf61bb"
+    }
+  ],
+  "missing": [
+    "fresh inundation points",
+    "full local per-member output",
+    "new raw inputs beyond original published bundle"
+  ],
+  "note": "Partial supplemental audit; not a replacement for latest."
+}

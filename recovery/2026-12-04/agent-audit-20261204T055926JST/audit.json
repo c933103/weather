@@ -1,0 +1,73 @@
+{
+  "schema": "agent_audit_v1",
+  "target_date_jst": "2026-12-04",
+  "core_commit": "16249cdd1d95a3b984bedf42fdc17ee8fba369d5",
+  "core_collection_utc": "2026-12-03T20:10:24.923397Z",
+  "validated_manifest_entries": 16,
+  "raw_sha256": "e880d9ba23cd814bf0232af0ddb79620db6ee4412b5bf3f5a0a898139cddbcf0",
+  "git_blob_identity_checked": 17,
+  "kikikuru": {
+    "reader_commit": "1b21842d7cac1112c210d8678cbd81e24cd8eb8d",
+    "data_branch": "404 twice",
+    "direct_jma": "DNS failure",
+    "raw_github": "DNS failure",
+    "web_index_latest_utc": "2026-12-03T04:10:00Z",
+    "web_cache_bust": "inaccessible",
+    "cities": {
+      "tokyo_minato": {
+        "status": "unavailable"
+      },
+      "takamatsu": {
+        "status": "unavailable"
+      }
+    },
+    "exact_reader_execution": "not completed; pinned source read through connector but checkout unavailable"
+  },
+  "warnings": {
+    "tokyo_minato": {
+      "source": "core JMA XML",
+      "issue_jst": "2026-12-04T04:58:00+09:00",
+      "active": [
+        "strong wind advisory",
+        "wave advisory"
+      ],
+      "r8_refresh": "inaccessible"
+    },
+    "takamatsu": {
+      "status": "latest municipal state not verified"
+    },
+    "taipei": {
+      "fog_warning_area": "not verified",
+      "WRA": "403 and public endpoint inaccessible"
+    }
+  },
+  "tide_correction_hko": {
+    "station": "Quarry Bay",
+    "datum": "Hong Kong Chart Datum",
+    "high": {
+      "local": "2026-12-04T18:39:00+08:00",
+      "m": 2.12
+    },
+    "low": {
+      "local": "2026-12-04T11:22:00+08:00",
+      "m": 1.16
+    }
+  },
+  "jtwc": {
+    "issued_utc": "2026-12-03T15:00:00Z",
+    "wnp": "no active systems/disturbances",
+    "south_pacific": {
+      "id": "06P",
+      "lat": -10.2,
+      "lon": 175.4,
+      "sustained_kt": 35,
+      "movement": "SSW 13kt",
+      "warning_text_retrieval": "failed; ABPW evidence only"
+    }
+  },
+  "chart_audit": {
+    "main": "14 slots; footer incorrectly refers to mean member extrema despite IFS 9km series",
+    "aifs": "14 slots; footer contradictory and clipped at right; original unchanged"
+  },
+  "coverage_receipt": "Only independent derived regional screen summary and audit observations published; original core data remain at pinned commit; no fresh JMA tiles retrieved; full local intermediate per-member file not transferred."
+}
