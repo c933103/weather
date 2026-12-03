@@ -58,6 +58,36 @@ The local bundle has no Actions run ID. Never update only the manifest's collect
 after calculating the products. `scripts/publish_data.py` refuses to promote an incompatible
 local snapshot; keep non-promotable material in its dated recovery directory.
 
+The 05:45 JST 浸水キキクル refresh in the same workflow publishes
+`jma_inundation_current.json` on `data-kikikuru`. The earlier 05:00 dispatch and
+05:05 GitHub backup collect the core forecast. An analysis acquired during core
+collection can be an hour old by 06:00, so the JMA job has its own schedule and
+publication branch. A skipped or delayed JMA run can leave the branch empty or stale.
+
+Run the sidecar at 06:00 regardless of the outcome of the core intake. Keep
+`read_bundle.py` at the forecast manifest's collector commit and check out the
+sidecar reader at a separately tested full code commit. From that checkout, run:
+
+```sh
+python3 scripts/read_kikikuru.py --target-date-jst YYYY-MM-DD --out jma.json --live-fallback
+```
+
+The reader resolves `data-kikikuru` once and reads the snapshot at that full data
+commit. If the connector fetched the file, pass `--snapshot <file> --data-commit <sha>`
+with that same commit. Both paths check the JST report date and the analysis age
+(strictly under one hour). With `--live-fallback`, unavailable points trigger a
+direct read of JMA's timestamp index and tiles during the report run. Each usable
+point carries its own analysis time and provenance. Keep `direct_snapshot` with
+the report's separately attributed recovery outputs when direct collection occurs.
+
+This is the current [JMA map display](https://www.jma.go.jp/jma/kishou/know/bosai/riskmap_inundation.html)
+at the two configured points. JMA uses the current surface runoff index and its
+forecast through the following hour. Include each point's `report_ja` in Table 2
+「特記」 and attribute it to 気象庁「浸水キキクル」. A fresh transparent tile is
+「危険度の着色表示なし」. An expired or unavailable reading is 「取得不可」.
+Use the individual analysis times and separate provenance for GitHub and direct
+reads. The display describes short-term inland inundation at each point.
+
 ## GitHub calculation and chart preparation
 
 ```bash

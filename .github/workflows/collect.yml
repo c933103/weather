@@ -10,6 +10,7 @@ on:
   # to its report date and checks the published data branch.
   schedule:
     - cron: '5 20 * * *' # 05:05 JST backup; guarded, see dispatch_guard
+    - cron: '45 20 * * *' # 05:45 JST current inundation map refresh
   workflow_dispatch:
     inputs:
       target_date_jst:
@@ -30,12 +31,12 @@ permissions:
 
 concurrency:
   # A code-push smoke test must not displace a pending daily collection.
-  group: ${{ github.event_name == 'pull_request' && format('east-asia-weather-pr-tests-{0}', github.ref) || github.event_name == 'push' && 'east-asia-weather-push-smoke' || 'east-asia-weather-collection' }}
+  group: ${{ github.event_name == 'pull_request' && format('east-asia-weather-pr-tests-{0}', github.ref) || github.event_name == 'push' && 'east-asia-weather-push-smoke' || github.event.schedule == '45 20 * * *' && 'east-asia-weather-kikikuru' || 'east-asia-weather-collection' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   dispatch_guard:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.event.schedule != '45 20 * * *'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -86,6 +87,40 @@ jobs:
           sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-core fonts-noto-color-emoji
       - name: Run the full test suite
         run: python3 -m unittest discover -s tests -v
+  kikikuru:
+    if: github.event_name == 'schedule' && github.event.schedule == '45 20 * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Check out collector
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install the PNG decoder
+        run: python3 -m pip install -r requirements-chart.txt
+      - name: Fetch and publish the current JMA inundation display
+        run: |
+          snapshot="$RUNNER_TEMP/jma_inundation_current.json"
+          python3 scripts/jma_kikikuru.py --morning --out "$snapshot"
+          if [ ! -f "$snapshot" ]; then
+            echo '::warning::JMA inundation snapshot was not published. The refresh missed its morning window.'
+            exit 0
+          fi
+          branch=data-kikikuru
+          head="$(git ls-remote --heads origin "refs/heads/$branch")"
+          if [ -n "$head" ]; then
+            git fetch --depth=1 origin "refs/heads/$branch"
+            git switch --detach FETCH_HEAD
+          else
+            git switch --orphan "$branch"
+          fi
+          cp "$snapshot" jma_inundation_current.json
+          git add jma_inundation_current.json
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m 'Refresh JMA inundation display [skip ci]'
+          git push origin "HEAD:refs/heads/$branch"
+          echo "JMA inundation snapshot published at $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
   collect:
     needs: dispatch_guard
     if: github.event_name != 'pull_request' && needs.dispatch_guard.outputs.proceed == 'true'
