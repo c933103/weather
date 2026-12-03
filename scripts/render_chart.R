@@ -43,6 +43,7 @@ dates <- as.character(unlist(d$dates))
 n_days <- length(dates)
 y_min <- num(d$y_min); y_max <- num(d$y_max)
 cascade_note <- if (is.null(d$cascade_note)) '' else as.character(d$cascade_note)
+method_note <- if (is.null(d$extrema_method_note)) '' else as.character(d$extrema_method_note)
 title_suffix <- if (is.null(d$title_suffix)) '' else as.character(d$title_suffix)
 confidence_source <- if (is.null(d$confidence_source)) 'IFSアンサンブル' else as.character(d$confidence_source)
 
@@ -156,9 +157,44 @@ W <- 20; H <- 7.2
 PANEL <- list(x = 0.125 * W, y = 0.27 * H, w = 0.845 * W, h = 0.60 * H)
 ROW_Y <- c(0.16 * H, 0.105 * H)
 
+# Measure with the actual output device/font. Break Japanese text at
+# character boundaries (no spaces required), without dropping any text.
+FOOTER_SIZE <- 9.8
+FOOTER_STEP <- 0.18
+FOOTER_WIDTH <- W - PANEL$x - 0.30
+wrap_footer <- function(note) {
+  if (!nzchar(note)) return(character())
+  chars <- strsplit(note, '', fixed = TRUE)[[1]]
+  gp <- gpar(fontfamily = FONT, fontsize = FOOTER_SIZE)
+  width <- function(label) convertWidth(grobWidth(textGrob(label, gp = gp)), 'in', valueOnly = TRUE)
+  lines <- character()
+  while (length(chars)) {
+    lo <- 1L
+    hi <- length(chars)
+    while (lo < hi) {
+      mid <- (lo + hi + 1L) %/% 2L
+      if (width(paste0(chars[seq_len(mid)], collapse = '')) <= FOOTER_WIDTH) lo <- mid
+      else hi <- mid - 1L
+    }
+    lines <- c(lines, paste0(chars[seq_len(lo)], collapse = ''))
+    chars <- chars[-seq_len(lo)]
+  }
+  lines
+}
+
+measure_footer <- function(open_device, suffix) {
+  path <- tempfile(fileext = suffix)
+  open_device(path, H)
+  on.exit({ dev.off(); unlink(path) })
+  c(wrap_footer(cascade_note), wrap_footer(method_note))
+}
+
 emoji_drawn <- 0
-draw_figure <- function() {
+draw_figure <- function(footer, extra_height) {
   grid.newpage()
+  pushViewport(viewport(x = unit(0, 'in'), y = unit(extra_height, 'in'),
+                        width = unit(W, 'in'), height = unit(H, 'in'),
+                        just = c('left', 'bottom')))
   pushViewport(viewport(x = unit(PANEL$x - 0.55, 'in'), y = unit(PANEL$y - 0.30, 'in'),
                         width = unit(PANEL$w + 0.60, 'in'),
                         height = unit(PANEL$h + 0.30, 'in'),
@@ -201,18 +237,31 @@ draw_figure <- function() {
       # beyond the AIFS horizon): nothing is drawn for that day.
     }
   }
-  if (nzchar(cascade_note)) txt(cascade_note, PANEL$x, 0.068 * H, 9.8, col = '#444444')
-  txt('各日の最高：その日の予報最大値　／　夜間の最低：両日正午に挟まれた24時間の予報最小値',
-      PANEL$x, 0.04 * H, 10, col = '#555555')
+  for (i in seq_along(footer)) {
+    txt(footer[[i]], PANEL$x, 0.065 * H - FOOTER_STEP * (i - 1),
+        FOOTER_SIZE, col = '#444444')
+  }
+  popViewport()
 }
 
-agg_png(output_path, width = W, height = H, units = 'in', res = 170,
-        background = 'white')
-draw_figure()
+open_png <- function(path, height) {
+  agg_png(path, width = W, height = height, units = 'in', res = 170,
+          background = 'white')
+}
+open_svg <- function(path, height) {
+  svglite(path, width = W, height = height, bg = 'white')
+}
+footer_png <- measure_footer(open_png, '.png')
+footer_svg <- measure_footer(open_svg, '.svg')
+# Preserve the plot/emoji positions measured from the top. Extend only
+# below the chart, and use identical dimensions for the two formats.
+extra_height <- ceiling(max(0, (max(length(footer_png), length(footer_svg)) - 2) * FOOTER_STEP) * 170) / 170
+open_png(output_path, H + extra_height)
+draw_figure(footer_png, extra_height)
 dev.off()
 emoji_png <- emoji_drawn
 emoji_drawn <- 0
-svglite(sub('\\.png$', '.svg', output_path), width = W, height = H, bg = 'white')
-draw_figure()
+open_svg(sub('[.]png$', '.svg', output_path), H + extra_height)
+draw_figure(footer_svg, extra_height)
 dev.off()
 cat(toJSON(list(emoji_composited = emoji_png), auto_unbox = TRUE), '\n')
