@@ -58,21 +58,35 @@ The local bundle has no Actions run ID. Never update only the manifest's collect
 after calculating the products. `scripts/publish_data.py` refuses to promote an incompatible
 local snapshot; keep non-promotable material in its dated recovery directory.
 
-The same GitHub workflow schedules a lightweight 浸水キキクル refresh at 05:45 JST. It publishes `jma_inundation_current.json` on `data-kikikuru`, independently of the forecast snapshot. The reader pins the refresh to its own commit and exposes it as `jma_inundation_current`. For a connected GitHub read, resolve the `data-kikikuru` head and fetch that file at its commit. Check the JST report date and require an analysis time less than one hour old when reporting a category.
+The 05:45 JST 浸水キキクル refresh in the same workflow publishes
+`jma_inundation_current.json` on `data-kikikuru`. The earlier 05:00 dispatch and
+05:05 GitHub backup collect the core forecast. An analysis acquired during core
+collection can be an hour old by 06:00, so the JMA job has its own schedule and
+publication branch. A skipped or delayed JMA run can leave the branch empty or stale.
 
-If the core forecast bundle was collected with an older reader revision, keep that
-reader pinned for core data. Use the qualified newer reader separately to fetch the
-optional JMA file, without selecting or re-reading any core forecast:
+Run the sidecar at 06:00 regardless of the outcome of the core intake. Keep
+`read_bundle.py` at the forecast manifest's collector commit and check out the
+sidecar reader at a separately tested full code commit. From that checkout, run:
 
 ```sh
-python3 scripts/read_bundle.py --jma-only --target-date-jst YYYY-MM-DD --out jma.json
+python3 scripts/read_kikikuru.py --target-date-jst YYYY-MM-DD --out jma.json --live-fallback
 ```
 
+The reader resolves `data-kikikuru` once and reads the snapshot at that full data
+commit. If the connector fetched the file, pass `--snapshot <file> --data-commit <sha>`
+with that same commit. Both paths check the JST report date and the analysis age
+(strictly under one hour). With `--live-fallback`, unavailable points trigger a
+direct read of JMA's timestamp index and tiles during the report run. Each usable
+point carries its own analysis time and provenance. Keep `direct_snapshot` with
+the report's separately attributed recovery outputs when direct collection occurs.
+
 This is the current [JMA map display](https://www.jma.go.jp/jma/kishou/know/bosai/riskmap_inundation.html)
-at the two configured points, not ward- or city-wide coverage. JMA uses the current surface runoff index
-and its forecast through the following hour and displays the maximum risk category from
-the preceding 30 minutes. This is a short observation window alongside the daily forecast, not a 24-hour forecast.
-Report a fresh transparent tile as 「危険度の着色表示なし」. An expired or unavailable reading is 「取得不可」. A late GitHub job or an unavailable tile does not affect the forecast bundle.
+at the two configured points. JMA uses the current surface runoff index and its
+forecast through the following hour. Include each point's `report_ja` in Table 2
+「特記」 and attribute it to 気象庁「浸水キキクル」. A fresh transparent tile is
+「危険度の着色表示なし」. An expired or unavailable reading is 「取得不可」.
+Use the individual analysis times and separate provenance for GitHub and direct
+reads. The display describes short-term inland inundation at each point.
 
 ## GitHub calculation and chart preparation
 

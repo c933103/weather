@@ -91,7 +91,7 @@ def unavailable(reason):
     return {'status': 'unavailable', 'reason': reason}
 
 
-def collect_display(at, fetch=download):
+def collect_display(at, fetch=download, *, cities=CITY_KEYS):
     record = {
         'schema': SCHEMA,
         'source': MAP,
@@ -103,10 +103,10 @@ def collect_display(at, fetch=download):
     try:
         analysis, stamp, member = latest_frame(json.loads(fetch(INDEX)), at)
     except (AttributeError, OSError, TypeError, ValueError) as exc:
-        record['cities'] = {key: unavailable(str(exc)) for key in CITY_KEYS}
+        record['cities'] = {key: unavailable(str(exc)) for key in cities}
         return record
     record['analysis_at_utc'] = analysis.isoformat()
-    for key in CITY_KEYS:
+    for key in cities:
         _, lat, lon, _ = CITIES[key]
         x, y, pixel = tile_location(lat, lon)
         url = f'{ROOT}/{stamp}/{member}/{stamp}/surf/inund/{ZOOM}/{x}/{y}.png'
@@ -121,20 +121,29 @@ def collect_display(at, fetch=download):
 def fresh_snapshot(record, day, at):
     if record.get('schema') != SCHEMA or record.get('target_date_jst') != day:
         raise ValueError('wrong JMA inundation snapshot')
-    allowed = {'shaded', 'unshaded', 'unavailable'}
+    cities = record['cities']
+    if not isinstance(cities, dict):
+        raise ValueError('invalid JMA inundation points')
+    checked = {}
     for key in CITY_KEYS:
-        city = record['cities'][key]
-        if (city['status'] not in allowed or
-                (city['status'] == 'shaded' and city.get('category') not in CATEGORIES.values())):
-            raise ValueError('invalid JMA inundation category')
+        if key not in cities:
+            continue
+        city = cities[key]
+        status = city.get('status') if isinstance(city, dict) else None
+        if (status not in ('shaded', 'unshaded', 'unavailable') or
+                (status == 'shaded' and city.get('category') not in CATEGORIES.values())):
+            city = unavailable('invalid JMA inundation point')
+        checked[key] = city
+    collected = parse_time(record['collected_at_utc'])
+    if collected > at or collected.astimezone(JST).date().isoformat() != day:
+        raise ValueError('wrong JMA inundation collection time')
     if 'analysis_at_utc' in record:
         analysis = parse_time(record['analysis_at_utc'])
-        collected = parse_time(record['collected_at_utc'])
         if not (analysis <= collected <= at and at - analysis < MAX_AGE):
             raise ValueError('expired or future JMA inundation map time')
-    elif any(record['cities'][key]['status'] != 'unavailable' for key in CITY_KEYS):
+    elif any(city['status'] != 'unavailable' for city in checked.values()):
         raise ValueError('JMA inundation map time missing')
-    return record
+    return dict(record, cities=checked)
 
 
 def main():

@@ -6,12 +6,13 @@ import json
 import sys
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import jma_kikikuru as jma
-import read_bundle
+import read_kikikuru as reader
 
 
 def png(colour):
@@ -48,7 +49,7 @@ class InundationDisplayTests(unittest.TestCase):
         self.assertEqual(record['cities']['takamatsu']['status'], 'unshaded')
         self.assertNotIn('category', record['cities']['takamatsu'])
         morning = self.at + dt.timedelta(minutes=15)
-        self.assertIs(jma.fresh_snapshot(record, self.date, morning), record)
+        self.assertEqual(jma.fresh_snapshot(record, self.date, morning), record)
         with self.assertRaisesRegex(ValueError, 'expired'):
             jma.fresh_snapshot(record, self.date, morning + dt.timedelta(minutes=30))
 
@@ -60,46 +61,116 @@ class InundationDisplayTests(unittest.TestCase):
         self.assertEqual(record['cities']['tokyo_minato']['status'], 'shaded')
         self.assertEqual(record['cities']['takamatsu']['status'], 'unavailable')
 
-    def test_reader_pins_snapshot_to_its_separate_git_commit(self):
-        record = jma.collect_display(self.at, self.fetch)
-        commit = 'a' * 40
-        with patch.object(read_bundle, 'get_bytes', side_effect=[
-            json.dumps({'object': {'sha': commit}}).encode(), json.dumps(record).encode(),
-        ]) as get, patch.object(read_bundle.dt, 'datetime', wraps=dt.datetime) as clock:
-            clock.now.return_value = self.at + dt.timedelta(minutes=15)
-            self.assertEqual(read_bundle.read_kikikuru('c933103/weather', self.date)['data_commit'],
-                             commit)
-        self.assertTrue(get.call_args_list[0].args[0].endswith('/heads/data-kikikuru'))
-        self.assertIn(f'/{commit}/', get.call_args_list[1].args[0])
+    def test_morning_collector_skips_at_six_without_leaving_a_snapshot(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'jma.json'
+            with (patch.object(jma, 'dt', wraps=dt) as clock,
+                  patch.object(jma, 'collect_display') as collect,
+                  patch.object(sys, 'argv', ['jma_kikikuru.py', '--morning', '--out', str(out)]),
+                  patch('builtins.print')):
+                clock.datetime.now.return_value = self.at + dt.timedelta(minutes=15)
+                jma.main()
+            collect.assert_not_called()
+            self.assertFalse(out.exists())
 
 
-    def test_jma_only_cli_reads_the_sidecar_without_a_core_bundle(self):
-        record = jma.collect_display(self.at, self.fetch)
-        commit = 'a' * 40
-        for available in (True, False):
-            with self.subTest(available=available), tempfile.TemporaryDirectory() as tmp:
-                out = Path(tmp) / 'new' / 'jma.json'
-                responses = ([json.dumps({'object': {'sha': commit}}).encode(),
-                              json.dumps(record).encode()] if available else [OSError('missing ref')])
-                with patch.object(read_bundle, 'get_bytes', side_effect=responses) as get, \
-                        patch.object(read_bundle.dt, 'datetime', wraps=dt.datetime) as clock, \
-                        patch.object(sys, 'argv', ['read_bundle.py', '--jma-only',
-                                                   '--target-date-jst', self.date, '--out', str(out)]):
-                    clock.now.return_value = self.at
-                    read_bundle.main()
-                result = json.loads(out.read_text(encoding='utf-8'))
-                self.assertEqual(get.call_args_list[0].args[0],
-                                 'https://api.github.com/repos/c933103/weather/git/ref/heads/data-kikikuru')
-                self.assertEqual(get.call_count, 2 if available else 1)
-                if available:
-                    self.assertEqual(get.call_args_list[1].args[0],
-                                     f'https://raw.githubusercontent.com/c933103/weather/{commit}/'
-                                     'jma_inundation_current.json')
-                    self.assertEqual(result['data_commit'], commit)
-                    self.assertEqual(result['cities']['tokyo_minato']['category'], '危険')
+class ReportIntakeTests(unittest.TestCase):
+    at = dt.datetime(2026, 12, 2, 21, 0, tzinfo=dt.timezone.utc)
+    day = '2026-12-03'
+    repository = 'c933103/weather'
+    commit = 'a' * 40
+    ref_url = f'https://api.github.com/repos/{repository}/git/ref/heads/data-kikikuru'
+    data_url = f'https://raw.githubusercontent.com/{repository}/{commit}/jma_inundation_current.json'
+
+    def setUp(self):
+        self.record = {
+            'schema': jma.SCHEMA, 'target_date_jst': self.day,
+            'analysis_at_utc': '2026-12-02T20:40:00+00:00',
+            'collected_at_utc': '2026-12-02T20:45:00+00:00',
+            'cities': {'tokyo_minato': {'status': 'shaded', 'category': '警戒'},
+                       'takamatsu': {'status': 'unshaded'}},
+        }
+
+    def read(self, response, *, fallback=False):
+        with patch.object(reader, 'fetch_json', side_effect=response) as fetch:
+            result = reader.read_display(self.repository, self.day, self.at, live_fallback=fallback)
+        expected = [self.ref_url] if isinstance(response[0], Exception) else [self.ref_url, self.data_url]
+        self.assertEqual([call.args[0] for call in fetch.call_args_list], expected)
+        return result
+
+    def test_fresh_shaded_and_unshaded_use_the_pinned_snapshot(self):
+        with patch.object(reader, 'collect_display') as collect:
+            result = self.read([{'object': {'sha': self.commit}}, self.record], fallback=True)
+        collect.assert_not_called()
+        tokyo, takamatsu = result['cities'].values()
+        self.assertEqual(tokyo['report_ja'], '東京港区（指定地点）警戒（05:40 JST解析）')
+        self.assertEqual(tokyo['data_commit'], self.commit)
+        self.assertEqual(takamatsu['report_ja'], '高松（指定地点）危険度の着色表示なし（05:40 JST解析）')
+        self.assertNotIn('category', takamatsu)
+
+    def test_expired_wrong_date_future_and_missing_publish_as_unavailable(self):
+        ref = {'object': {'sha': self.commit}}
+        for responses in (
+            [ref, dict(self.record, analysis_at_utc='2026-12-02T20:00:00+00:00')],
+            [ref, dict(self.record, target_date_jst='2026-12-02')],
+            [ref, dict(self.record, collected_at_utc='2026-12-02T21:00:01+00:00')],
+            [HTTPError(self.ref_url, 404, 'Not Found', {}, None)],
+            [ref, HTTPError(self.data_url, 404, 'Not Found', {}, None)],
+        ):
+            with self.subTest(responses=responses):
+                result = self.read(responses)
+                self.assertIn('published_error', result)
+                for point in result['cities'].values():
+                    self.assertEqual(point['status'], 'unavailable')
+                    self.assertIn('取得不可', point['report_ja'])
+                    self.assertNotIn('data_commit', point)
+
+    def test_partial_keeps_healthy_point_when_direct_read_fails(self):
+        for takamatsu in (None, {'status': 'unavailable', 'reason': 'HTTP 404'},
+                          {'status': 'shaded', 'category': 'unknown'}):
+            with self.subTest(takamatsu=takamatsu):
+                if takamatsu is None:
+                    self.record['cities'].pop('takamatsu')
                 else:
-                    self.assertNotIn('data_commit', result)
-                    self.assertEqual({c['status'] for c in result['cities'].values()}, {'unavailable'})
+                    self.record['cities']['takamatsu'] = takamatsu
+                with patch.object(reader, 'collect_display', side_effect=OSError('JMA timeout')) as collect:
+                    result = self.read([{'object': {'sha': self.commit}}, self.record], fallback=True)
+                collect.assert_called_once_with(self.at, cities=['takamatsu'])
+                self.assertEqual(result['cities']['tokyo_minato']['data_commit'], self.commit)
+                self.assertEqual(result['cities']['takamatsu']['status'], 'unavailable')
+                self.assertEqual(result['direct_error'], 'JMA timeout')
+
+    def test_partial_recovery_labels_each_point_source_and_its_analysis_time(self):
+        direct = dict(self.record, analysis_at_utc='2026-12-02T20:50:00+00:00',
+                      collected_at_utc=self.at.isoformat(),
+                      cities={'takamatsu': {'status': 'unshaded'}})
+        self.record['cities'].pop('takamatsu')
+        with patch.object(reader, 'collect_display', return_value=direct) as collect:
+            result = self.read([{'object': {'sha': self.commit}}, self.record], fallback=True)
+        collect.assert_called_once_with(self.at, cities=['takamatsu'])
+        tokyo, takamatsu = result['cities'].values()
+        self.assertEqual(tokyo['route'], 'github_sidecar')
+        self.assertIn('05:40 JST', tokyo['report_ja'])
+        self.assertEqual(takamatsu['route'], 'jma_direct')
+        self.assertIn('05:50 JST', takamatsu['report_ja'])
+        self.assertNotIn('data_commit', takamatsu)
+        self.assertEqual(result['direct_snapshot'], direct)
+
+    def test_connector_snapshot_uses_same_validation_without_a_new_ref_read(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            snapshot = Path(tmp) / 'snapshot.json'
+            snapshot.write_text(json.dumps(self.record), encoding='utf-8')
+            out = Path(tmp) / 'intake' / 'jma.json'
+            with (patch.object(reader, 'fetch_json') as fetch,
+                  patch.object(reader, 'dt', wraps=dt) as clock,
+                  patch.object(sys, 'argv', ['read_kikikuru.py', '--target-date-jst', self.day,
+                                             '--snapshot', str(snapshot), '--data-commit', self.commit,
+                                             '--out', str(out)])):
+                clock.datetime.now.return_value = self.at
+                reader.main()
+            fetch.assert_not_called()
+            result = json.loads(out.read_bytes())
+            self.assertEqual(result['cities']['tokyo_minato']['data_commit'], self.commit)
 
 
 if __name__ == '__main__':

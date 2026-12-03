@@ -103,6 +103,7 @@ jobs:
           snapshot="$RUNNER_TEMP/jma_inundation_current.json"
           python3 scripts/jma_kikikuru.py --morning --out "$snapshot"
           if [ ! -f "$snapshot" ]; then
+            echo '::warning::JMA inundation snapshot was not published. The refresh missed its morning window.'
             exit 0
           fi
           branch=data-kikikuru
@@ -119,6 +120,7 @@ jobs:
               -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
               commit -m 'Refresh JMA inundation display [skip ci]'
           git push origin "HEAD:refs/heads/$branch"
+          echo "JMA inundation snapshot published at $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
   collect:
     needs: dispatch_guard
     if: github.event_name != 'pull_request' && needs.dispatch_guard.outputs.proceed == 'true'
