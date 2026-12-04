@@ -90,7 +90,7 @@ def enough_coverage(points, start, end):
     return True,valid
 
 
-def extrema_by_date(points, day0, site_tz, max_days=CHART_DAYS, member_extrema=None):
+def extrema_by_date(points, day0, site_tz, max_days=CHART_DAYS, member_extrema=None, *, methods=None):
     # All extrema windows are *local* calendar day/noon windows. Their graphical
     # positions are slot indices regardless of their actual forecast hour.
     # Points are (stamp, value, interval_min, interval_max, sample_model).
@@ -109,6 +109,20 @@ def extrema_by_date(points, day0, site_tz, max_days=CHART_DAYS, member_extrema=N
         marks=[m for *_, m in window_points if m]
         return bool(marks) and sum(1 for m in marks if 'ensemble' in m) * 2 > len(marks)
 
+    def record(method):
+        if methods is not None:
+            methods.add(method)
+
+    def window_extremum(window, interval_index, select):
+        # Keep exactly the same value and tie-breaking order as max/min
+        # on the original sequence, and record the method of the winner.
+        value, method = select(
+            ((p[interval_index], 'interval') if p[interval_index] is not None
+             else (p[1], 'sample') for p in window),
+            key=lambda item: item[0])
+        record(method)
+        return value
+
     highs={}; night_lows={}
     for i in range(max_days):
         d=day0+timedelta(days=i)
@@ -120,8 +134,9 @@ def extrema_by_date(points, day0, site_tz, max_days=CHART_DAYS, member_extrema=N
             window=[p for p in points if start<=p[0]<stop]
             if override.get('high') is not None and ensemble_majority(window):
                 highs[i]=override['high']
+                record('member')
             else:
-                highs[i]=max(p[3] if p[3] is not None else p[1] for p in window)
+                highs[i]=window_extremum(window, 3, max)
         # Night separating the labelled day and following day:
         # NOON THIS DAY -> NOON NEXT DAY (never calendar-day minima).
         ns=datetime.combine(d,time(12,0),tzinfo=site_tz).astimezone(timezone.utc)
@@ -131,8 +146,9 @@ def extrema_by_date(points, day0, site_tz, max_days=CHART_DAYS, member_extrema=N
             window=[p for p in points if ns<=p[0]<ne]
             if override.get('night_low') is not None and ensemble_majority(window):
                 night_lows[i]=override['night_low']
+                record('member')
             else:
-                night_lows[i]=min(p[2] if p[2] is not None else p[1] for p in window)
+                night_lows[i]=window_extremum(window, 2, min)
     return highs,night_lows
 
 
@@ -210,10 +226,17 @@ def cascade_note(raws,day0=None,hourly_key='chart_hourly'):
         if tokyo:parts.append(f'東京 {fmt(tokyo)}')
         if hk:parts.append(f'香港 {fmt(hk)}')
         base='気温データ源（信頼度の高い順に接続）：'+'｜'.join(parts)
-    labels=[label for segs in per_city.values() for label,_,_ in segs]
-    if any('アンサンブル' in label for label in labels):
-        base+='｜アンサンブル区間の最高・最低はメンバー極値の平均（平均場の極値は使わない）・日々の変動は抑制・天気はメンバー確率による'
     return base
+
+
+def extrema_method_note(methods):
+    descriptions = {
+        'member': '各メンバーの極値の平均（アンサンブル平均系列の極値とは別）',
+        'interval': '提供された時間区間別の極値',
+        'sample': '取得した予報時刻の気温の最大・最小',
+    }
+    used = [label for method, label in descriptions.items() if method in methods]
+    return '最高・最低の算出方法（予報窓ごと）：' + '／'.join(used) if used else ''
 
 
 def member_probability_icon(probs):
@@ -306,11 +329,12 @@ def build_chart_data(raw, target_day, flavour='ifs'):
     bounds = []
     total_segments = 0
     emoji_expected = 0
+    methods = set()
     for city in CITY_ORDER:
         arr, model = get_hourly(raw, city, hourly_key)
         row = (raw.get('cities') or {}).get(city, {})
         highs, lows = extrema_by_date(arr, d0, SITES[city][1],
-                                      member_extrema=row.get(mext_key))
+                                      member_extrema=row.get(mext_key), methods=methods)
         runs = extrema_runs(highs, lows)
         total_segments += len(runs)
         bounds += list(highs.values()) + list(lows.values())
@@ -355,10 +379,8 @@ def build_chart_data(raw, target_day, flavour='ifs'):
             'target_date': target_day,
             'dates': [date_label(d0 + timedelta(days=i)) for i in range(CHART_DAYS)],
             'y_min': math.floor(min(bounds) - 2), 'y_max': math.ceil(max(bounds) + 2),
-            'cascade_note': cascade_note(raws, d0, hourly_key=hourly_key) + (
-                ' 最高・最低はメンバー極値の平均（アンサンブル平均系列の極値ではない）。'
-                if flavour != 'aifs' else
-                ' AIFSの最高・最低はメンバー極値そのもので、メンバー平均系列の極値とは統計が異なる。'),
+            'cascade_note': cascade_note(raws, d0, hourly_key=hourly_key),
+            'extrema_method_note': extrema_method_note(methods),
             'title_suffix': title_suffix, 'confidence_source': ens_name,
             'cities': cities, 'emoji_expected': emoji_expected}
     reports['emoji_composited'] = emoji_expected

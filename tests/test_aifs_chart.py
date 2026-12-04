@@ -154,6 +154,87 @@ class RenderSmokeTests(unittest.TestCase):
         self.assertIn('AIFSアンサンブル平均', note)
         self.assertNotIn('EC46', note)
 
+    def test_footer_method_follows_each_plotted_window(self):
+        from chart_data import build_chart_data
+        target = '2026-11-08'
+        raw = _synthetic_aifs_raw()
+        data, _ = build_chart_data(raw, target, flavour='aifs')
+        self.assertIn('各メンバーの極値の平均', data['extrema_method_note'])
+        self.assertNotIn('取得した予報時刻', data['extrema_method_note'])
+        self.assertNotIn('極値', data['cascade_note'])
+
+        for city in raw['cities'].values():
+            city['aifs_member_extrema'][target].pop('night_low')
+        mixed, _ = build_chart_data(raw, target, flavour='aifs')
+        self.assertIn('各メンバーの極値の平均', mixed['extrema_method_note'])
+        self.assertIn('取得した予報時刻', mixed['extrema_method_note'])
+        self.assertEqual(mixed['cities'][0]['highs'], data['cities'][0]['highs'])
+
+        for city in raw['cities'].values():
+            city.pop('aifs_member_extrema')
+            hr = city['aifs_chart_hourly']
+            hr['temperature_2m_max'] = [t + 3 for t in hr['temperature_2m']]
+            hr['temperature_2m_min'] = [t - 3 for t in hr['temperature_2m']]
+        fallback, _ = build_chart_data(raw, target, flavour='aifs')
+        self.assertIn('提供された時間区間別の極値', fallback['extrema_method_note'])
+        self.assertNotIn('各メンバーの極値の平均', fallback['extrema_method_note'])
+        self.assertNotIn('取得した予報時刻', fallback['extrema_method_note'])
+
+        for city in raw['cities'].values():
+            hr = city.pop('aifs_chart_hourly')
+            hr['model'] = 'ecmwf_ifs025'
+            hr['sample_model'] = [hr['model']] * len(hr['time'])
+            hr.pop('temperature_2m_min')
+            hr.pop('temperature_2m_max')
+            city['chart_hourly'] = hr
+            city['member_extrema'] = {target: {'high': 999, 'night_low': -999}}
+        deterministic, _ = build_chart_data(raw, target)
+        self.assertNotIn('各メンバーの極値の平均', deterministic['extrema_method_note'])
+        self.assertIn('取得した予報時刻', deterministic['extrema_method_note'])
+        self.assertNotEqual(deterministic['cities'][0]['highs'][0][1], 999)
+
+    def test_long_japanese_footer_is_contained_in_both_formats(self):
+        import json
+        import struct
+        import subprocess
+        import xml.etree.ElementTree as ET
+
+        from chart_data import build_chart_data
+        data, _ = build_chart_data(_synthetic_aifs_raw(), '2026-11-08', flavour='aifs')
+        data['cascade_note'] = '気温データ源：' + '東京・香港のモデル接続｜' * 75
+        scripts = Path(__file__).resolve().parent.parent / 'scripts'
+        with tempfile.TemporaryDirectory() as tmp:
+            png = Path(tmp) / 'long.png'
+            payload = png.with_suffix('.json')
+            payload.write_text(json.dumps(data, ensure_ascii=False), encoding='utf-8')
+            subprocess.run(['Rscript', str(scripts / 'render_chart.R'), '--input',
+                            str(payload), '--output', str(png),
+                            '--assets', str(scripts / 'assets' / 'emoji')], check=True)
+            svg = ET.parse(png.with_suffix('.svg')).getroot()
+            _, _, svg_width, svg_height = map(float, svg.attrib['viewBox'].split())
+            png_width, png_height = struct.unpack('>II', png.read_bytes()[16:24])
+            self.assertAlmostEqual(svg_width / 72, png_width / 170, delta=0.02)
+            self.assertAlmostEqual(svg_height / 72, png_height / 170, delta=0.02)
+            self.assertGreater(svg_height / 72, 7.2)
+            footer = [node for node in svg.findall('.//{*}text')
+                      if '#444444' in node.attrib.get('style', '').upper()]
+            self.assertGreater(len(footer), 3)
+            self.assertEqual(''.join(''.join(node.itertext()) for node in footer),
+                             data['cascade_note'] + data['extrema_method_note'])
+            # svglite may write user coordinates with a px suffix. Here a
+            # unitless value and one SVG user-unit pixel use the same viewBox.
+            def coord(value):
+                return float(value.removesuffix('px'))
+
+            baselines = []
+            for node in footer:
+                x, y = (coord(node.attrib[key]) for key in ('x', 'y'))
+                width = coord(node.attrib['textLength'])
+                self.assertLessEqual(x + width, svg_width - 10)
+                self.assertLess(y + 5, svg_height)
+                baselines.append(y)
+            self.assertTrue(all(b - a >= 12 for a, b in zip(baselines, baselines[1:])))
+
     def test_aifs_beyond_horizon_slots_blank(self):
         from chart_data import build_chart_data
         raw = _synthetic_aifs_raw()
