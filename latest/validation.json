@@ -1,6 +1,6 @@
 {
   "schema": "east_asia_weather_validation_v1",
-  "generated_at_utc": "2026-12-04T22:36:26.963188+00:00",
+  "generated_at_utc": "2026-12-04T22:38:11.945229+00:00",
   "target_date_jst": "2026-12-05",
   "cities": {
     "Hong Kong": {
@@ -382,20 +382,20 @@
   },
   "products": {
     "chart": {
-      "status": "missing",
-      "detail": "product absent"
+      "status": "ok",
+      "detail": "PNG signature ok, 289211 bytes"
     },
     "chart_svg": {
-      "status": "missing",
-      "detail": "SVG twin absent"
+      "status": "ok",
+      "detail": "SVG root element present"
     },
     "chart_aifs": {
-      "status": "missing",
-      "detail": "product absent"
+      "status": "ok",
+      "detail": "PNG signature ok, 283621 bytes"
     },
     "chart_aifs_svg": {
-      "status": "missing",
-      "detail": "SVG twin absent"
+      "status": "ok",
+      "detail": "SVG root element present"
     },
     "table1": {
       "status": "ok",

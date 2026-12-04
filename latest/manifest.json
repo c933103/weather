@@ -74,7 +74,7 @@
     "calculated": {
       "path": "latest/calculated.json",
       "bytes": 2309447,
-      "sha256": "4c5c6cbee8a456171c91ee9118fff27c198bf51568d82af80b37b5f0796f67b1"
+      "sha256": "b27e33030f75668f809c6b2bf9f921db849a12f8637646841bb2553ad583e52b"
     }
   },
   "raw_artifact": {
@@ -1166,12 +1166,68 @@
   },
   "products": {
     "calculation_ready": true,
-    "chart_ready": false,
-    "chart_aifs_ready": false,
-    "prepared_at_utc": "2026-12-04T22:36:26.832177+00:00",
+    "chart_ready": true,
+    "chart_aifs_ready": true,
+    "prepared_at_utc": "2026-12-04T22:38:07.264754+00:00",
     "execution": "local",
-    "chart_error": "FileNotFoundError: [Errno 2] No such file or directory: 'Rscript'",
-    "chart_aifs_error": "FileNotFoundError: [Errno 2] No such file or directory: 'Rscript'",
+    "chart_coverage": {
+      "Tokyo Minato Ward": {
+        "high_days": 14,
+        "noon_to_noon_nights": 14,
+        "rendered_segments": 1,
+        "forecast_first_utc": "2026-12-03T00:00:00+00:00",
+        "forecast_last_utc": "2027-01-03T18:00:00+00:00",
+        "model": "ecmwf_ifs_9km+ecmwf_ifs025_ensemble_mean+ecmwf_ec46_ensemble_mean_36km"
+      },
+      "Hong Kong": {
+        "high_days": 14,
+        "noon_to_noon_nights": 14,
+        "rendered_segments": 1,
+        "forecast_first_utc": "2026-12-03T00:00:00+00:00",
+        "forecast_last_utc": "2027-01-03T18:00:00+00:00",
+        "model": "ecmwf_ifs_9km+ecmwf_ifs025_ensemble_mean+ecmwf_ec46_ensemble_mean_36km"
+      },
+      "emoji_composited": 28
+    },
+    "chart": {
+      "path": "latest/chart.png",
+      "bytes": 289211,
+      "sha256": "d634839fac7cdd765ce66918bc53555319f0d7efc8b266a9161880fc08ee11ad"
+    },
+    "chart_svg": {
+      "path": "latest/chart.svg",
+      "bytes": 305715,
+      "sha256": "b1b7dc88fbb3a2e8697ae6b7675c9903a3641b92e1b718589a75ebbc423ee6aa"
+    },
+    "chart_aifs_coverage": {
+      "Tokyo Minato Ward": {
+        "high_days": 14,
+        "noon_to_noon_nights": 14,
+        "rendered_segments": 1,
+        "forecast_first_utc": "2026-12-04T00:00:00+00:00",
+        "forecast_last_utc": "2026-12-19T17:00:00+00:00",
+        "model": "ecmwf_aifs025_ensemble_mean"
+      },
+      "Hong Kong": {
+        "high_days": 14,
+        "noon_to_noon_nights": 14,
+        "rendered_segments": 1,
+        "forecast_first_utc": "2026-12-04T00:00:00+00:00",
+        "forecast_last_utc": "2026-12-19T17:00:00+00:00",
+        "model": "ecmwf_aifs025_ensemble_mean"
+      },
+      "emoji_composited": 28
+    },
+    "chart_aifs": {
+      "path": "latest/chart_aifs.png",
+      "bytes": 283621,
+      "sha256": "9bacf2e53dcd29bf44583d843ce9a76a494fcaae61c9a3c53ba2271302ad7780"
+    },
+    "chart_aifs_svg": {
+      "path": "latest/chart_aifs.svg",
+      "bytes": 323826,
+      "sha256": "be89a8357f2fe49c2f670ff74191a5907f68722c38710fad59939a65eac93725"
+    },
     "table1": {
       "path": "latest/table1.md",
       "bytes": 763,
@@ -1196,8 +1252,8 @@
     "outlook_ready": true,
     "validation": {
       "path": "latest/validation.json",
-      "bytes": 15512,
-      "sha256": "c0176b48f189c6c051424dfe52c63e6cc22ffdba35b624683a30fe1c19659d89"
+      "bytes": 15542,
+      "sha256": "6f85139a50347e9ff73552883588f91d19bf4d79eba57c42ecb331e45a4b88b0"
     },
     "validation_ready": true
   }
