@@ -1,7 +1,7 @@
 {
   "schema": "east_asia_weather_validation_v1",
-  "generated_at_utc": "2026-12-03T20:11:13.433604+00:00",
-  "target_date_jst": "2026-12-04",
+  "generated_at_utc": "2026-12-04T22:36:26.963188+00:00",
+  "target_date_jst": "2026-12-05",
   "cities": {
     "Hong Kong": {
       "temperature": {
@@ -50,7 +50,7 @@
       },
       "fog": {
         "status": "ok",
-        "detail": "classification: none"
+        "detail": "low visibility corroborated by humidity / dew-point spread / low cloud at the same hours"
       },
       "frost": {
         "status": "ok",
@@ -226,7 +226,7 @@
       },
       "official_warning": {
         "status": "ok",
-        "detail": "2 exact-area official alerts; zero is a current warning snapshot, not a 24h safety forecast"
+        "detail": "0 exact-area official alerts; zero is a current warning snapshot, not a 24h safety forecast"
       }
     },
     "Takamatsu": {
@@ -275,8 +275,8 @@
         "detail": "leading and second pollutants are read at the worst-AQI hour itself"
       },
       "fog": {
-        "status": "ok",
-        "detail": "classification: none"
+        "status": "caution",
+        "detail": "visibility below 1,000 m WITHOUT saturation corroboration at those hours: report reduced visibility, never fog"
       },
       "frost": {
         "status": "ok",
@@ -364,7 +364,6 @@
       }
     ],
     "new_source_failures": [
-      "ncdr/wra_river_active_relay",
       "wra/inundation_warning",
       "wra/river_level_warning"
     ],
@@ -377,27 +376,26 @@
       "jma/kagawa_warnings: stale official issue timestamp; not current warning evidence",
       "wra/inundation_warning: request failed (403)",
       "wra/river_level_warning: request failed (403)",
-      "ncdr/wra_river_active_relay: request failed (200)",
       "ecmwf/cyclone_product: request failed (404)"
     ],
     "products_invalid": []
   },
   "products": {
     "chart": {
-      "status": "ok",
-      "detail": "PNG signature ok, 302510 bytes"
+      "status": "missing",
+      "detail": "product absent"
     },
     "chart_svg": {
-      "status": "ok",
-      "detail": "SVG root element present"
+      "status": "missing",
+      "detail": "SVG twin absent"
     },
     "chart_aifs": {
-      "status": "ok",
-      "detail": "PNG signature ok, 299604 bytes"
+      "status": "missing",
+      "detail": "product absent"
     },
     "chart_aifs_svg": {
-      "status": "ok",
-      "detail": "SVG root element present"
+      "status": "missing",
+      "detail": "SVG twin absent"
     },
     "table1": {
       "status": "ok",
