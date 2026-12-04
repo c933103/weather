@@ -18,7 +18,7 @@ from compute import (coastal_assessment, compass16, compute_city, monsoon_digest
                      parse_space_weather, _track_assessment)
 from validate import build_validation, check_products, check_products
 import render_tables as rt
-from chart_data import build_chart_data, extrema_by_date, extrema_runs
+from chart_data import CHART_DAYS, build_chart_data, extrema_by_date, extrema_runs
 
 START = dt.datetime(2026, 1, 14, 21, 0, tzinfo=dt.timezone.utc)  # 06:00 JST Jan 15
 END = START + dt.timedelta(hours=24)
@@ -472,11 +472,14 @@ class ChartGeometryTests(unittest.TestCase):
     def test_aifs_horizon_and_statistic_note(self):
         raw = _synthetic_aifs_raw()
         data, _reports = build_chart_data(raw, '2026-11-08', flavour='aifs')
-        self.assertIn('メンバー極値そのもの', data['cascade_note'])
+        self.assertIn('AIFSアンサンブル平均', data['cascade_note'])
+        self.assertNotIn('極値', data['cascade_note'])
+        self.assertIn('各メンバーの極値の平均', data['extrema_method_note'])
+        self.assertNotIn('取得した予報時刻', data['extrema_method_note'])
         for city in data['cities']:
             idx = [i for i, _v in city['highs']] + [i for i, _v in city['lows']]
             self.assertTrue(idx)
-            self.assertLessEqual(max(idx), 20)
+            self.assertLess(max(idx), CHART_DAYS)
 
 
 def _synthetic_aifs_raw():

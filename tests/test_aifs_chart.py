@@ -221,10 +221,15 @@ class RenderSmokeTests(unittest.TestCase):
             self.assertGreater(len(footer), 3)
             self.assertEqual(''.join(''.join(node.itertext()) for node in footer),
                              data['cascade_note'] + data['extrema_method_note'])
+            # svglite may write user coordinates with a px suffix. Here a
+            # unitless value and one SVG user-unit pixel use the same viewBox.
+            def coord(value):
+                return float(value.removesuffix('px'))
+
             baselines = []
             for node in footer:
-                x, y = (float(node.attrib[key]) for key in ('x', 'y'))
-                width = float(node.attrib['textLength'])
+                x, y = (coord(node.attrib[key]) for key in ('x', 'y'))
+                width = coord(node.attrib['textLength'])
                 self.assertLessEqual(x + width, svg_width - 10)
                 self.assertLess(y + 5, svg_height)
                 baselines.append(y)
