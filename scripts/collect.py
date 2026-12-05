@@ -10,6 +10,7 @@ import argparse
 import concurrent.futures as futures
 import datetime as dt
 import errno
+from email.utils import parsedate_to_datetime
 import hashlib
 import html
 from html.parser import HTMLParser
@@ -23,6 +24,7 @@ import socket
 import sys
 import time
 import tempfile
+from threading import Lock
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -67,6 +69,8 @@ MONSOON_FIELDS = (
     'temperature_2m,pressure_msl,wind_speed_10m,wind_direction_10m,'
     'wind_gusts_10m'
 ).split(',')
+MAX_PROVIDER_RETRY_WAIT = 20
+OPEN_METEO_WORKERS = 2
 CITY_FORECAST_URL = 'https://api.open-meteo.com/v1/forecast'
 FORECAST_RETRY_COOLDOWN = (20, 60)
 FORECAST_RECOVERY_BUDGET = 75
@@ -126,15 +130,71 @@ def transient_network_error(exc):
                 errno.ETIMEDOUT, errno.ECONNREFUSED, errno.ENETUNREACH, errno.EHOSTUNREACH)))
 
 
-def request(url, params=None, retries=2, method='GET', *, timeout=25):
+def retry_after_seconds(value, now):
+    if not value:
+        return None
+    value = value.strip()
+    if re.fullmatch(r'[0-9]+', value):
+        # More than eight significant digits is unambiguously over any run budget.
+        digits = value.lstrip('0')
+        return int(digits or '0') if len(digits) <= 8 else 100_000_000
+    try:
+        when = parsedate_to_datetime(value)
+        if when.tzinfo is None:
+            when = when.replace(tzinfo=UTC)
+        return max(0, math.ceil((when - now).total_seconds()))
+    except (ValueError, TypeError, OverflowError):
+        return None
+
+
+class RateLimitCooldown:
+    """Share 429 cooldowns between workers of this collection, by HTTP host."""
+
+    def __init__(self):
+        self._until = {}
+        self._lock = Lock()
+
+    def extend(self, host, seconds):
+        with self._lock:
+            self._until[host] = max(self._until.get(host, 0), time.monotonic() + seconds)
+
+    def remaining(self, host):
+        with self._lock:
+            return max(0, self._until.get(host, 0) - time.monotonic())
+
+
+def is_open_meteo(url):
+    host = urllib.parse.urlsplit(url).hostname or ''
+    return host == 'open-meteo.com' or host.endswith('.open-meteo.com')
+
+
+def request(url, params=None, retries=2, method='GET', *, timeout=25, cooldown=None,
+            wait_budget=MAX_PROVIDER_RETRY_WAIT):
     if params and method == 'GET':
         url += ('&' if '?' in url else '?') + urllib.parse.urlencode(params)
     records = []
+    host = urllib.parse.urlsplit(url).hostname
+    retry_wait_remaining = wait_budget
     for attempt in range(retries + 1):
         result = {'url': url, 'method': method, 'fetched_at_utc': iso_now(), 'ok': False,
                   'http_status': None, 'response': None, 'error': None,
                   'issued_at_utc': None, 'model_initialized_at_utc': None}
         retry_after = None
+        while cooldown is not None:
+            remaining = cooldown.remaining(host)
+            if remaining <= 0:
+                break
+            if remaining > retry_wait_remaining:
+                if records:
+                    result = previous
+                else:
+                    result['error'] = {'code': 'PROVIDER_COOLDOWN',
+                                       'message': 'Host cooldown exceeds the request wait budget'}
+                result['retry_skipped'] = 'provider_cooldown'
+                result['attempts'] = records
+                return result
+            time.sleep(remaining)
+            retry_wait_remaining -= remaining
         started = time.monotonic()
         try:
             req = urllib.request.Request(url, data=urllib.parse.urlencode(params or {}).encode() if method == 'POST' else None, headers={
@@ -155,32 +215,42 @@ def request(url, params=None, retries=2, method='GET', *, timeout=25):
                 result['ok'] = True
         except urllib.error.HTTPError as exc:
             result['http_status'] = exc.code
-            text = exc.read(3000).decode('utf-8', errors='replace')
+            retry_after = retry_after_seconds((exc.headers or {}).get('Retry-After'),
+                                             dt.datetime.now(UTC))
+            if retry_after is not None:
+                result['retry_after_seconds'] = retry_after
+            if cooldown is not None and exc.code == 429:
+                cooldown.extend(host, retry_after if retry_after is not None else 2 ** attempt)
+            with exc:
+                text = exc.read(3000).decode('utf-8', errors='replace')
             try:
                 result['response'] = json.loads(text)
             except json.JSONDecodeError:
                 result['response'] = text
             result['error'] = {'code': 'HTTP_ERROR', 'message': str(exc)}
-            retry_after = exc.headers.get('Retry-After')
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             result['error'] = {'code': 'NETWORK_ERROR', 'message': str(exc)[:500]}
             result['transient_network_error'] = transient_network_error(exc)
         result['elapsed_seconds'] = round(time.monotonic() - started, 3)
+        previous = result
+        retryable = not result['ok'] and result['http_status'] in (None, 429, 500, 502, 503, 504)
+        delay = retry_after if retry_after is not None else 2 ** attempt
+        budget_exceeded = retryable and attempt < retries and delay > retry_wait_remaining
+        if budget_exceeded:
+            result['retry_skipped'] = 'retry_wait_budget'
         records.append({k: v for k, v in result.items() if k != 'response'})
-        if result['ok'] or result['http_status'] not in (None, 429, 500, 502, 503, 504):
+        if not retryable or budget_exceeded or attempt == retries:
             break
-        if attempt < retries:
-            # Bounded provider backoff; never spend the entire collection window waiting.
-            try:
-                delay = min(20, max(1, int(retry_after))) if retry_after else 2 ** attempt
-            except ValueError:
-                delay = 2 ** attempt
+        # For a managed 429 the next attempt waits on the common host cooldown.
+        # Other retryable statuses retain their own wait rather than delaying other sources.
+        if cooldown is None or result['http_status'] != 429:
             time.sleep(delay)
+            retry_wait_remaining -= delay
     result['attempts'] = records
     return result
 
 
-def recover_city_forecasts(jobs, sources, finished_at):
+def recover_city_forecasts(jobs, sources, finished_at, *, cooldown=None):
     """Give missing city forecasts one fresh attempt after the first batch."""
     priority = {'ifs': 0, 'gfs': 0, 'ifs_long': 1, 'ifs_monsoon': 2}
     eligible = [name for name, (url, _, numerical_job) in jobs.items()
@@ -205,7 +275,10 @@ def recover_city_forecasts(jobs, sources, finished_at):
         if remaining <= 0:
             return None
         # urllib's timeout applies to blocking socket operations.
-        return request(url, params, retries=0, timeout=min(FORECAST_RECOVERY_TIMEOUT, remaining))
+        # The bounded recovery pass never waits on a newly active 429 cooldown.
+        result = request(url, params, retries=0, timeout=min(FORECAST_RECOVERY_TIMEOUT, remaining),
+                         **({'cooldown': cooldown, 'wait_budget': 0} if cooldown is not None else {}))
+        return result if result['attempts'] else None
 
     recovered = {}
     with futures.ThreadPoolExecutor(max_workers=2) as pool:
@@ -227,16 +300,16 @@ def recover_city_forecasts(jobs, sources, finished_at):
     return recovered
 
 
-def numerical(url, params):
+def numerical(url, params, *, cooldown=None):
     """Split rejected requests instead of discarding all accepted variables."""
-    result = request(url, params)
+    result = request(url, params, **({'cooldown': cooldown} if cooldown is not None else {}))
     if result['ok'] or result['http_status'] != 400 or 'hourly' not in params:
         return result
     fields = params['hourly'].split(',')
     if len(fields) < 2:
         return result
-    left = numerical(url, {**params, 'hourly': ','.join(fields[:len(fields)//2])})
-    right = numerical(url, {**params, 'hourly': ','.join(fields[len(fields)//2:])})
+    left = numerical(url, {**params, 'hourly': ','.join(fields[:len(fields)//2])}, cooldown=cooldown)
+    right = numerical(url, {**params, 'hourly': ','.join(fields[len(fields)//2:])}, cooldown=cooldown)
     accepted = [r for r in (left, right) if r['ok'] and isinstance(r['response'], dict)]
     if not accepted:
         result['attempts'] += left['attempts'] + right['attempts']
@@ -1018,12 +1091,23 @@ def collect(day, out, *, local_commit=None):
             'quality': {'ready': False, 'core_24h_ready': False, 'air_24h_ready': False,
                         'chart_320h_ready': False, 'reasons': []}}
     jobs = build_jobs(day)
-    with tempfile.TemporaryDirectory(prefix='weather-coastal-') as coastal_cache, futures.ThreadPoolExecutor(max_workers=8) as pool:
+    cooldown = RateLimitCooldown()
+    with (tempfile.TemporaryDirectory(prefix='weather-coastal-') as coastal_cache,
+          futures.ThreadPoolExecutor(max_workers=8) as pool,
+          futures.ThreadPoolExecutor(max_workers=OPEN_METEO_WORKERS) as forecast_pool):
         coastal_future = pool.submit(collect_coastal, start, end, now, coastal_cache)
         ifs_cyclone_futures = {stream: pool.submit(collect_tracks, now, stream)
                                for stream in IFS_CYCLONE_STREAMS}
-        pending = {pool.submit((lambda u, p: request(u, p, method='POST')) if numeric_job == 'POST' else numerical if numeric_job else request, url, params): name
-                   for name, (url, params, numeric_job) in jobs.items()}
+        pending = {}
+        for name, (url, params, kind) in jobs.items():
+            method = 'POST' if kind == 'POST' else 'GET'
+            fn = numerical if kind is True else request
+            kwargs = {} if kind is True else {'method': method}
+            executor = pool
+            if is_open_meteo(url):
+                executor = forecast_pool
+                kwargs['cooldown'] = cooldown
+            pending[executor.submit(fn, url, params, **kwargs)] = name
         finished_at = {}
         for job in futures.as_completed(pending):
             name = pending[job]
@@ -1036,8 +1120,11 @@ def collect(day, out, *, local_commit=None):
                           'error': {'code': 'ADAPTER_EXCEPTION', 'message': str(exc)[:300]}}
             root['sources'][name] = source_freshness(source, now, 24*35 if '27_day' in name else 36)
             print(json.dumps({'source': name, 'http': source.get('http_status'),
-                              'ok': source['ok'], 'freshness': source.get('freshness')}), flush=True)
-        for name, source in recover_city_forecasts(jobs, root['sources'], finished_at).items():
+                              'ok': source['ok'], 'freshness': source.get('freshness'),
+                              'error_code': (source.get('error') or {}).get('code'),
+                              'retry_after_seconds': source.get('retry_after_seconds'),
+                              'retry_skipped': source.get('retry_skipped')}), flush=True)
+        for name, source in recover_city_forecasts(jobs, root['sources'], finished_at, cooldown=cooldown).items():
             root['sources'][name] = source_freshness(source, now)
             print(json.dumps({'source': name, 'phase': 'recovery', 'http': source.get('http_status'),
                               'ok': source['ok']}), flush=True)
