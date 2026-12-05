@@ -112,6 +112,43 @@ class RetryAfterTests(unittest.TestCase):
         self.assertEqual(blocked['attempts'], [])
         self.assertEqual(recovered, {})
 
+    def test_full_collection_cyclone_check_honors_city_cooldown(self):
+        import contextlib
+        import tempfile
+        day = dt.date(2026, 12, 5)
+        calls = []
+        locks = threading.Lock()
+
+        def fetch(req, **kwargs):
+            url = req.full_url
+            if url.startswith(CITY_FORECAST_URL):
+                with locks:
+                    calls.append(url)
+                if 'hourly=pressure_msl%2Cwind_speed_10m' in url:
+                    raise AssertionError('GFS cyclone probe ignored the city cooldown')
+                raise http_error(url, retry_after='3600')
+            raise http_error(url, 404)
+
+        track = [{'tau_h': 0, 'latitude': 20.0, 'longitude': 130.0,
+                  'valid_utc': '2026-12-05T09:00:00Z'}]
+        with (tempfile.TemporaryDirectory() as root,
+              patch('urllib.request.urlopen', side_effect=fetch),
+              patch('coastal.collect_coastal', return_value={}),
+              patch('ncdr_river_relay.collect_wra_river_relay', return_value={'http_status': 404, 'ok': False}),
+              patch('collect.collect_tracks', return_value={'ok': False, 'status': 'fixture'}),
+              patch('collect.jtwc_system_ids', return_value=['31W']),
+              patch('collect.parse_warning_track', return_value=track),
+              patch('collect.ecmwf_opendata_track_check', return_value={'ok': False}) as independent,
+              contextlib.redirect_stdout(io.StringIO())):
+            raw = collect(day, Path(root))
+        self.assertGreaterEqual(len(calls), 1)
+        self.assertLessEqual(len(calls), OPEN_METEO_WORKERS)
+        probe = raw['sources']['gfs/cyclone_check_31w']
+        self.assertIsNone(probe['http_status'])
+        self.assertEqual(probe['attempts'], [])
+        self.assertEqual(probe['error']['code'], 'PROVIDER_COOLDOWN')
+        independent.assert_called_once()
+
     def test_open_meteo_pool_bounded_and_independent_source_gets_through(self):
         # Leave both managed workers occupied until an independent off-provider
         # source runs. More managed workers or a blocked shared pool fails.

@@ -464,7 +464,7 @@ def _nearest_hour_value(hourly, field, valid):
     return best[1] if best and best[0] <= dt.timedelta(hours=2) else None
 
 
-def gfs_track_check(track):
+def gfs_track_check(track, *, cooldown=None):
     """Independent-model check: GFS MSLP/10 m wind along the JTWC track.
 
     This is the standing alternative when the ECMWF cyclone product cannot
@@ -479,11 +479,11 @@ def gfs_track_check(track):
               'longitude': ','.join(str(p['longitude']) for p in points),
               'hourly': 'pressure_msl,wind_speed_10m', 'models': 'gfs_seamless',
               'forecast_days': 5, 'past_days': 1, 'timezone': 'GMT', 'wind_speed_unit': 'ms'}
-    url = 'https://api.open-meteo.com/v1/forecast?' + urllib.parse.urlencode(params)
-    source = request(url)
+    url = CITY_FORECAST_URL + '?' + urllib.parse.urlencode(params)
+    source = request(url, **({'cooldown': cooldown} if cooldown is not None else {}))
     if not source['ok'] or not isinstance(source.get('response'), list):
         return {'ok': False, 'http_status': source.get('http_status'), 'response': None,
-                'fetched_at_utc': iso_now(), 'url': url,
+                'fetched_at_utc': iso_now(), 'url': url, 'attempts': source['attempts'],
                 'error': source.get('error') or {'code': 'GFS_CHECK_FAILED', 'message': 'no per-location response'}}
     samples = []
     for point, location in zip(points, source['response']):
@@ -1208,7 +1208,7 @@ def collect(day, out, *, local_commit=None):
         # ECMWF route) — a failed product is always answered by another route.
         track = parse_warning_track(root['sources'][f'jtwc/warning_{system.lower()}'].get('response'), now)
         if track:
-            for label, check_fn in (('gfs', lambda: gfs_track_check(track)),
+            for label, check_fn in (('gfs', lambda: gfs_track_check(track, cooldown=cooldown)),
                                     ('ecmwf_opendata', lambda: ecmwf_opendata_track_check(track, now))):
                 key = f'{label}/cyclone_check_{system.lower()}'
                 try:
