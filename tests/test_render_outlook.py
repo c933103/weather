@@ -105,10 +105,10 @@ class RenderOutlookTests(unittest.TestCase):
         self.assertIn('HTTP 404', t4)
         rows = {line.split('|')[1].strip(): line for line in t4.splitlines()[2:]}
         self.assertIn('確認できた予報点に300km以内の中心なし', rows['IFS中心・香港'])
-        self.assertIn('oper 70W 約0km・11/08 15:00JST', rows['IFS中心・台湾'])
+        self.assertIn('oper 70W（モデル内符号）・メンバー0 約0km・11/08 15:00JST', rows['IFS中心・台湾'])
         self.assertIn('IFS中心・ルソン海峡', rows)
         self.assertIn('enfoの予報点が代表地点の300km以内', rows['IFS中心・東海道太平洋側'])
-        self.assertIn('72W・メンバー37 約10km・11/08 18:00JST', rows['IFS中心・東海道太平洋側'])
+        self.assertIn('72W（モデル内符号）・メンバー37 約10km・11/08 18:00JST', rows['IFS中心・東海道太平洋側'])
         self.assertIn('発生確率の判定ではない', rows['IFS中心・判定範囲'])
 
         # Never treat a missing ensemble as a clean pass or include an
@@ -119,6 +119,33 @@ class RenderOutlookTests(unittest.TestCase):
         self.assertEqual(t4.count('中心の接近は判定できず'), 4)
         self.assertEqual(t4.count('enfo：ファイル未公開'), 4)
         self.assertNotIn('70W', t4)
+
+    def test_daily_bufr_exposes_same_raw_id_as_separate_member_samples(self):
+        def p(latitude, longitude):
+            return {'valid_at_utc': '2026-11-09T00:00:00Z', 'lead_hours': 12,
+                    'latitude': latitude, 'longitude': longitude}
+
+        # Historical bundle schema lacks identifier_scope. Same raw ID in
+        # two regions, and a different raw ID near the first region.
+        tracks = [
+            {'storm_id': '70W', 'members': [
+                {'member_number': 1, 'points': [p(22.3, 114.2)]},
+                {'member_number': 5, 'points': [p(34.7, 137.7)]},
+            ]},
+            {'storm_id': '71W', 'members': [
+                {'member_number': 5, 'points': [p(22.2, 114.2)]},
+            ]},
+        ]
+        cw = {'ifs_cyclone_tracks': {
+            'enfo': {'status': 'available', 'tracks': tracks,
+                     'cycle_utc': '2026-11-08T12:00:00Z'},
+        }}
+        _, t4 = render_outlook(raw(), calculated(cyclone_watch=cw))
+        rows = {line.split('|')[1].strip(): line for line in t4.splitlines()[2:]}
+        self.assertIn('70W（モデル内符号）・メンバー1 約0km', rows['IFS中心・香港'])
+        self.assertIn('70W（モデル内符号）・メンバー5 約0km', rows['IFS中心・東海道太平洋側'])
+        self.assertIn('同じ符号でも同一の擾乱とは限らない', t4)
+        self.assertIn('発生確率の判定ではない', t4)
 
     def test_table3_rejects_invalid_quiet_summary(self):
         with tempfile.TemporaryDirectory() as tmp:
