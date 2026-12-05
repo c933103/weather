@@ -1,0 +1,71 @@
+{
+ "purpose": "Separate preservation of the manual 2026-12-05 collection that sourced the Daily Weather Space edition, kept apart from latest/ after a concurrent recovery bundle landed (user direction 2026-12-05: conflict resolved, collections kept separately).",
+ "target_date_jst": "2026-12-05",
+ "collection_utc": "2026-12-04T20:43:51.035675+00:00",
+ "collector_commit": "4cb221831bd91d7b06154280e4a9624775f54ebe",
+ "workflow_run_id": null,
+ "execution": "local manual collection (05:00 JST assurance job fallback), staged at local-collection/2026-12-05",
+ "branch_latest_at_resolution": "recovery collection 2026-12-04T22:34:47Z, collector 34004a92df640e6f4e29ae9b79abe88e527e066d (commits 267f8dec, 1efed77e, a6bbb3f6) \u2014 left untouched",
+ "files": {
+  "recovery/2026-12-05/20261205T054351JST-local-4cb2218/latest/calculated.json": {
+   "bytes": 2309170,
+   "sha256": "ca6435da214f286f0ece1b3476db7f1dae8f44e109fcf5eacf2c0e2b5381b5b2"
+  },
+  "recovery/2026-12-05/20261205T054351JST-local-4cb2218/latest/hong_kong.json": {
+   "bytes": 716443,
+   "sha256": "6a786ab94a5404799e22a16434883c6e99e279b8e9755a06cf4d1197e9f2438a"
+  },
+  "recovery/2026-12-05/20261205T054351JST-local-4cb2218/latest/manifest.json": {
+   "bytes": 32713,
+   "sha256": "27a2726db43cfb4d67444f258761195fe2f85feb507e935a6d8f2653dc629573"
+  },
+  "recovery/2026-12-05/20261205T054351JST-local-4cb2218/latest/official.json": {
+   "bytes": 2286829,
+   "sha256": "fbc7e4d11ddcf99dd0cb01669216eb6e8df8073a86e24426b6cd289a985a63f6"
+  },
+  "recovery/2026-12-05/20261205T054351JST-local-4cb2218/latest/regional.json": {
+   "bytes": 442921,
+   "sha256": "c45a6391c3fb26bacfdd568160616c1189e3a43a531eee55227b40f27222acd5"
+  },
+  "recovery/2026-12-05/20261205T054351JST-local-4cb2218/latest/table1.md": {
+   "bytes": 763,
+   "sha256": "512577fbd37150d8fa2fd2cab716c8ade5e4a947f22be4bc628d564a0f5ec7e7"
+  },
+  "recovery/2026-12-05/20261205T054351JST-local-4cb2218/latest/table2.md": {
+   "bytes": 559,
+   "sha256": "eada78fc5d1659047d2d796090363b02fed9f1ff1403609b8ddb626419dff5f2"
+  },
+  "recovery/2026-12-05/20261205T054351JST-local-4cb2218/latest/table3.md": {
+   "bytes": 86,
+   "sha256": "7fddae2f6906b6fcf05dd96fbf678ea3810c3f86293e035bc0aea724cdf7d8be"
+  },
+  "recovery/2026-12-05/20261205T054351JST-local-4cb2218/latest/table4.md": {
+   "bytes": 2998,
+   "sha256": "0e155b6fba42e86b27ad12e83e7f6409df89408e95dc304e61a596c310f31945"
+  },
+  "recovery/2026-12-05/20261205T054351JST-local-4cb2218/latest/taipei.json": {
+   "bytes": 91707,
+   "sha256": "0befc421b098a7c0c0664e73266fb4b02cd2b976cea27f48ea22a10c4a6fd330"
+  },
+  "recovery/2026-12-05/20261205T054351JST-local-4cb2218/latest/takamatsu.json": {
+   "bytes": 82602,
+   "sha256": "d212a7682dda6c5f4e540c7fff9d17539e91c989977e6c8790eef3f755ba0edb"
+  },
+  "recovery/2026-12-05/20261205T054351JST-local-4cb2218/latest/tokyo_minato.json": {
+   "bytes": 694892,
+   "sha256": "d7975457c8904c4d36c0fdf350a9ceb5decc5234f0d138dc1409f0e7be6c18e5"
+  },
+  "recovery/2026-12-05/20261205T054351JST-local-4cb2218/latest/validation.json": {
+   "bytes": 15509,
+   "sha256": "7f4de3e90df97b8259d278716bcd52a64a06763d58c805df9afe667d7cab9825"
+  },
+  "recovery/2026-12-05/20261205T054351JST-local-4cb2218/latest/chart.png": {
+   "bytes": 236305,
+   "sha256": "5c157a9ad9248d221dbc65dd59268912c711bfaae75b834014e02bcda88520e4"
+  },
+  "recovery/2026-12-05/20261205T054351JST-local-4cb2218/latest/chart_aifs.png": {
+   "bytes": 252472,
+   "sha256": "4e84a703dbeff6f0634713d9c1d7750cf604453dcd122d811f17d0c7bb4df109"
+  }
+ }
+}
