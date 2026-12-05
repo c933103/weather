@@ -58,14 +58,18 @@
   "recovery/2026-12-05/20261205T054351JST-local-4cb2218/latest/validation.json": {
    "bytes": 15509,
    "sha256": "7f4de3e90df97b8259d278716bcd52a64a06763d58c805df9afe667d7cab9825"
-  },
+  }
+ },
+ "charts_not_in_repo": {
   "recovery/2026-12-05/20261205T054351JST-local-4cb2218/latest/chart.png": {
    "bytes": 236305,
-   "sha256": "5c157a9ad9248d221dbc65dd59268912c711bfaae75b834014e02bcda88520e4"
+   "sha256": "5c157a9ad9248d221dbc65dd59268912c711bfaae75b834014e02bcda88520e4",
+   "preserved_at": "local fallback-2026-12-05/ and attached in the Daily Weather Space; binary PNGs cannot pass the connector push routes (UTF-8 snapshot / argv limits)"
   },
   "recovery/2026-12-05/20261205T054351JST-local-4cb2218/latest/chart_aifs.png": {
    "bytes": 252472,
-   "sha256": "4e84a703dbeff6f0634713d9c1d7750cf604453dcd122d811f17d0c7bb4df109"
+   "sha256": "4e84a703dbeff6f0634713d9c1d7750cf604453dcd122d811f17d0c7bb4df109",
+   "preserved_at": "local fallback-2026-12-05/ and attached in the Daily Weather Space; binary PNGs cannot pass the connector push routes (UTF-8 snapshot / argv limits)"
   }
  }
 }
