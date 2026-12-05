@@ -48,6 +48,17 @@ class ReportCountSemanticsTests(unittest.TestCase):
 
 
 class DecoderTests(unittest.TestCase):
+    def test_source_distinguishes_member_local_id_from_designation(self):
+        recent = ifs.decode_tracks(capture(CYCLE, 'enfo'), CYCLE, 'enfo')
+        genesis = next(t for t in recent if t['storm_id'] == '70W')
+        self.assertEqual(genesis['identifier_scope'], 'forecast-member')
+        observed, = ifs.decode_tracks(
+            (FIXTURES / 'tracks_12E_GENEVIEVE_2020082200.hres.bufr4').read_bytes(),
+            GENEVIEVE, 'oper')
+        self.assertEqual(observed['identifier_scope'], 'warning-centre-designation')
+        self.assertEqual(ifs.track_identifier_scope('not an identifier'), 'unknown')
+        self.assertEqual(ifs.track_identifier_scope('00W'), 'unknown')
+
     def test_native_aifs_short_cycle_wrapper_and_long_horizon(self):
         cycle = dt.datetime(2026, 11, 25, 6, tzinfo=dt.timezone.utc)
         sample = (FIXTURES / '20261125060000-360h-enfo-tf-aifs-sample.bufr').read_bytes()

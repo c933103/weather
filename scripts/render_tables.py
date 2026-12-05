@@ -18,6 +18,8 @@ import re
 import statistics
 from datetime import datetime, timedelta, timezone
 
+from ifs_cyclone import track_identifier_scope
+
 CITY_ORDER = [('Hong Kong', '香港'), ('Taipei', '台北'),
               ('Tokyo Minato Ward', '東京港区'), ('Takamatsu', '高松')]
 
@@ -968,8 +970,14 @@ def _ifs_regional_rows(cw, as_of):
             distance, when, storm_id, member = point
             if distance <= 300:
                 hits.append(stream)
-            member_text = f'・メンバー{member}' if stream == 'enfo' else ''
-            values.append(f'{stream} {storm_id}{member_text} 約{_round10(distance)}km'
+            # Resolve the provider semantics for both current and already
+            # published bundles, without changing any sample/threshold.
+            scope = track_identifier_scope(storm_id)
+            local_id = scope == 'forecast-member'
+            id_text = {'forecast-member': '（モデル内符号）',
+                       'unknown': '（識別範囲不明）'}.get(scope, '')
+            member_text = f'・メンバー{member}' if stream == 'enfo' or local_id else ''
+            values.append(f'{stream} {storm_id}{id_text}{member_text} 約{_round10(distance)}km'
                           f'・{when.astimezone(_JST):%m/%d %H:%M}JST'
                           f'（系統の最終点 {latest[stream].astimezone(_JST):%m/%d %H:%M}JST）')
         if hits:
@@ -1137,5 +1145,5 @@ def render_outlook(raw, calculated):
     if track_rows:
         t4.extend(track_rows)
         t4.append('| IFS中心・判定範囲 | 予報中心と代表地点の距離のみ。'
-                  '陸上の影響・警報・発生確率の判定ではない | 未取得の予報は対象外 |')
+                  '陸上の影響・警報・発生確率の判定ではない。モデル内では同じ符号でも同一の擾乱とは限らない | 未取得の予報は対象外 |')
     return table3, '\n'.join(t4) + '\n'

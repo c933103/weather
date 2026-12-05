@@ -4,6 +4,7 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import http.client
+import re
 import urllib.error
 import urllib.request
 
@@ -14,6 +15,18 @@ ORIGINS = ('https://data.ecmwf.int/forecasts',
            'https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com')
 MAX_BYTES = 12_000_000
 REGION = 'western_north_pacific'
+
+
+# ECMWF assigns 70–99 within each member's own forecast; those codes
+# do not designate a physical storm shared across members or cycles.
+# https://confluence.ecmwf.int/pages/viewpage.action?pageId=51727210
+def track_identifier_scope(storm_id):
+    if not isinstance(storm_id, str):
+        return 'unknown'
+    match = re.fullmatch(r'([0-9]{2})[LECWABSUP]', storm_id)
+    if not match or int(match[1]) == 0:
+        return 'unknown'
+    return 'forecast-member' if int(match[1]) >= 70 else 'warning-centre-designation'
 
 
 def archive_hours(cycle, model="ifs"):
@@ -160,12 +173,13 @@ def _decode_message(ec, handle, cycle, stream, model):
         lead_hours.append(lead)
 
     return {'storm_id': storm_id, 'storm_name': names.pop() or None,
+            'identifier_scope': track_identifier_scope(storm_id),
             'reported_centre': {'latitude': observed_lat, 'longitude': observed_lon},
             'lead_hours': lead_hours, 'members': members}
 
 
 def decode_tracks(body, cycle, stream, model='ifs'):
-    """Validate the whole archive and return its storms with encoded member IDs."""
+    """Validate the archive and preserve its encoded records, not inferred systems."""
     import eccodes as ec
 
     _check_model_stream(model, stream)
