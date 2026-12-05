@@ -63,7 +63,7 @@ jobs:
           python3 scripts/backup_guard.py --schedule "$SCHEDULE" --created-at "$created_at"
   pr_tests:
     if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: read
@@ -77,14 +77,23 @@ jobs:
         with:
           r-version: '4.4'
           use-public-rspm: true
-      - name: Install R chart packages
-        run: |
-          Rscript -e 'install.packages(c("ggplot2", "jsonlite", "ragg", "svglite", "png"), repos = c(CRAN = "https://packagemanager.posit.co/cran/__linux__/noble/latest"))' \
-          || Rscript -e 'install.packages(c("ggplot2", "jsonlite", "ragg", "svglite", "png"), repos = "https://cloud.r-project.org")'
-      - name: Install Japanese and weather-symbol fonts
+      - name: Install native chart dependencies and fonts
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-core fonts-noto-color-emoji
+          sudo apt-get install -y -qq pkg-config libfreetype-dev libpng-dev libtiff-dev libjpeg-dev libwebp-dev libfontconfig1-dev libfribidi-dev libharfbuzz-dev fonts-noto-cjk fonts-noto-core fonts-noto-color-emoji
+      - name: Install and load R chart packages
+        run: |
+          Rscript - <<'RSCRIPT'
+          packages <- c("ggplot2", "jsonlite", "ragg", "svglite", "png")
+          missing <- function() packages[!vapply(packages, requireNamespace, logical(1), quietly = TRUE)]
+          for (source in c("https://packagemanager.posit.co/cran/__linux__/noble/latest", "https://cloud.r-project.org")) {
+            needed <- missing()
+            if (!length(needed)) break
+            tryCatch(install.packages(needed, repos = source), error = function(e) warning(conditionMessage(e)))
+          }
+          needed <- missing()
+          if (length(needed)) stop("Could not load required R chart packages: ", paste(needed, collapse = ", "))
+          RSCRIPT
       - name: Run the full test suite
         run: python3 -m unittest discover -s tests -v
   kikikuru:
@@ -124,7 +133,7 @@ jobs:
   collect:
     needs: dispatch_guard
     if: github.event_name != 'pull_request' && needs.dispatch_guard.outputs.proceed == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     permissions:
       contents: write
@@ -140,14 +149,23 @@ jobs:
         with:
           r-version: '4.4'
           use-public-rspm: true
-      - name: Install R chart packages
-        run: |
-          Rscript -e 'install.packages(c("ggplot2", "jsonlite", "ragg", "svglite", "png"), repos = c(CRAN = "https://packagemanager.posit.co/cran/__linux__/noble/latest"))' \
-          || Rscript -e 'install.packages(c("ggplot2", "jsonlite", "ragg", "svglite", "png"), repos = "https://cloud.r-project.org")'
-      - name: Install Japanese and weather-symbol fonts
+      - name: Install native chart dependencies and fonts
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-core fonts-noto-color-emoji
+          sudo apt-get install -y -qq pkg-config libfreetype-dev libpng-dev libtiff-dev libjpeg-dev libwebp-dev libfontconfig1-dev libfribidi-dev libharfbuzz-dev fonts-noto-cjk fonts-noto-core fonts-noto-color-emoji
+      - name: Install and load R chart packages
+        run: |
+          Rscript - <<'RSCRIPT'
+          packages <- c("ggplot2", "jsonlite", "ragg", "svglite", "png")
+          missing <- function() packages[!vapply(packages, requireNamespace, logical(1), quietly = TRUE)]
+          for (source in c("https://packagemanager.posit.co/cran/__linux__/noble/latest", "https://cloud.r-project.org")) {
+            needed <- missing()
+            if (!length(needed)) break
+            tryCatch(install.packages(needed, repos = source), error = function(e) warning(conditionMessage(e)))
+          }
+          needed <- missing()
+          if (length(needed)) stop("Could not load required R chart packages: ", paste(needed, collapse = ", "))
+          RSCRIPT
       - name: Test coverage and failure handling
         run: python3 -m unittest discover -s tests -v
       - name: Collect live numerical data
