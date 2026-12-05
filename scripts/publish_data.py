@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Publish bounded normalized files to the data branch; full raw is an artifact."""
 import argparse
-from datetime import date
+from datetime import date, datetime
 import json
 from pathlib import Path
 import re
@@ -52,6 +52,19 @@ def data_manifest(commit, repository=None):
         raise ValueError(f'Cannot read the published manifest at data commit {commit}: {exc}') from exc
 
 
+def collection_time(manifest):
+    value = manifest.get('collection_utc')
+    try:
+        if not isinstance(value, str):
+            raise ValueError
+        timestamp = datetime.fromisoformat(value)
+        if timestamp.utcoffset() is None:
+            raise ValueError
+        return timestamp
+    except ValueError as exc:
+        raise ValueError(f'Invalid collection timestamp: {value!r}') from exc
+
+
 def verify_local_snapshot(latest, manifest, report_date):
     """Use the report reader's checks before promoting manual recovery."""
     commit = manifest.get('collector_commit')
@@ -91,10 +104,22 @@ def main():
     repository = Path(git('rev-parse', '--show-toplevel').stdout.strip())
     parent = fetch_data_head(repository)
     if parent is not None:
-        _, published_date = data_manifest(parent, repository)
+        published, published_date = data_manifest(parent, repository)
         if candidate_date < published_date:
             print(f'Skipping publication for {candidate_date}: latest is already dated {published_date}.')
             return
+        if candidate_date == published_date and not manifest.get('workflow_run_id'):
+            # The local path can run long after it collected the input files.
+            # Compare collections, not invocation or chart preparation times.
+            try:
+                candidate_time = collection_time(manifest)
+                published_time = collection_time(published)
+            except ValueError as exc:
+                parser.exit(1, f'Local snapshot not promoted; preserve only as dated recovery: {exc}\n')
+            if candidate_time < published_time:
+                print(f'Skipping publication for {candidate_date}: same-date snapshot was collected later '
+                      f'({published_time.isoformat()} vs {candidate_time.isoformat()}).')
+                return
     with tempfile.TemporaryDirectory(prefix='weather-publish-') as temp:
         target = Path(temp) / 'tree'
         git('worktree', 'add', '--detach', str(target), parent or 'HEAD', cwd=repository)
