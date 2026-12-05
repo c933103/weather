@@ -1,0 +1,47 @@
+{
+  "schema": "agent_recovery_manifest_v1",
+  "target_date_jst": "2026-12-06",
+  "report_window_start_utc": "2026-12-05T21:00:00Z",
+  "report_window_end_utc": "2026-12-06T21:00:00Z",
+  "audit_started_utc": "2026-12-05T20:57:53Z",
+  "execution": "agent audit / recovery of missing track decoding; not a workflow run",
+  "collector_commit": "2636c86c22fef9d37f466e21192d1daf6ecc826d",
+  "core_data_commit": "7b3f3e17e8d29e372628b4a0a52de672a4fcbfa3",
+  "source_collected_at_utc": "2026-12-05T13:14:56.511992Z",
+  "files": {
+    "regional_screen.json": {
+      "path": "recovery/2026-12-06/agent-audit-20261206T055753JST/regional_screen.json",
+      "bytes": 10803,
+      "sha256": "0bcbd808c950fbfbbe021ca205d20fd361079037ce0559f15bd7582530c52f32"
+    },
+    "official_audit.json": {
+      "path": "recovery/2026-12-06/agent-audit-20261206T055753JST/official_audit.json",
+      "bytes": 3056,
+      "sha256": "eec11949658555c873a95de1a5413369089df0ab7bff05e7aa25890b85382e00"
+    },
+    "validation.json": {
+      "path": "recovery/2026-12-06/agent-audit-20261206T055753JST/validation.json",
+      "bytes": 1131,
+      "sha256": "88bdbe0ac6f58d5ad87d4f49282114816131ee37cbb1b9e2c09e67990709083a"
+    },
+    "wnp_source.json.gz": {
+      "path": "recovery/2026-12-06/agent-audit-20261206T055753JST/wnp_source.json.gz",
+      "bytes": 506493,
+      "sha256": "fc8db48a8d8361409b9c7de87214f3c18a7ec96a158ac38f47a7ec88165bea53"
+    },
+    "wnp_source_index.json": {
+      "path": "recovery/2026-12-06/agent-audit-20261206T055753JST/wnp_source_index.json",
+      "bytes": 2315,
+      "sha256": "6a6f96e54766ed4858310ba2b6bbd7b26c54420521656c32a8f8898a05ddc925"
+    }
+  },
+  "missing": [
+    "full local core raw file (recorded hash only)",
+    "complete local intermediate screen transfer",
+    "new 12UTC WNP forecast",
+    "valid Kikikuru point evidence",
+    "STOFS",
+    "WRA"
+  ],
+  "publication_policy": "Existing core data not copied or modified; WNP public source payload copied by Git blob, never modified; derived summary and independent audit published separately."
+}

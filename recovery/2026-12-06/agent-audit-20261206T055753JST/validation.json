@@ -1,0 +1,27 @@
+{
+  "schema": "agent_recovery_validation_v1",
+  "core_manifest_ref": "7b3f3e17e8d29e372628b4a0a52de672a4fcbfa3",
+  "verified_core_products": 16,
+  "source_raw_sha256_match_between_core_manifest_and_calculated": true,
+  "core_raw_bytes_verified": false,
+  "wnp_uncompressed_bytes": 29362339,
+  "wnp_uncompressed_sha256": "f5a0f83e39dba823d99d6264c29db8af1fb666c9eb2e43ada3ced9a1b982929e",
+  "wnp_compressed_sha256": "fc8db48a8d8361409b9c7de87214f3c18a7ec96a158ac38f47a7ec88165bea53",
+  "coverage": "partial",
+  "source_checks": [
+    "all 50 perturbed ids in both IFS and AIFS ensembles",
+    "same time window comparison for IFS",
+    "approximate geographic bounds only"
+  ],
+  "missing": [
+    "2026-12-05 12UTC tracks: core decoder unavailable, WNP handoff pending, independent downloads failed DNS",
+    "actual quadrant 34kt footprint",
+    "candidate rain and marine grids",
+    "tropical versus extratropical phase classification",
+    "complete 384h coverage",
+    "JMA inundation point status",
+    "NOAA STOFS residual",
+    "WRA current warning verification",
+    "full intermediate regional_screen file transfer"
+  ]
+}

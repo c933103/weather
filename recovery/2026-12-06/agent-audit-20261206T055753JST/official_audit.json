@@ -1,0 +1,89 @@
+{
+  "schema": "agent_official_audit_v1",
+  "target_date_jst": "2026-12-06",
+  "core_data_commit": "7b3f3e17e8d29e372628b4a0a52de672a4fcbfa3",
+  "core_collection_utc": "2026-12-05T20:12:45.762824Z",
+  "core_execution": "local",
+  "core_workflow_run_id": null,
+  "core_raw_sha256_recorded": "3030ef6171d2c51ff3f18f6fa2af6373c204806121689d47686a4ba7212a8058",
+  "core_raw_artifact_bytes_not_accessible": true,
+  "jtwc": {
+    "url": "https://www.metoc.navy.mil/jtwc/products/abpwweb.txt",
+    "issued_at_utc": "2026-12-05T18:00Z",
+    "valid_to_utc": "2026-12-06T06:00Z",
+    "invest_92W": {
+      "lat": 13.3,
+      "lon": 111.6,
+      "pressure_hpa": 1008,
+      "wind_min_ms": 9.26,
+      "wind_max_ms": 11.83,
+      "movement": "north-northwest",
+      "nature": "tropical wave, formation potential LOW in next 24h"
+    },
+    "xavier": {
+      "status": "final warning issued, out of monitoring region"
+    }
+  },
+  "hk_tide": {
+    "source": "core official HKO HLT",
+    "station": "QUB",
+    "datum": "Hong Kong Chart Datum",
+    "high": {
+      "local": "2026-12-06T19:34+08:00",
+      "height_m": 2.34
+    },
+    "low": {
+      "local": "2026-12-07T02:35+08:00",
+      "height_m": 0.85
+    }
+  },
+  "weather_overrides": {
+    "hong_kong": "mainly cloudy with sunny periods, morning fog",
+    "taipei": "sunny with cloudy periods",
+    "tokyo": "cloudy with rain morning through before noon",
+    "takamatsu": "rain at times cloudy, possible thunder"
+  },
+  "cwa": {
+    "forecast_url": "https://opendata.cwa.gov.tw/dataset/forecast/F-C0032-001",
+    "forecast_issue": "2026-12-05T23:00+08:00",
+    "warning_url": "https://opendata.cwa.gov.tw/dataset/statisticDays/W-C0033-002",
+    "strong_wind_areas": [
+      "New Taipei",
+      "Kaohsiung",
+      "Pingtung",
+      "Penghu",
+      "Lienchiang"
+    ]
+  },
+  "swpc": {
+    "url": "https://services.swpc.noaa.gov/text/3-day-forecast.txt",
+    "issued": "2026-12-05T12:30Z",
+    "g1_window": "2026-12-05T15:00Z/18:00Z",
+    "day6_utc_max_kp": 3.67,
+    "r1r2_pct": 20,
+    "r3_plus_pct": 5,
+    "s1_plus_pct": 1
+  },
+  "kikikuru": {
+    "status": "unavailable",
+    "point_status": {
+      "tokyo_minato": "unavailable",
+      "takamatsu": "unavailable"
+    },
+    "published_branch": "404",
+    "reader_commit": "1b21842d7cac1112c210d8678cbd81e24cd8eb8d",
+    "reader_executed": false,
+    "direct": "DNS failure",
+    "web_index_latest_analysis_utc": "2026-12-05T12:20Z",
+    "web_index_url": "https://www.jma.go.jp/bosai/jmatile/data/risk/targetTimes.json",
+    "note": "stale frame; no point values inferred"
+  },
+  "recovery_status": {
+    "stofs": "missing eccodes in core; local module missing and NOAA download DNS failure",
+    "wra": "403 core, NCDR DNS failure; public webpage lacks current timestamp",
+    "direct_ifs": "ECMWF and AWS mirror DNS failure; web directory unavailable",
+    "current_core_16_products": "all byte counts and SHA-256 matched; chart PNG visually inspected; reader not executed",
+    "wnd_footprints": "unassessed",
+    "rain_marine_candidate": "unassessed"
+  }
+}
