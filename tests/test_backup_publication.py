@@ -274,6 +274,43 @@ class DataBranchTests(unittest.TestCase):
         self.publish()
         self.assertNotEqual(self.data_head(), corrected_head)
 
+    def test_older_same_day_local_recovery_preserves_newer_snapshot(self):
+        self.write_bundle(collection='2026-11-21T21:10:00+00:00')
+        self.publish()
+        newer = self.data_head()
+        # A later invocation can reuse an older, fully compatible local collection.
+        self.write_bundle(local=True, collection='2026-11-22T05:55:00+09:00')
+        result = self.publish()
+        self.assertIn('same-date snapshot was collected later', result.stdout)
+        self.assertEqual(self.data_head(), newer)
+
+    def test_newer_same_day_local_recovery_may_publish(self):
+        self.write_bundle(collection='2026-11-21T20:20:00+00:00')
+        self.publish()
+        earlier = self.data_head()
+        self.write_bundle(local=True, collection='2026-11-22T06:10:00+09:00')
+        self.publish()
+        self.assertNotEqual(self.data_head(), earlier)
+
+    def test_same_collection_local_chart_correction_may_publish(self):
+        self.write_bundle(local=True)
+        self.publish()
+        prior = self.data_head()
+        blob = b'checksum-bound SVG fixture'
+        (self.latest / 'chart.svg').write_bytes(blob)
+        self.publish_product_snapshot({'chart_svg': self.product_entry('chart.svg', blob)})
+        self.assertNotEqual(self.data_head(), prior)
+
+    def test_same_date_local_recovery_does_not_guess_published_timestamp(self):
+        self.write_bundle(collection='2026-11-21T20:20:00')
+        self.publish()
+        prior = self.data_head()
+        self.write_bundle(local=True)
+        result = self.publish(check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('Invalid collection timestamp', result.stderr)
+        self.assertEqual(self.data_head(), prior)
+
     def test_malformed_published_manifest_blocks_replacement(self):
         self.write_bundle()
         self.publish()
