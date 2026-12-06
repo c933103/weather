@@ -1,0 +1,379 @@
+{
+  "schema": "agent-regional-audit-v1",
+  "target_date_jst": "2026-12-07",
+  "source_commit": "7fb1f208ed1b5efcd30b775aa63995bc5d0fcaec",
+  "method": "15 minute interpolation across contiguous <=6h points; approximate rectangle-union distance; unique perturbation IDs 1–50; represented IDs all 1–50 for the listed ensembles. Counts not risk probabilities. 06UTC IFS shorter 144h horizon, not directly comparable to 360h cycles.",
+  "window_start_utc": "2026-12-06T21:00:00Z",
+  "comparison_end_utc": "2026-12-20T12:00:00Z",
+  "regions": [
+    "珠江デルタ",
+    "台湾全域",
+    "台湾・東沙",
+    "台湾・太平島",
+    "ルソン海峡",
+    "太平洋ベルト",
+    "小笠原",
+    "火山列島"
+  ],
+  "rows": [
+    {
+      "model": "IFS",
+      "cycle": "2026-12-05T12:00:00Z",
+      "candidates": 13,
+      "results": {
+        "珠江デルタ": {
+          "within250km": [
+            10,
+            50
+          ],
+          "inside": [
+            50
+          ],
+          "closest_km": 0
+        },
+        "台湾全域": {
+          "within250km": [],
+          "inside": [],
+          "closest_km": 653.739
+        },
+        "台湾・東沙": {
+          "within250km": [],
+          "inside": [],
+          "closest_km": 457.303
+        },
+        "台湾・太平島": {
+          "within250km": [],
+          "inside": [],
+          "closest_km": 333.585
+        },
+        "ルソン海峡": {
+          "within250km": [],
+          "inside": [],
+          "closest_km": 725.688
+        },
+        "太平洋ベルト": {
+          "within250km": [],
+          "inside": [],
+          "closest_km": 464.987
+        },
+        "小笠原": {
+          "within250km": [],
+          "inside": [],
+          "closest_km": 1104.745
+        },
+        "火山列島": {
+          "within250km": [],
+          "inside": [],
+          "closest_km": 1347.37
+        }
+      }
+    },
+    {
+      "model": "IFS",
+      "cycle": "2026-12-06T00:00:00Z",
+      "candidates": 7,
+      "results": {
+        "珠江デルタ": {
+          "within250km": [
+            6,
+            20,
+            22,
+            27,
+            35,
+            39
+          ],
+          "inside": [
+            22,
+            39
+          ],
+          "closest_km": 0
+        },
+        "台湾全域": {
+          "within250km": [],
+          "inside": [],
+          "closest_km": 564.073
+        },
+        "台湾・東沙": {
+          "within250km": [],
+          "inside": [],
+          "closest_km": 433.755
+        },
+        "台湾・太平島": {
+          "within250km": [
+            35
+          ],
+          "inside": [],
+          "closest_km": 210.89
+        },
+        "ルソン海峡": {
+          "within250km": [],
+          "inside": [],
+          "closest_km": 674.388
+        },
+        "太平洋ベルト": {
+          "within250km": [
+            14,
+            19
+          ],
+          "inside": [
+            14
+          ],
+          "closest_km": 0
+        },
+        "小笠原": {
+          "within250km": [],
+          "inside": [],
+          "closest_km": 700.529
+        },
+        "火山列島": {
+          "within250km": [],
+          "inside": [],
+          "closest_km": 934.038
+        }
+      }
+    },
+    {
+      "model": "AIFS",
+      "cycle": "2026-12-06T00:00:00Z",
+      "candidates": 11,
+      "results": {
+        "珠江デルタ": {
+          "within250km": [
+            1,
+            4,
+            25,
+            36,
+            49
+          ],
+          "inside": [],
+          "closest_km": 124.059
+        },
+        "台湾全域": {
+          "within250km": [],
+          "inside": [],
+          "closest_km": 737.299
+        },
+        "台湾・東沙": {
+          "within250km": [],
+          "inside": [],
+          "closest_km": 473.716
+        },
+        "台湾・太平島": {
+          "within250km": [],
+          "inside": [],
+          "closest_km": 462.291
+        },
+        "ルソン海峡": {
+          "within250km": [],
+          "inside": [],
+          "closest_km": 742.811
+        },
+        "太平洋ベルト": {
+          "within250km": [],
+          "inside": [],
+          "closest_km": 940.292
+        },
+        "小笠原": {
+          "within250km": [],
+          "inside": [],
+          "closest_km": 1177.851
+        },
+        "火山列島": {
+          "within250km": [],
+          "inside": [],
+          "closest_km": 1399.946
+        }
+      }
+    },
+    {
+      "model": "AIFS",
+      "cycle": "2026-12-06T06:00:00Z",
+      "candidates": 17,
+      "results": {
+        "珠江デルタ": {
+          "within250km": [
+            6,
+            22,
+            37
+          ],
+          "inside": [
+            22
+          ],
+          "closest_km": 0
+        },
+        "台湾全域": {
+          "within250km": [],
+          "inside": [],
+          "closest_km": 622.335
+        },
+        "台湾・東沙": {
+          "within250km": [],
+          "inside": [],
+          "closest_km": 439.53
+        },
+        "台湾・太平島": {
+          "within250km": [],
+          "inside": [],
+          "closest_km": 475.154
+        },
+        "ルソン海峡": {
+          "within250km": [],
+          "inside": [],
+          "closest_km": 703.513
+        },
+        "太平洋ベルト": {
+          "within250km": [],
+          "inside": [],
+          "closest_km": 861.961
+        },
+        "小笠原": {
+          "within250km": [],
+          "inside": [],
+          "closest_km": 1312.921
+        },
+        "火山列島": {
+          "within250km": [],
+          "inside": [],
+          "closest_km": 1547.942
+        }
+      }
+    },
+    {
+      "model": "IFS",
+      "cycle": "2026-12-06T06:00:00Z",
+      "candidates": 5,
+      "results": {
+        "珠江デルタ": {
+          "within250km": [
+            2,
+            6,
+            12,
+            13,
+            22,
+            35
+          ],
+          "inside": [
+            6,
+            12,
+            22
+          ],
+          "closest_km": 0
+        },
+        "台湾全域": {
+          "within250km": [],
+          "inside": [],
+          "closest_km": 487.46
+        },
+        "台湾・東沙": {
+          "within250km": [],
+          "inside": [],
+          "closest_km": 361.43
+        },
+        "台湾・太平島": {
+          "within250km": [],
+          "inside": [],
+          "closest_km": 467.09
+        },
+        "ルソン海峡": {
+          "within250km": [],
+          "inside": [],
+          "closest_km": 607.11
+        },
+        "太平洋ベルト": {
+          "within250km": [],
+          "inside": [],
+          "closest_km": 366
+        },
+        "小笠原": {
+          "within250km": [],
+          "inside": [],
+          "closest_km": 960.85
+        },
+        "火山列島": {
+          "within250km": [],
+          "inside": [],
+          "closest_km": 1202.92
+        }
+      }
+    }
+  ],
+  "key_points": [
+    {
+      "cycle": "2026-12-06T00:00:00Z",
+      "model": "IFS",
+      "region": "珠江デルタ",
+      "member": 22,
+      "storm_id": "70W",
+      "at": "2026-12-07T19:00:00Z",
+      "lat": 21.233,
+      "lon": 111.833,
+      "wind": 11.63,
+      "pressure": 1008.33
+    },
+    {
+      "cycle": "2026-12-06T06:00:00Z",
+      "model": "IFS",
+      "region": "珠江デルタ",
+      "member": 6,
+      "storm_id": "40W",
+      "at": "2026-12-07T18:00:00Z",
+      "lat": 22.7,
+      "lon": 113.2,
+      "wind": 11.3,
+      "pressure": 1008
+    },
+    {
+      "cycle": "2026-12-06T00:00:00Z",
+      "model": "IFS",
+      "region": "太平洋ベルト",
+      "member": 14,
+      "storm_id": "71W",
+      "at": "2026-12-08T00:00:00Z",
+      "lat": 36,
+      "lon": 138.7,
+      "wind": 21.6,
+      "pressure": 1002
+    },
+    {
+      "cycle": "2026-12-06T06:00:00Z",
+      "model": "IFS",
+      "region": "太平洋ベルト",
+      "member": 22,
+      "storm_id": "71W",
+      "at": "2026-12-08T00:00:00Z",
+      "lat": 36.6,
+      "lon": 145.5,
+      "wind": 27.3,
+      "pressure": 995
+    },
+    {
+      "cycle": "2026-12-06T00:00:00Z",
+      "model": "IFS",
+      "region": "台湾・太平島",
+      "member": 35,
+      "storm_id": "71W",
+      "at": "2026-12-07T18:00:00Z",
+      "lat": 8.8,
+      "lon": 115.9,
+      "wind": 9.8,
+      "pressure": 1009
+    }
+  ],
+  "deterministic": [
+    {
+      "cycle": "2026-12-06T00:00:00Z",
+      "prd_closest_km": 487.157,
+      "at": "2026-12-07T00:00:00Z"
+    },
+    {
+      "cycle": "2026-12-06T06:00:00Z",
+      "prd_closest_km": 509,
+      "at": "2026-12-07T00:00:00Z"
+    }
+  ],
+  "limitations": [
+    "No 12UTC BUFR recovered",
+    "No regional wind-footprint/rain/marine intersection validation",
+    "Full 2.59MB per-candidate analysis available as separate chat attachment; compact actual results published here."
+  ]
+}

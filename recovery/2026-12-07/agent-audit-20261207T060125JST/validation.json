@@ -1,0 +1,22 @@
+{
+  "target_date_jst": "2026-12-07",
+  "core": "7fb1f208ed1b5efcd30b775aa63995bc5d0fcaec",
+  "collection": "2026-12-06T20:07:10.768475+00:00",
+  "source_raw_sha256": "2f048b277ceb1e35f80257ee84156d041f9dc55593f31c70e0909b3765b8fa89",
+  "core_raw_independent_verification": false,
+  "wnp_uncompressed_sha256": "8f2832e5d6f4fe9af6e5b50e727c645b27990ce482f649dde2be41fdcaa32b64",
+  "wnp_uncompressed_bytes": 29901752,
+  "chart_svg_sha256": "6ac7a2cd01be28344d21d2c8bf94d599dd95f58729dd1f1f1b76be7320997bf0",
+  "aifs_svg_sha256": "99a4ad294943d7f999b77a7c818216b6ee684f31937c2a301346ead3de635ea8",
+  "chart_svg_local_reconstruction": "both exact hashes and lengths verified, rasterized for display",
+  "kikikuru_analysis_utc": "2026-12-06T20:30:00Z",
+  "kikikuru_status": "valid date, 31 min age at 06:01; two unshaded points; pinned reader not executed",
+  "missing": [
+    "latest 12UTC cyclone tracks",
+    "local river thresholds",
+    "WRA alerts",
+    "wind/rain/coastal intersection",
+    "core raw artifact independent verification",
+    "full per-member analysis transfer; compact published"
+  ]
+}

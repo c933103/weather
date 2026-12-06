@@ -1,0 +1,428 @@
+{
+  "source_commit": "7fb1f208ed1b5efcd30b775aa63995bc5d0fcaec",
+  "kikikuru_commit": "2345c0ee390e9b1bf3ec39782dc6dbbfc0f876d5",
+  "official_source_collection_utc": "2026-12-06T20:07:10.768475+00:00",
+  "official": {
+    "hko_forecast": {
+      "generalSituation": "A humid southerly airstream is affecting the coast of Guangdong. Locally, the visibility was relatively low in some areas this morning, the visibility at Waglan Island fell below 4000 metres. Besides, an area of low pressure is bringing unsettled weather to the central part of the South China Sea.",
+      "tcInfo": "",
+      "fireDangerWarning": "",
+      "forecastPeriod": "Weather forecast for today",
+      "forecastDesc": "Mainly cloudy with one or two showers. Visibility relatively low in some areas in the morning and at night. The minimum temperature will be about 25 degrees. Hot with sunny intervals during the day with a maximum temperature of around 28 degrees in the urban areas, and a couple of degrees higher in the New Territories. Moderate south to southeasterly winds, fresh on high ground at first.",
+      "outlook": "Still humid on Tuesday. Relatively low visibility in the morning and at night. Hot during the day. Becoming northeasterly winds with a few showers on Wednesday, and temperatures will fall gradually. Cool with a few rain patches in the following couple of days, the minimum temperature will be around 17 degrees.",
+      "updateTime": "2026-12-07T03:45:00+08:00"
+    },
+    "hko_warning_summary": {},
+    "hko_tide_extremes": [
+      {
+        "fields": [
+          "Month",
+          "Date",
+          "Time",
+          "Height(m)",
+          "Time",
+          "Height(m)",
+          "Time",
+          "Height(m)",
+          "Time",
+          "Height(m)"
+        ],
+        "data": [
+          [
+            "12",
+            "07",
+            "0235",
+            "0.85",
+            "0934",
+            "1.58",
+            "1307",
+            "1.36",
+            "2000",
+            "2.43"
+          ]
+        ]
+      },
+      {
+        "fields": [
+          "Month",
+          "Date",
+          "Time",
+          "Height(m)",
+          "Time",
+          "Height(m)",
+          "Time",
+          "Height(m)",
+          "Time",
+          "Height(m)"
+        ],
+        "data": [
+          [
+            "12",
+            "08",
+            "0317",
+            "0.72",
+            "1021",
+            "1.56",
+            "1336",
+            "1.39",
+            "2022",
+            "2.49"
+          ]
+        ]
+      }
+    ],
+    "jma_tokyo": {
+      "publishingOffice": "気象庁",
+      "reportDatetime": "2026-12-07T05:00:00+09:00",
+      "timeSeries": [
+        {
+          "timeDefines": [
+            "2026-12-07T05:00:00+09:00",
+            "2026-12-08T00:00:00+09:00"
+          ],
+          "areas": [
+            {
+              "area": {
+                "name": "東京地方",
+                "code": "130010"
+              },
+              "weatherCodes": [
+                "203",
+                "202"
+              ],
+              "weathers": [
+                "くもり　時々　雨",
+                "くもり　明け方　まで　雨"
+              ],
+              "winds": [
+                "北の風",
+                "北の風"
+              ],
+              "waves": [
+                "０．５メートル",
+                "０．５メートル"
+              ]
+            },
+            {
+              "area": {
+                "name": "伊豆諸島北部",
+                "code": "130020"
+              },
+              "weatherCodes": [
+                "302",
+                "313"
+              ],
+              "weathers": [
+                "雨　時々　くもり　所により　昼前　まで　雷　を伴う",
+                "雨　昼前　から　くもり　所により　昼前　まで　雷　を伴う"
+              ],
+              "winds": [
+                "北東の風　やや強く",
+                "北の風　やや強く　後　北東の風　新島　では　南西の風　強く"
+              ],
+              "waves": [
+                "２メートル",
+                "２メートル　ただし　新島　では　２メートル　後　２．５メートル"
+              ]
+            },
+            {
+              "area": {
+                "name": "伊豆諸島南部",
+                "code": "130030"
+              },
+              "weatherCodes": [
+                "300",
+                "313"
+              ],
+              "weathers": [
+                "雨　所により　雷　を伴う",
+                "雨　昼過ぎ　から　くもり　所により　昼前　まで　雷　を伴う"
+              ],
+              "winds": [
+                "南西の風　やや強く",
+                "南西の風　強く　後　西の風　やや強く"
+              ],
+              "waves": [
+                "２．５メートル　ただし　三宅島　では　２．５メートル　後　２メートル",
+                "２．５メートル　後　４メートル　ただし　三宅島　では　２．５メートル　後　３メートル"
+              ]
+            },
+            {
+              "area": {
+                "name": "小笠原諸島",
+                "code": "130040"
+              },
+              "weatherCodes": [
+                "211",
+                "100"
+              ],
+              "weathers": [
+                "くもり　夜　晴れ　所により　夕方　まで　雨",
+                "晴れ　明け方　まで　くもり"
+              ],
+              "winds": [
+                "北東の風　後　北の風",
+                "西の風"
+              ],
+              "waves": [
+                "１．５メートル",
+                "１．５メートル　後　２メートル　うねり　を伴う"
+              ]
+            }
+          ]
+        },
+        {
+          "timeDefines": [
+            "2026-12-07T06:00:00+09:00",
+            "2026-12-07T12:00:00+09:00",
+            "2026-12-07T18:00:00+09:00",
+            "2026-12-08T00:00:00+09:00",
+            "2026-12-08T06:00:00+09:00",
+            "2026-12-08T12:00:00+09:00",
+            "2026-12-08T18:00:00+09:00"
+          ],
+          "areas": [
+            {
+              "area": {
+                "name": "東京地方",
+                "code": "130010"
+              },
+              "pops": [
+                "50",
+                "40",
+                "50",
+                "80",
+                "30",
+                "10",
+                "40"
+              ]
+            },
+            {
+              "area": {
+                "name": "伊豆諸島北部",
+                "code": "130020"
+              },
+              "pops": [
+                "70",
+                "50",
+                "50",
+                "80",
+                "50",
+                "10",
+                "20"
+              ]
+            },
+            {
+              "area": {
+                "name": "伊豆諸島南部",
+                "code": "130030"
+              },
+              "pops": [
+                "60",
+                "60",
+                "70",
+                "80",
+                "50",
+                "20",
+                "30"
+              ]
+            },
+            {
+              "area": {
+                "name": "小笠原諸島",
+                "code": "130040"
+              },
+              "pops": [
+                "30",
+                "20",
+                "10",
+                "10",
+                "10",
+                "10",
+                "10"
+              ]
+            }
+          ]
+        },
+        {
+          "timeDefines": [
+            "2026-12-07T09:00:00+09:00",
+            "2026-12-07T00:00:00+09:00",
+            "2026-12-08T00:00:00+09:00",
+            "2026-12-08T09:00:00+09:00"
+          ],
+          "areas": [
+            {
+              "area": {
+                "name": "東京",
+                "code": "44132"
+              },
+              "temps": [
+                "14",
+                "14",
+                "11",
+                "20"
+              ]
+            },
+            {
+              "area": {
+                "name": "大島",
+                "code": "44172"
+              },
+              "temps": [
+                "14",
+                "16",
+                "12",
+                "20"
+              ]
+            },
+            {
+              "area": {
+                "name": "八丈島",
+                "code": "44263"
+              },
+              "temps": [
+                "23",
+                "24",
+                "20",
+                "23"
+              ]
+            },
+            {
+              "area": {
+                "name": "父島",
+                "code": "44301"
+              },
+              "temps": [
+                "25",
+                "25",
+                "21",
+                "25"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "jma_kagawa": {
+      "publishingOffice": "高松地方気象台",
+      "reportDatetime": "2026-12-07T05:00:00+09:00",
+      "timeSeries": [
+        {
+          "timeDefines": [
+            "2026-12-07T05:00:00+09:00",
+            "2026-12-08T00:00:00+09:00"
+          ],
+          "areas": [
+            {
+              "area": {
+                "name": "香川県",
+                "code": "370000"
+              },
+              "weatherCodes": [
+                "214",
+                "203"
+              ],
+              "weathers": [
+                "くもり　夜　雨　所により　雷　を伴う",
+                "くもり　時々　雨　所により　明け方　まで　雷　を伴う"
+              ],
+              "winds": [
+                "東の風　東讃　では　後　南の風　やや強く",
+                "西の風　やや強く　後　北東の風"
+              ],
+              "waves": [
+                "０．５メートル　後　１メートル",
+                "１メートル"
+              ]
+            }
+          ]
+        },
+        {
+          "timeDefines": [
+            "2026-12-07T06:00:00+09:00",
+            "2026-12-07T12:00:00+09:00",
+            "2026-12-07T18:00:00+09:00",
+            "2026-12-08T00:00:00+09:00",
+            "2026-12-08T06:00:00+09:00",
+            "2026-12-08T12:00:00+09:00",
+            "2026-12-08T18:00:00+09:00"
+          ],
+          "areas": [
+            {
+              "area": {
+                "name": "香川県",
+                "code": "370000"
+              },
+              "pops": [
+                "20",
+                "30",
+                "70",
+                "70",
+                "40",
+                "50",
+                "50"
+              ]
+            }
+          ]
+        },
+        {
+          "timeDefines": [
+            "2026-12-07T09:00:00+09:00",
+            "2026-12-07T00:00:00+09:00",
+            "2026-12-08T00:00:00+09:00",
+            "2026-12-08T09:00:00+09:00"
+          ],
+          "areas": [
+            {
+              "area": {
+                "name": "高松",
+                "code": "72086"
+              },
+              "temps": [
+                "18",
+                "18",
+                "15",
+                "19"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "cwa_warning": "var Rt = '12576112087';\nvar WarnAll = ['W27','FIFOWS'];\nvar WarnTab = [];\nvar WarnHome = [];\nvar WarnFIFOWS = ['W27'];\nvar WarnContent = {\n\t'W27':{\n\t\t'C':{\n\t\t\t'title':'濃霧特報',\n\t\t\t'issued':'2026/12/07 03:05',\n\t\t\t'validto':'2026/12/07 09:00',\n\t\t\t'content':'發布時間：12/07 03:05\\n\\n今(7日)清晨金門及馬祖地區易有局部霧或低雲影響能見度，馬祖已出現能見度不足200公尺的現象，請注意。',\n\t\t\t'content_web':'',\n\t\t\t'note':[]\n\t\t},\n\t\t'E':{\n\t\t\t'title':'Dense Fog Advisory',\n\t\t\t'issued':'2026/12/07 03:05',\n\t\t\t'validto':'2026/12/07 09:00',\n\t\t\t'content':'Issued Time: 12/07 03:05\\n\\n1. Matsu Area, \\n\\nDense Fog Advisory in effect from early thismorning (12/07) through this morning (12/07)\\n\\n',\n\t\t\t'content_web':'',\n\t\t\t'note':[]\n\t\t}\n\t}\n};\nvar WarnContent_W32 = [];\nvar WarnContent_W33 = [];\nvar WarnContent_TyWind = [];\nvar WarnContent_TyWarn = [];\nvar WarnContent_LargeSurf = [];\nvar WarnSurge = false;\nvar HEADER_VERSION = '2026112610';\nvar FOOTER_VERSION = '20240628';\n",
+    "jtwc_advisory": "ABPW10 PGTW 060600\r\nMSGID/GENADMIN/JOINT TYPHOON WRNCEN PEARL HARBOR HI//\r\nSUBJ/SIGNIFICANT TROPICAL WEATHER ADVISORY FOR THE WESTERN AND SOUTH \r\nPACIFIC OCEANS/060600Z-070600ZDEC2026//\r\nRMKS/\r\n1. WESTERN NORTH PACIFIC AREA (180 TO MALAY PENINSULA):\r\n   A. TROPICAL CYCLONE SUMMARY: NONE.\r\n   B. TROPICAL DISTURBANCE SUMMARY:\r\n      (1) THE AREA OF CONVECTION (INVEST 92W) PREVIOUSLY LOCATED NEAR \r\n13.3N 111.6E IS NOW LOCATED NEAR 13.2N 111.6E, APPROXIMATELY 262 NM \r\nSOUTHEAST OF DA NANG, VIETNAM. ANIMATED MULTISPECTRAL SATELLITE IMAGERY \r\n(MSI) DEPICTS A HIGHLY ASYMMETRIC LOW-LEVEL CIRCULATION WITH THE \r\nSTRONGEST WINDS CONFINED TO AN AREA OF CONVERGENCE WITHIN THE EASTERN \r\nPERIPHERY. DEEP CONVECTION HAS REMAINED PERSISTENT AND IS PRIMARILY \r\nLOCATED WITHIN THE NORTHEASTERN QUADRANT. A 060105Z METOP-B ASCAT \r\nSCATTEROMETER PASS REVEALED THAT THE SYSTEM HAS GAINED WEAK (5-10 KTS) \r\nWESTERLIES WRAPPING INTO THE CENTER AND IS THEREFORE NO LONGER \r\nCLASSIFIED AS A TROPICAL WAVE. THE ASCAT DATA ALSO SHOWED A SWATH OF 20-\r\n25 KNOT SOUTHEASTERLY WINDS, INDICATING THAT THE SYSTEM IS CLOSE TO \r\nWARNING CRITERIA. ENVIRONMENTAL ANALYSIS INDICATES A FAVORABLE \r\nENVIRONMENT CHARACTERIZED BY STRONG POLEWARD OUTFLOW ALOFT, LOW TO \r\nMODERATE (15-20 KTS) SOUTHERLY VERTICAL WIND SHEAR, AND WARM (28 -29 C) \r\nSEA SURFACE TEMPERATURES. CURRENTLY, THE PRIMARY HINDRANCE FOR THE \r\nSYSTEM IS THE SEVERE VORTEX ASYMMETRY. THE WINDOW OF OPPORTUNITY FOR 92W \r\nIS SHORT DUE TO SOUTHERLY SHEAR AND DRY AIR ENTRAINMENT INCREASING OVER \r\nTHE NEXT 24 HOURS, LEADING TO QUICK DISSIPATION SOUTH OF HAINAN. \r\nDETERMINISTIC AND ENSEMBLE MODELS CONTINUE TO SHOW LITTLE TO NO \r\nDEVELOPMENT OF THE SYSTEM AS IT TRACKS NORTH-NORTHWESTWARD OVER THE NEXT \r\n24 HOURS. MAXIMUM SUSTAINED SURFACE WINDS ARE ESTIMATED AT 18 TO 23 \r\nKNOTS. MINIMUM SEA LEVEL PRESSURE IS ESTIMATED TO BE NEAR 1008 MB. THE \r\nPOTENTIAL FOR THE DEVELOPMENT OF A SIGNIFICANT TROPICAL CYCLONE WITHIN \r\nTHE NEXT 24 HOURS IS HIGH.\r\n      (2) NO OTHER SUSPECT AREAS.\r\n   C. SUBTROPICAL SYSTEM SUMMARY: NONE.\r\n2. SOUTH PACIFIC AREA (WEST COAST OF SOUTH AMERICA TO 135 EAST):\r\n   A. TROPICAL CYCLONE SUMMARY: NONE.\r\n   B. TROPICAL DISTURBANCE SUMMARY: NONE.\r\n   C. SUBTROPICAL SYSTEM SUMMARY: NONE.//\r\nNNNN\n",
+    "swpc_three_day": ":Product: 3-Day Forecast\n:Issued: 2026 Dec 06 1230 UTC\n# Prepared by the U.S. Dept. of Commerce, NOAA, Space Weather Prediction Center\n#\nA. NOAA Geomagnetic Activity Observation and Forecast\n\nThe greatest observed 3 hr Kp over the past 24 hours was 3 (below NOAA\nScale levels).\nThe greatest expected 3 hr Kp for Dec 06-Dec 08 2026 is 3.00 (below NOAA\nScale levels).\n\nNOAA Kp index breakdown Dec 06-Dec 08 2026\n\n             Dec 06       Dec 07       Dec 08\n00-03UT       3.00         3.00         2.00         \n03-06UT       2.67         2.33         2.67         \n06-09UT       1.33         2.33         2.67         \n09-12UT       0.67         2.00         2.33         \n12-15UT       2.00         1.67         2.00         \n15-18UT       1.67         1.00         1.00         \n18-21UT       2.67         2.33         1.67         \n21-00UT       2.67         2.00         2.00         \n\nRationale: No G1 (Minor) or greater geomagnetic storms are expected. No\nsignificant transient or recurrent solar wind features are forecast.\n\nB. NOAA Solar Radiation Activity Observation and Forecast\n\nSolar radiation, as observed by NOAA GOES-18 over the past 24 hours, was\nbelow S-scale storm level thresholds.\n\nSolar Radiation Storm Forecast for Dec 06-Dec 08 2026\n\n              Dec 06  Dec 07  Dec 08\nS1 or greater    1%      1%      1%\n\nRationale: No S1 (Minor) or greater solar radiation storms are expected.\nNo significant active region activity favorable for radiation storm\nproduction is forecast.\n\nC. NOAA Radio Blackout Activity and Forecast\n\nNo radio blackouts were observed over the past 24 hours.\n\nRadio Blackout Forecast for Dec 06-Dec 08 2026\n\n              Dec 06        Dec 07        Dec 08\nR1-R2           15%           15%           15%\nR3 or greater    1%            1%            1%\n\nRationale: There exists a slight chance for R1-R2 (Minor-Moderate) radio\nblackouts over 06-08 Dec.\n"
+  },
+  "kikikuru": {
+    "schema": "jma_inundation_display_v1",
+    "source": "https://www.jma.go.jp/bosai/risk/#elements:inund",
+    "attribution": "気象庁「浸水キキクル」を加工して作成",
+    "collected_at_utc": "2026-12-06T20:49:33.666968+00:00",
+    "target_date_jst": "2026-12-07",
+    "cities": {
+      "tokyo_minato": {
+        "status": "unshaded",
+        "coordinates": [
+          35.658,
+          139.745
+        ],
+        "tile_url": "https://www.jma.go.jp/bosai/jmatile/data/risk/20261206203000/immed0/20261206203000/surf/inund/10/909/403.png"
+      },
+      "takamatsu": {
+        "status": "unshaded",
+        "coordinates": [
+          34.343,
+          134.046
+        ],
+        "tile_url": "https://www.jma.go.jp/bosai/jmatile/data/risk/20261206203000/immed0/20261206203000/surf/inund/10/893/407.png"
+      }
+    },
+    "analysis_at_utc": "2026-12-06T20:30:00+00:00"
+  },
+  "limitations": [
+    "Taiwan WRA HTTP 403; NCDR unavailable",
+    "Raw local collection artifact not published as Actions artifact",
+    "Direct DNS failure; PNG obtained as base64 and verified but container attachment transfer via exact SVG twin"
+  ]
+}

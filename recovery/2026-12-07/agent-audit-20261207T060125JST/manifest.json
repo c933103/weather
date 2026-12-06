@@ -1,0 +1,62 @@
+{
+  "schema": "agent-weather-recovery-audit-v1",
+  "target_date_jst": "2026-12-07",
+  "window_start_utc": "2026-12-06T21:00:00+00:00",
+  "window_end_utc": "2026-12-07T21:00:00+00:00",
+  "source_collection_utc": "2026-12-06T20:07:10.768475+00:00",
+  "collector_commit": "dffdd5a7f1123bc2d55559ae575c18a0af3a5049",
+  "workflow_run_id": null,
+  "source_data_commit": "7fb1f208ed1b5efcd30b775aa63995bc5d0fcaec",
+  "wnp_collected_at_utc": "2026-12-06T13:21:26.859118Z",
+  "provenance": "independent audit of published local core and WNP evidence, no recalculation of valid core, charts copied by existing blob reference",
+  "files": {
+    "calculated.json": {
+      "path": "recovery/2026-12-07/agent-audit-20261207T060125JST/calculated.json",
+      "bytes": 8836,
+      "sha256": "53c988d54d466cad23d4512b34b356f36c42654fad907261e58bb9b34c9d82f8"
+    },
+    "official-audit.json": {
+      "path": "recovery/2026-12-07/agent-audit-20261207T060125JST/official-audit.json",
+      "bytes": 17970,
+      "sha256": "5b939a5f8cac6f1cc2b13dd826b009bcaa9773fa35c2d256ac82b2376f261c62"
+    },
+    "validation.json": {
+      "path": "recovery/2026-12-07/agent-audit-20261207T060125JST/validation.json",
+      "bytes": 1103,
+      "sha256": "5eed68041a5b78511226b023c29a0c04383fc3bc730c6fe8cb011264c9fc31d9"
+    },
+    "wnp-evidence.json.gz": {
+      "path": "recovery/2026-12-07/agent-audit-20261207T060125JST/wnp-evidence.json.gz",
+      "bytes": 517178,
+      "sha256": "c548e797cf8ab5170d8e4faaf921e111080dd49ae98401af6e79d06b512038ce"
+    },
+    "chart.svg": {
+      "path": "recovery/2026-12-07/agent-audit-20261207T060125JST/chart.svg",
+      "bytes": 314266,
+      "sha256": "6ac7a2cd01be28344d21d2c8bf94d599dd95f58729dd1f1f1b76be7320997bf0"
+    },
+    "chart_aifs.svg": {
+      "path": "recovery/2026-12-07/agent-audit-20261207T060125JST/chart_aifs.svg",
+      "bytes": 328507,
+      "sha256": "99a4ad294943d7f999b77a7c818216b6ee684f31937c2a301346ead3de635ea8"
+    },
+    "chart.png": {
+      "path": "recovery/2026-12-07/agent-audit-20261207T060125JST/chart.png",
+      "bytes": 303998,
+      "sha256": "9a706c6e3f19d61fee606088b810ed929f63329a13a5272715a2e266696c0a78"
+    },
+    "chart_aifs.png": {
+      "path": "recovery/2026-12-07/agent-audit-20261207T060125JST/chart_aifs.png",
+      "bytes": 292683,
+      "sha256": "f3abd2ece046b2a638877fec33872be03ed3c4c213d8bd28359a48aca055eb78"
+    }
+  },
+  "limitations": [
+    "latest 12UTC cyclone tracks",
+    "local river thresholds",
+    "WRA alerts",
+    "wind/rain/coastal intersection",
+    "core raw artifact independent verification",
+    "full per-member analysis transfer; compact published"
+  ]
+}
