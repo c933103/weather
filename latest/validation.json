@@ -1,7 +1,7 @@
 {
   "schema": "east_asia_weather_validation_v1",
-  "generated_at_utc": "2026-12-05T20:16:57.632827+00:00",
-  "target_date_jst": "2026-12-06",
+  "generated_at_utc": "2026-12-06T20:11:17.183599+00:00",
+  "target_date_jst": "2026-12-07",
   "cities": {
     "Hong Kong": {
       "temperature": {
@@ -50,15 +50,15 @@
       },
       "fog": {
         "status": "ok",
-        "detail": "classification: none"
+        "detail": "classification: mist"
       },
       "frost": {
         "status": "ok",
         "detail": "IFS ground-surface (skin) temperature; the GFS 0–10 cm soil limb is non-equivalent and contextual only"
       },
       "storm_surge": {
-        "status": "missing",
-        "detail": "STOFS coastal forecast not ready"
+        "status": "caution",
+        "detail": "no same-datum comparison available for this city: surge residual stands alone; any storm-surge flag needs an official product"
       },
       "tide": {
         "status": "ok",
@@ -127,8 +127,8 @@
         "detail": "IFS ground-surface (skin) temperature; the GFS 0–10 cm soil limb is non-equivalent and contextual only"
       },
       "storm_surge": {
-        "status": "missing",
-        "detail": "STOFS coastal forecast not ready"
+        "status": "ok",
+        "detail": "STOFS combined level compared with the STOFS model's own astronomical tide (same model datum); surge residual reported separately; official tide tables never subtracted"
       },
       "tide": {
         "status": "ok",
@@ -143,8 +143,8 @@
         "detail": "no pollen block for this city (CAMS pollen is Europe-only: no claim either way)"
       },
       "official_warning": {
-        "status": "ok",
-        "detail": "0 exact-area official alerts; zero is a current warning snapshot, not a 24h safety forecast"
+        "status": "caution",
+        "detail": "municipal warning applicability: caution; not independently validated"
       },
       "wra_urban_warning": {
         "status": "missing",
@@ -209,8 +209,8 @@
         "detail": "IFS ground-surface (skin) temperature; the GFS 0–10 cm soil limb is non-equivalent and contextual only"
       },
       "storm_surge": {
-        "status": "missing",
-        "detail": "STOFS coastal forecast not ready"
+        "status": "ok",
+        "detail": "STOFS combined level compared with the STOFS model's own astronomical tide (same model datum); surge residual reported separately; official tide tables never subtracted"
       },
       "tide": {
         "status": "ok",
@@ -276,15 +276,15 @@
       },
       "fog": {
         "status": "ok",
-        "detail": "classification: mist"
+        "detail": "low visibility corroborated by humidity / dew-point spread / low cloud at the same hours"
       },
       "frost": {
         "status": "ok",
         "detail": "IFS ground-surface (skin) temperature; the GFS 0–10 cm soil limb is non-equivalent and contextual only"
       },
       "storm_surge": {
-        "status": "missing",
-        "detail": "STOFS coastal forecast not ready"
+        "status": "ok",
+        "detail": "STOFS combined level compared with the STOFS model's own astronomical tide (same model datum); surge residual reported separately; official tide tables never subtracted"
       },
       "tide": {
         "status": "ok",
@@ -300,7 +300,7 @@
       },
       "official_warning": {
         "status": "ok",
-        "detail": "1 exact-area official alerts; zero is a current warning snapshot, not a 24h safety forecast"
+        "detail": "2 exact-area official alerts; zero is a current warning snapshot, not a 24h safety forecast"
       }
     }
   },
@@ -314,8 +314,8 @@
       "detail": "current WNP ABPW Section B lists a disturbance; formation alerts, track and regional effects are not assessed here"
     },
     "cyclone_verification": {
-      "status": "ok",
-      "detail": "no active systems in the ABPW advisory; verification rows still apply to the next system"
+      "status": "caution",
+      "detail": "Regional IFS medium-range BUFR model trajectories retrieved; agreement with official warning tracks and EC46 ensemble tracks remain unverified"
     },
     "space_weather": {
       "status": "ok",
@@ -323,8 +323,8 @@
     },
     "official_warnings": {
       "cwa": {
-        "status": "ok",
-        "detail": "ready: exact-area alerts and issue/valid times retained"
+        "status": "caution",
+        "detail": "caution: some active warnings have missing issue, expiry or exact area"
       },
       "wra_urban_inundation": {
         "status": "missing",
@@ -364,10 +364,7 @@
       }
     ],
     "new_source_failures": [
-      "ecmwf_opendata/cyclone_bufr_enfo",
-      "ecmwf_opendata/cyclone_bufr_oper",
       "ncdr/wra_river_active_relay",
-      "noaa/coastal",
       "wra/inundation_warning",
       "wra/river_level_warning"
     ],
@@ -379,19 +376,15 @@
       "Regional 3x3 sample grids provide actual 384h mean/spread guidance; official cyclone tracks and warnings must be combined with the grid at 06:00. The grid alone is not complete spatial cyclone coverage.",
       "wra/inundation_warning: request failed (403)",
       "wra/river_level_warning: request failed (403)",
-      "noaa/coastal: request failed (None)",
-      "ecmwf_opendata/cyclone_bufr_oper: decoder_unavailable (200)",
-      "ecmwf_opendata/cyclone_bufr_enfo: decoder_unavailable (200)",
       "ncdr/wra_river_active_relay: request failed (None)",
-      "ecmwf/cyclone_product: request failed (404)",
-      "coastal_surge_24h_ready: failed"
+      "ecmwf/cyclone_product: request failed (404)"
     ],
     "products_invalid": []
   },
   "products": {
     "chart": {
       "status": "ok",
-      "detail": "PNG signature ok, 302997 bytes"
+      "detail": "PNG signature ok, 303998 bytes"
     },
     "chart_svg": {
       "status": "ok",
@@ -399,7 +392,7 @@
     },
     "chart_aifs": {
       "status": "ok",
-      "detail": "PNG signature ok, 286029 bytes"
+      "detail": "PNG signature ok, 292683 bytes"
     },
     "chart_aifs_svg": {
       "status": "ok",
