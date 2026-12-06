@@ -1,2 +1,0 @@
-eccodes==2.50.0
-netCDF4==1.7.5.1.post1

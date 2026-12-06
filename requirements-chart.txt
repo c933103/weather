@@ -1,3 +1,0 @@
-# Chart step: the drawing itself is R (scripts/render_chart.R, ggplot2);
-# Python only verifies the produced PNG before publishing.
-Pillow>=10,<13
