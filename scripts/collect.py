@@ -168,6 +168,19 @@ def is_open_meteo(url):
     return host == 'open-meteo.com' or host.endswith('.open-meteo.com')
 
 
+def collection_job_priority(item):
+    name, (url, _, _) = item
+    if not is_open_meteo(url):
+        return 0  # Separate executor; preserve its existing ordering.
+    city, _, product = name.partition('/')
+    if city in CITIES:
+        if product in ('ifs', 'gfs', 'air'):
+            return 1  # Serve the full 24-hour city set before optional work.
+        if product == 'ifs_long':
+            return 2  # Chart source shares the city forecast API.
+    return 3
+
+
 def request(url, params=None, retries=2, method='GET', *, timeout=25, cooldown=None,
             wait_budget=MAX_PROVIDER_RETRY_WAIT):
     if params and method == 'GET':
@@ -1099,7 +1112,7 @@ def collect(day, out, *, local_commit=None):
         ifs_cyclone_futures = {stream: pool.submit(collect_tracks, now, stream)
                                for stream in IFS_CYCLONE_STREAMS}
         pending = {}
-        for name, (url, params, kind) in jobs.items():
+        for name, (url, params, kind) in sorted(jobs.items(), key=collection_job_priority):
             method = 'POST' if kind == 'POST' else 'GET'
             fn = numerical if kind is True else request
             kwargs = {} if kind is True else {'method': method}

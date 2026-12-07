@@ -1,6 +1,7 @@
 import datetime as dt
 from email.utils import format_datetime
 import io
+import json
 from pathlib import Path
 import sys
 import threading
@@ -10,8 +11,8 @@ import urllib.parse
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from collect import (CITY_FORECAST_URL, OPEN_METEO_WORKERS, RateLimitCooldown,
-                     UTC, build_jobs, collect, recover_city_forecasts, request,
+from collect import (CITY_FORECAST_URL, CITIES, JST, OPEN_METEO_WORKERS, RateLimitCooldown,
+                     UTC, build_jobs, collect, is_open_meteo, recover_city_forecasts, request,
                      retry_after_seconds)
 
 
@@ -148,6 +149,73 @@ class RetryAfterTests(unittest.TestCase):
         self.assertEqual(probe['attempts'], [])
         self.assertEqual(probe['error']['code'], 'PROVIDER_COOLDOWN')
         independent.assert_called_once()
+
+    def test_limited_first_pass_serves_all_cities_before_optional_products(self):
+        import contextlib
+        import tempfile
+        day = dt.date(2026, 12, 5)
+        start = dt.datetime.combine(day, dt.time(6), JST).astimezone(UTC)
+        exact_jobs = {
+            url + '?' + urllib.parse.urlencode(params): name
+            for name, (url, params, _) in build_jobs(day).items()
+            if is_open_meteo(url)
+        }
+        for budget in (0, 12, 14):
+            with self.subTest(budget=budget):
+                accepted, attempts, independent = [], [], []
+                lock = threading.Lock()
+
+                def fetch(req, **kwargs):
+                    url = req.full_url
+                    if is_open_meteo(url):
+                        name = exact_jobs.get(url, url)
+                        args = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+                        with lock:
+                            attempts.append(name)
+                            if len(accepted) >= budget:
+                                raise http_error(url, retry_after='3600')
+                            accepted.append(name)
+                        fields = args['hourly'][0].split(',')
+                        offsets = range(-24, 25) if name.endswith('/ifs') else range(24)
+                        data = {
+                            'latitude': float(args['latitude'][0]),
+                            'longitude': float(args['longitude'][0]),
+                            'hourly': {
+                                'time': [(start + dt.timedelta(hours=i)).isoformat()
+                                         for i in offsets],
+                                **{field: [1.0] * len(offsets) for field in fields},
+                            },
+                        }
+                        return Response(json.dumps(data).encode())
+                    with lock:
+                        independent.append(urllib.parse.urlsplit(url).hostname)
+                    raise http_error(url, 404)
+
+                with (tempfile.TemporaryDirectory() as root,
+                      patch('urllib.request.urlopen', side_effect=fetch),
+                      patch('coastal.collect_coastal', return_value={}),
+                      patch('ncdr_river_relay.collect_wra_river_relay',
+                            return_value={'http_status': 404, 'ok': False}),
+                      patch('collect.collect_tracks',
+                            return_value={'ok': False, 'status': 'fixture'}),
+                      contextlib.redirect_stdout(io.StringIO())):
+                    result = collect(day, Path(root))
+                required = {f'{city}/{field}' for city in CITIES
+                            for field in ('ifs', 'gfs', 'air')}
+                if budget:
+                    self.assertEqual(set(accepted[:12]), required)
+                    for city in result['cities'].values():
+                        for flag in ('core_24h', 'gfs_24h', 'air_24h'):
+                            self.assertTrue(city['checks'][flag]['ready'])
+                    self.assertTrue(result['quality']['core_24h_ready'])
+                else:
+                    self.assertFalse(result['quality']['core_24h_ready'])
+                    self.assertEqual(result['sources']['hong_kong/ifs']['http_status'], 429)
+                if budget == 14:
+                    self.assertEqual(set(accepted[12:]), {'hong_kong/ifs_long', 'tokyo_minato/ifs_long'})
+                self.assertFalse(result['quality']['chart_320h_ready'])
+                self.assertIn('data.weather.gov.hk', independent)
+                self.assertEqual(len(attempts), len(set(attempts)), 'Retried an explicit 3600s cooldown')
 
     def test_open_meteo_pool_bounded_and_independent_source_gets_through(self):
         # Leave both managed workers occupied until an independent off-provider
