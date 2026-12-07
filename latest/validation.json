@@ -1,7 +1,7 @@
 {
   "schema": "east_asia_weather_validation_v1",
-  "generated_at_utc": "2026-12-06T20:11:17.183599+00:00",
-  "target_date_jst": "2026-12-07",
+  "generated_at_utc": "2026-12-07T21:47:51.073163+00:00",
+  "target_date_jst": "2026-12-08",
   "cities": {
     "Hong Kong": {
       "temperature": {
@@ -120,7 +120,7 @@
       },
       "fog": {
         "status": "ok",
-        "detail": "low visibility corroborated by humidity / dew-point spread / low cloud at the same hours"
+        "detail": "classification: mist"
       },
       "frost": {
         "status": "ok",
@@ -147,12 +147,12 @@
         "detail": "municipal warning applicability: caution; not independently validated"
       },
       "wra_urban_warning": {
-        "status": "missing",
-        "detail": "WRA urban_inundation: missing; 0 alerts explicitly scoped to Taipei; separate from rainfall and GloFAS point screens"
+        "status": "ok",
+        "detail": "WRA urban_inundation: ready; 0 alerts explicitly scoped to Taipei; separate from rainfall and GloFAS point screens"
       },
       "wra_river_warning": {
-        "status": "missing",
-        "detail": "WRA river_level: missing; 0 alerts explicitly scoped to Taipei; separate from rainfall and GloFAS point screens"
+        "status": "ok",
+        "detail": "WRA river_level: ready; 0 alerts explicitly scoped to Taipei; separate from rainfall and GloFAS point screens"
       }
     },
     "Tokyo Minato Ward": {
@@ -276,7 +276,7 @@
       },
       "fog": {
         "status": "ok",
-        "detail": "low visibility corroborated by humidity / dew-point spread / low cloud at the same hours"
+        "detail": "classification: mist"
       },
       "frost": {
         "status": "ok",
@@ -310,8 +310,8 @@
       "detail": "the WNP ABPW advisory explicitly reports no active systems"
     },
     "jtwc_disturbances": {
-      "status": "caution",
-      "detail": "current WNP ABPW Section B lists a disturbance; formation alerts, track and regional effects are not assessed here"
+      "status": "ok",
+      "detail": "current WNP ABPW Section B explicitly reports no disturbances"
     },
     "cyclone_verification": {
       "status": "caution",
@@ -327,12 +327,12 @@
         "detail": "caution: some active warnings have missing issue, expiry or exact area"
       },
       "wra_urban_inundation": {
-        "status": "missing",
-        "detail": "missing: exact-area alerts and issue/valid times retained"
+        "status": "ok",
+        "detail": "ready: exact-area alerts and issue/valid times retained"
       },
       "wra_river_level": {
-        "status": "missing",
-        "detail": "missing: exact-area alerts and issue/valid times retained"
+        "status": "ok",
+        "detail": "ready: exact-area alerts and issue/valid times retained"
       }
     }
   },
@@ -364,9 +364,7 @@
       }
     ],
     "new_source_failures": [
-      "ncdr/wra_river_active_relay",
-      "wra/inundation_warning",
-      "wra/river_level_warning"
+      "wra/inundation_public_index"
     ],
     "quality_state": "partial",
     "quality_reasons": [
@@ -374,29 +372,27 @@
       "Urban inundation warning/risk feeds still need independent city-specific validation; rainfall and GloFAS point discharge alone do not establish inundation depth.",
       "Weathernews pollen numeric arrays were retrieved, but the public pages are closed for spring-season preparation; operational applicability remains unverified.",
       "Regional 3x3 sample grids provide actual 384h mean/spread guidance; official cyclone tracks and warnings must be combined with the grid at 06:00. The grid alone is not complete spatial cyclone coverage.",
-      "wra/inundation_warning: request failed (403)",
-      "wra/river_level_warning: request failed (403)",
-      "ncdr/wra_river_active_relay: request failed (None)",
+      "wra/inundation_public_index: request failed (None)",
       "ecmwf/cyclone_product: request failed (404)"
     ],
     "products_invalid": []
   },
   "products": {
     "chart": {
-      "status": "ok",
-      "detail": "PNG signature ok, 303998 bytes"
+      "status": "missing",
+      "detail": "product absent"
     },
     "chart_svg": {
-      "status": "ok",
-      "detail": "SVG root element present"
+      "status": "missing",
+      "detail": "SVG twin absent"
     },
     "chart_aifs": {
-      "status": "ok",
-      "detail": "PNG signature ok, 292683 bytes"
+      "status": "missing",
+      "detail": "product absent"
     },
     "chart_aifs_svg": {
-      "status": "ok",
-      "detail": "SVG root element present"
+      "status": "missing",
+      "detail": "SVG twin absent"
     },
     "table1": {
       "status": "ok",
