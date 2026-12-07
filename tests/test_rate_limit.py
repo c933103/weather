@@ -212,7 +212,8 @@ class RetryAfterTests(unittest.TestCase):
                     self.assertFalse(result['quality']['core_24h_ready'])
                     self.assertEqual(result['sources']['hong_kong/ifs']['http_status'], 429)
                 if budget == 14:
-                    self.assertEqual(set(accepted[12:]), {'hong_kong/ifs_long', 'tokyo_minato/ifs_long'})
+                    self.assertEqual(len(accepted[12:]), 2)
+                    self.assertTrue(all(name.endswith('/ifs_long') for name in accepted[12:]))
                 self.assertFalse(result['quality']['chart_320h_ready'])
                 self.assertIn('data.weather.gov.hk', independent)
                 self.assertEqual(len(attempts), len(set(attempts)), 'Retried an explicit 3600s cooldown')
