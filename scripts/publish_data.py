@@ -10,7 +10,8 @@ import subprocess
 import tempfile
 
 from collect import CITIES, MANIFEST_SCHEMA
-from read_bundle import (bundle_envelope, report_product_entries, validate_calculated,
+from read_bundle import (CHART_PRODUCTS, bundle_envelope, chart_product_enabled,
+                         report_product_entries, validate_calculated,
                          validate_manifest_identity, verify_bytes, verify_report_product)
 
 
@@ -90,6 +91,33 @@ def verify_local_snapshot(latest, manifest, report_date):
         verify_report_product(key, entry, lambda path: (latest / Path(path).name).read_bytes())
 
 
+def stage_snapshot(source, destination, manifest):
+    """Mirror only manifest-advertised chart products, without touching inputs."""
+    products = manifest.get('products')
+    products = products if isinstance(products, dict) else {}
+    excluded = set()
+    disabled_entries = set()
+    for key, (filename, _) in CHART_PRODUCTS.items():
+        entry = products.get(key)
+        enabled = chart_product_enabled(products, key)
+        if not enabled and key in products:
+            disabled_entries.add(key)
+        if not enabled or not isinstance(entry, dict) or entry.get('path') != f'latest/{filename}':
+            excluded.add(filename)
+    # Filter at copy time: replacing the destination alone does not help if
+    # a reused input directory still contains yesterday's unadvertised charts.
+    def ignored(directory, names):
+        return excluded.intersection(names) if Path(directory) == source else set()
+    shutil.copytree(source, destination, ignore=ignored)
+    if disabled_entries:
+        # Keep downstream clients that only read the public manifest from
+        # advertising stale URLs. The source manifest/history remain intact.
+        staged = {**manifest, 'products': {key: entry for key, entry in products.items()
+                                          if key not in disabled_entries}}
+        (destination / 'manifest.json').write_text(
+            json.dumps(staged, ensure_ascii=False, allow_nan=False), encoding='utf-8')
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--output', type=Path, default=Path('output'))
@@ -128,7 +156,7 @@ def main():
                 git('switch', '--orphan', 'weather-data-publish', cwd=target)
             # Replace the snapshot so failed products cannot leave an old chart.
             shutil.rmtree(target / 'latest', ignore_errors=True)
-            shutil.copytree(source, target / 'latest', dirs_exist_ok=True)
+            stage_snapshot(source, target / 'latest', manifest)
             git('config', 'user.name', 'github-actions[bot]', cwd=target)
             git('config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com', cwd=target)
             git('add', 'latest', cwd=target)

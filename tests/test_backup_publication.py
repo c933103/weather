@@ -12,6 +12,7 @@ SCRIPTS = Path(__file__).resolve().parents[1] / 'scripts'
 sys.path.insert(0, str(SCRIPTS))
 from backup_guard import BACKUP_CRON, scheduled_report_date
 from collect import CITIES, MANIFEST_SCHEMA, collector_identity
+from read_bundle import report_product_entries
 from unittest.mock import patch
 
 
@@ -221,6 +222,59 @@ class DataBranchTests(unittest.TestCase):
         self.publish_product_snapshot({'chart_ready': False, 'chart_aifs_ready': False,
                                        'tables_ready': False, 'outlook_ready': False})
         self.guard('false')
+
+    def test_manual_partial_publication_cannot_leave_an_old_direct_chart_url(self):
+        self.write_bundle(local=True)
+        products = {'chart_ready': True, 'chart_aifs_ready': True}
+        charts = {'chart': 'chart.png', 'chart_svg': 'chart.svg',
+                  'chart_aifs': 'chart_aifs.png', 'chart_aifs_svg': 'chart_aifs.svg'}
+        # Start with an honestly advertised edition, then simulate generating
+        # the new data into the same directory while chart tools are absent.
+        for key, name in charts.items():
+            blob = f'prior edition {name}'.encode()
+            (self.latest / name).write_bytes(blob)
+            products[key] = self.product_entry(name, blob)
+        self.publish_product_snapshot(products)
+        self.write_bundle('2026-11-23', local=True, collection='2026-11-22T20:01:36+00:00')
+        payload = b'current table'
+        (self.latest / 'table1.md').write_bytes(payload)
+        self.publish_product_snapshot({'chart_ready': False, 'chart_aifs_ready': False,
+                                       'table1': self.product_entry('table1.md', payload)})
+        head = self.data_head()
+        names = self.git('--git-dir', str(self.remote), 'ls-tree', '--name-only',
+                         f'{head}:latest').splitlines()
+        self.assertTrue(set(charts.values()).isdisjoint(names), names)
+        self.assertIn('table1.md', names)
+        self.assertTrue(all((self.latest / name).exists() for name in charts.values()),
+                        'publication must not delete the source or earlier snapshots')
+
+    def test_explicitly_unavailable_charts_are_ignored_even_with_old_entries(self):
+        for local in (True, False):
+            with self.subTest(local=local):
+                self.write_bundle(local=local)
+                blob = b'prior bytes named by retained entries'
+                entries = {
+                    'chart': self.product_entry('chart.png', blob),
+                    'chart_svg': self.product_entry('chart.svg', blob),
+                    'chart_aifs': self.product_entry('chart_aifs.png', blob),
+                    'chart_aifs_svg': self.product_entry('chart_aifs.svg', blob),
+                    'chart_ready': False,
+                    'chart_aifs_ready': False,
+                }
+                for name in ('chart.png', 'chart.svg', 'chart_aifs.png', 'chart_aifs.svg'):
+                    (self.latest / name).write_bytes(blob)
+                self.publish_product_snapshot(entries)
+                self.guard('false')
+                self.assertEqual(list(report_product_entries(entries)), [])
+                head = self.data_head()
+                names = self.git('--git-dir', str(self.remote), 'ls-tree', '--name-only',
+                                 f'{head}:latest').splitlines()
+                self.assertFalse(any(n.startswith('chart') for n in names), names)
+                staged = json.loads(self.git('--git-dir', str(self.remote), 'show',
+                                             f'{head}:latest/manifest.json'))
+                self.assertEqual(staged['products'], {'chart_ready': False, 'chart_aifs_ready': False})
+                original = json.loads((self.latest / 'manifest.json').read_bytes())
+                self.assertEqual(original['products'], entries)
 
     def test_reader_required_envelope_fields_cannot_be_omitted(self):
         for key in ('chart_end_utc', 'long_end_utc'):
