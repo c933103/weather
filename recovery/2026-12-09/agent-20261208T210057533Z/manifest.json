@@ -1,0 +1,44 @@
+{
+  "schema": "independent_partial_recovery_v1",
+  "target_date_jst": "2026-12-09",
+  "collection_utc": "2026-12-08T21:00:57.533Z",
+  "window_start_utc": "2026-12-08T21:00:00Z",
+  "window_end_utc": "2026-12-09T21:00:00Z",
+  "execution": "agent recovery; no collector execution",
+  "collector_commit": null,
+  "workflow_run_id": null,
+  "source_data_commit": "f0eccdf8c8fc9bde9a46204516fd53abdc5f7911",
+  "files": {
+    "calculated.json": {
+      "bytes": 3089,
+      "sha256": "869d283d8f81053c4bcd3d1540f8245805cc1aa75a6dcefd4190192435742e3d"
+    },
+    "official.json": {
+      "bytes": 2389,
+      "sha256": "7c84efa383b9e052b52267f67202db4cc06aefea07792870fc04d88ef540ae1f"
+    },
+    "validation.json": {
+      "bytes": 3120,
+      "sha256": "5b9c7ba946671b62004c4cb08d64b17ab3a55c6a5fc9b592dad9303f5eddc5b8"
+    },
+    "regional.json": {
+      "bytes": 48418,
+      "sha256": "e03d518ab098c41e461429a08c48f950029032dea06b0851abb464482b407cd4"
+    },
+    "member_minima.json": {
+      "bytes": 1841636,
+      "sha256": "98b7d1ebd6f1fba1a78ad70445ec1819629dec087ff4f663f604108dc8603841"
+    }
+  },
+  "missing": [
+    "fresh IFS/GFS/CAMS, EC46, AIFS chart input",
+    "full Taipei same-cycle hourly window",
+    "all gusts and prevailing wind direction",
+    "exact accumulation timestamp convention",
+    "AQI, pressure, snow probabilities, surge",
+    "Taipei official tide",
+    "JMA municipal R8 live, Taiwan WRA, Kikikuru",
+    "current 12/8 IFS BUFR and 384h coverage",
+    "both current charts"
+  ]
+}

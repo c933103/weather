@@ -1,0 +1,142 @@
+{
+  "hong_kong": {
+    "hours": 24,
+    "temperature": {
+      "min": 19,
+      "max": 25,
+      "mean": 22.63
+    },
+    "humidity": {
+      "min": 79,
+      "max": 86,
+      "mean": 83.13
+    },
+    "wind": {
+      "min": 4.17,
+      "max": 6.67,
+      "mean": 5.68
+    },
+    "apparent": {
+      "min": 19,
+      "max": 26,
+      "mean": 22.92
+    },
+    "apparent_method": "provider feels-like",
+    "wbgt_simple": {
+      "min": 17.64,
+      "max": 23.42,
+      "mean": 21.1
+    },
+    "windchill_min": null,
+    "pop_max": 47,
+    "rain_display_sum_mm": 3,
+    "rain_window_convention": "unverified; not exact 24h accumulated value",
+    "source": "https://www.timeanddate.com/weather/hong-kong/hong-kong/hourly?hd=20261209",
+    "source_issue": "2026-12-08T03:42:48+08:00"
+  },
+  "tokyo_minato": {
+    "hours": 24,
+    "temperature": {
+      "min": 8.5,
+      "max": 12.6,
+      "mean": 10.23
+    },
+    "humidity": {
+      "min": 72,
+      "max": 94,
+      "mean": 85.25
+    },
+    "wind": {
+      "min": 2.4,
+      "max": 4.3,
+      "mean": 2.89
+    },
+    "apparent": {
+      "min": 5.38,
+      "max": 10.25,
+      "mean": 7.73
+    },
+    "apparent_method": "Steadman no radiation",
+    "wbgt_simple": {
+      "min": 6.57,
+      "max": 11.37,
+      "mean": 9.15
+    },
+    "windchill_min": 7.03,
+    "pop_max": null,
+    "rain_display_sum_mm": 4.1,
+    "rain_window_convention": "unverified; not exact 24h accumulated value",
+    "source": "https://www.sototenki.jp/city/131032/1hour",
+    "source_issue": "23:55, date not explicitly stated"
+  },
+  "takamatsu": {
+    "hours": 24,
+    "temperature": {
+      "min": 10.2,
+      "max": 13.5,
+      "mean": 11.8
+    },
+    "humidity": {
+      "min": 55,
+      "max": 85,
+      "mean": 71.25
+    },
+    "wind": {
+      "min": 3.1,
+      "max": 5.5,
+      "mean": 4.33
+    },
+    "apparent": {
+      "min": 6.72,
+      "max": 10.3,
+      "mean": 7.99
+    },
+    "apparent_method": "Steadman no radiation",
+    "wbgt_simple": {
+      "min": 8.81,
+      "max": 11.03,
+      "mean": 9.66
+    },
+    "windchill_min": null,
+    "pop_max": null,
+    "rain_display_sum_mm": 1.8,
+    "rain_window_convention": "unverified; not exact 24h accumulated value",
+    "source": "https://www.sototenki.jp/spot/173487/1hour",
+    "source_issue": "17:48 (date not explicit)"
+  },
+  "taipei": {
+    "hours": 19,
+    "temperature": {
+      "min": 21,
+      "max": 23,
+      "mean": 22.26
+    },
+    "humidity": {
+      "min": 84,
+      "max": 89,
+      "mean": 86.16
+    },
+    "wind": {
+      "min": 2.5,
+      "max": 5,
+      "mean": 3.99
+    },
+    "apparent": {
+      "min": 20,
+      "max": 22,
+      "mean": 21.42
+    },
+    "apparent_method": "provider feels-like",
+    "wbgt_simple": {
+      "min": 19.77,
+      "max": 22.02,
+      "mean": 21.03
+    },
+    "windchill_min": null,
+    "pop_max": 30,
+    "rain_display_sum_mm": 3,
+    "rain_window_convention": "unverified; not exact 24h accumulated value",
+    "source": "https://www.timeanddate.com/weather/taiwan/taipei/hourly?hd=20261209",
+    "source_issue": "2026-12-07T15:42:35+08:00"
+  }
+}

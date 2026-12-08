@@ -1,0 +1,83 @@
+{
+  "hko": {
+    "issued": "2026-12-09T00:00:00+08:00",
+    "temperature_range_c": [
+      20,
+      26
+    ],
+    "cold_front": true,
+    "heavy_showers_thunder": true,
+    "warning": {
+      "type": "thunderstorm",
+      "issued": "2026-12-09T04:00:00+08:00",
+      "expires": "2026-12-09T06:00:00+08:00"
+    },
+    "url": "https://www.hko.gov.hk/hko/textonly/forecast/local.htm",
+    "warning_url": "https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=warnsum&lang=en"
+  },
+  "jma": {
+    "issued": "2026-12-09T05:00:00+09:00",
+    "tokyo_temps": [
+      14,
+      8
+    ],
+    "tokyo_pop_max": 60,
+    "waves_m": {
+      "tokyo": 1,
+      "izu_north": 3,
+      "izu_south": 3,
+      "ogasawara": 2
+    },
+    "url": "https://www.jma.go.jp/bosai/forecast/data/forecast/130000.json"
+  },
+  "jtwc": {
+    "issued": "2026-12-08T15:00:00Z",
+    "wnp_tc": 0,
+    "wnp_disturbance": 0,
+    "south_pacific_invest": "92P",
+    "latitude": -9.2,
+    "longitude": 172.3,
+    "mslp_hpa": 1005,
+    "wind_kt": [
+      18,
+      23
+    ],
+    "development": "LOW",
+    "url": "https://www.metoc.navy.mil/jtwc/products/abpwweb.txt"
+  },
+  "swpc": {
+    "issued": "2026-12-08T12:30:00Z",
+    "kp_max_window": 3.67,
+    "r1_r2_pct": 15,
+    "r3plus_pct": 1,
+    "s1plus_pct": 1,
+    "url": "https://services.swpc.noaa.gov/text/3-day-forecast.txt"
+  },
+  "tides": {
+    "tokyo": {
+      "datum": "JMA tide table",
+      "high_cm": 186,
+      "high_local": "2026-12-09T16:13+09:00",
+      "low_cm": 10,
+      "low_local": "2026-12-09T23:16+09:00",
+      "source": "https://ds.data.jma.go.jp/gmd/kaiyou/db/tide/suisan/suisan.php?LV=DL&S_HILO=on&de=23&ds=09&me=12&ms=12&stn=TK&ye=2026&ys=2026"
+    },
+    "takamatsu": {
+      "datum": "JMA tide table",
+      "high_cm": 239,
+      "high_local": "2026-12-09T11:49+09:00",
+      "low_cm": 10,
+      "low_local": "2026-12-10T05:05+09:00",
+      "source": "https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?LV=DL&S_HILO=on&S_HOUR=on&de=23&ds=09&me=12&ms=12&stn=TA&ye=2026&ys=2026"
+    },
+    "hong_kong": {
+      "datum": "chart datum",
+      "high_m": 2.52,
+      "high_local": "2026-12-09T20:48+08:00",
+      "low_m": 0.6,
+      "low_local": "2026-12-10T04:36+08:00",
+      "source": "https://dudefishing.com/hk/tides/qub?date=2026-12-29",
+      "note": "HKO data republication, official original not directly checked"
+    }
+  }
+}
