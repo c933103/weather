@@ -222,6 +222,31 @@ class DataBranchTests(unittest.TestCase):
                                        'tables_ready': False, 'outlook_ready': False})
         self.guard('false')
 
+    def test_manual_partial_publication_cannot_leave_an_old_direct_chart_url(self):
+        self.write_bundle(local=True)
+        products = {'chart_ready': True, 'chart_aifs_ready': True}
+        charts = {'chart': 'chart.png', 'chart_svg': 'chart.svg',
+                  'chart_aifs': 'chart_aifs.png', 'chart_aifs_svg': 'chart_aifs.svg'}
+        # Start with an honestly advertised edition, then simulate generating
+        # the new data into the same directory while chart tools are absent.
+        for key, name in charts.items():
+            blob = f'prior edition {name}'.encode()
+            (self.latest / name).write_bytes(blob)
+            products[key] = self.product_entry(name, blob)
+        self.publish_product_snapshot(products)
+        self.write_bundle('2026-11-23', local=True, collection='2026-11-22T20:01:36+00:00')
+        payload = b'current table'
+        (self.latest / 'table1.md').write_bytes(payload)
+        self.publish_product_snapshot({'chart_ready': False, 'chart_aifs_ready': False,
+                                       'table1': self.product_entry('table1.md', payload)})
+        head = self.data_head()
+        names = self.git('--git-dir', str(self.remote), 'ls-tree', '--name-only',
+                         f'{head}:latest').splitlines()
+        self.assertTrue(set(charts.values()).isdisjoint(names), names)
+        self.assertIn('table1.md', names)
+        self.assertTrue(all((self.latest / name).exists() for name in charts.values()),
+                        'publication must not delete the source or earlier snapshots')
+
     def test_reader_required_envelope_fields_cannot_be_omitted(self):
         for key in ('chart_end_utc', 'long_end_utc'):
             with self.subTest(key=key):

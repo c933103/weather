@@ -90,6 +90,28 @@ def verify_local_snapshot(latest, manifest, report_date):
         verify_report_product(key, entry, lambda path: (latest / Path(path).name).read_bytes())
 
 
+CHART_PRODUCTS = {'chart': 'chart.png', 'chart_svg': 'chart.svg',
+                  'chart_aifs': 'chart_aifs.png', 'chart_aifs_svg': 'chart_aifs.svg'}
+
+
+def stage_snapshot(source, destination, manifest):
+    """Mirror only manifest-advertised chart products, without touching inputs."""
+    products = manifest.get('products')
+    products = products if isinstance(products, dict) else {}
+    excluded = set()
+    for key, filename in CHART_PRODUCTS.items():
+        entry = products.get(key)
+        ready = (bool(products.get('chart_aifs_ready')) if key.startswith('chart_aifs')
+                 else products.get('chart_ready') is not False)
+        if not ready or not isinstance(entry, dict) or entry.get('path') != f'latest/{filename}':
+            excluded.add(filename)
+    # Filter at copy time: replacing the destination alone does not help if
+    # a reused input directory still contains yesterday's unadvertised charts.
+    def ignored(directory, names):
+        return excluded.intersection(names) if Path(directory) == source else set()
+    shutil.copytree(source, destination, ignore=ignored)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--output', type=Path, default=Path('output'))
@@ -128,7 +150,7 @@ def main():
                 git('switch', '--orphan', 'weather-data-publish', cwd=target)
             # Replace the snapshot so failed products cannot leave an old chart.
             shutil.rmtree(target / 'latest', ignore_errors=True)
-            shutil.copytree(source, target / 'latest', dirs_exist_ok=True)
+            stage_snapshot(source, target / 'latest', manifest)
             git('config', 'user.name', 'github-actions[bot]', cwd=target)
             git('config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com', cwd=target)
             git('add', 'latest', cwd=target)
