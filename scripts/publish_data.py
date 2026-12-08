@@ -10,7 +10,8 @@ import subprocess
 import tempfile
 
 from collect import CITIES, MANIFEST_SCHEMA
-from read_bundle import (bundle_envelope, report_product_entries, validate_calculated,
+from read_bundle import (CHART_PRODUCTS, bundle_envelope, chart_product_enabled,
+                         report_product_entries, validate_calculated,
                          validate_manifest_identity, verify_bytes, verify_report_product)
 
 
@@ -90,26 +91,31 @@ def verify_local_snapshot(latest, manifest, report_date):
         verify_report_product(key, entry, lambda path: (latest / Path(path).name).read_bytes())
 
 
-CHART_PRODUCTS = {'chart': 'chart.png', 'chart_svg': 'chart.svg',
-                  'chart_aifs': 'chart_aifs.png', 'chart_aifs_svg': 'chart_aifs.svg'}
-
-
 def stage_snapshot(source, destination, manifest):
     """Mirror only manifest-advertised chart products, without touching inputs."""
     products = manifest.get('products')
     products = products if isinstance(products, dict) else {}
     excluded = set()
-    for key, filename in CHART_PRODUCTS.items():
+    disabled_entries = set()
+    for key, (filename, _) in CHART_PRODUCTS.items():
         entry = products.get(key)
-        ready = (bool(products.get('chart_aifs_ready')) if key.startswith('chart_aifs')
-                 else products.get('chart_ready') is not False)
-        if not ready or not isinstance(entry, dict) or entry.get('path') != f'latest/{filename}':
+        enabled = chart_product_enabled(products, key)
+        if not enabled and key in products:
+            disabled_entries.add(key)
+        if not enabled or not isinstance(entry, dict) or entry.get('path') != f'latest/{filename}':
             excluded.add(filename)
     # Filter at copy time: replacing the destination alone does not help if
     # a reused input directory still contains yesterday's unadvertised charts.
     def ignored(directory, names):
         return excluded.intersection(names) if Path(directory) == source else set()
     shutil.copytree(source, destination, ignore=ignored)
+    if disabled_entries:
+        # Keep downstream clients that only read the public manifest from
+        # advertising stale URLs. The source manifest/history remain intact.
+        staged = {**manifest, 'products': {key: entry for key, entry in products.items()
+                                          if key not in disabled_entries}}
+        (destination / 'manifest.json').write_text(
+            json.dumps(staged, ensure_ascii=False, allow_nan=False), encoding='utf-8')
 
 
 def main():

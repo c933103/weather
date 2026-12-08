@@ -71,21 +71,32 @@ def validate_calculated(record, manifest):
         raise ValueError('CALCULATION_INPUT_MISMATCH')
 
 
+CHART_PRODUCTS = {
+    'chart': ('chart.png', None), 'chart_svg': ('chart.svg', None),
+    'chart_aifs': ('chart_aifs.png', 'report_aifs.png'),
+    'chart_aifs_svg': ('chart_aifs.svg', 'report_aifs.svg'),
+}
+
+
+def chart_product_enabled(products, key):
+    # Older manifests did not have the main chart flag. Keep their explicit
+    # entries usable; an explicit false now wins if stale metadata survives.
+    return (bool(products.get('chart_aifs_ready')) if key.startswith('chart_aifs')
+            else products.get('chart_ready') is not False)
+
+
 # Known report outputs. A legitimately absent optional product is not corrupt;
 # but advertised bytes must be usable by both the morning reader and backup.
 def report_product_entries(products):
     if not isinstance(products, dict):
         raise ValueError('INVALID_PRODUCT_MANIFEST')
     names = (
-        ('chart', 'chart.png', None),
-        ('chart_svg', 'chart.svg', None),
-        ('chart_aifs', 'chart_aifs.png', 'report_aifs.png'),
-        ('chart_aifs_svg', 'chart_aifs.svg', 'report_aifs.svg'),
+        *((key, *values) for key, values in CHART_PRODUCTS.items()),
         *((f'table{i}', f'table{i}.md', f'report_table{i}.md') for i in range(1, 5)),
         ('validation', 'validation.json', None),
     )
     for key, expected, output_name in names:
-        if key.startswith('chart_aifs') and not products.get('chart_aifs_ready'):
+        if key in CHART_PRODUCTS and not chart_product_enabled(products, key):
             continue
         entry = products.get(key)
         if entry is None:
