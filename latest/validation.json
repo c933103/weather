@@ -379,20 +379,20 @@
   },
   "products": {
     "chart": {
-      "status": "missing",
-      "detail": "product absent"
+      "status": "ok",
+      "detail": "PNG signature ok, 289255 bytes"
     },
     "chart_svg": {
-      "status": "missing",
-      "detail": "SVG twin absent"
+      "status": "ok",
+      "detail": "SVG root element present"
     },
     "chart_aifs": {
-      "status": "missing",
-      "detail": "product absent"
+      "status": "ok",
+      "detail": "PNG signature ok, 295509 bytes"
     },
     "chart_aifs_svg": {
-      "status": "missing",
-      "detail": "SVG twin absent"
+      "status": "ok",
+      "detail": "SVG root element present"
     },
     "table1": {
       "status": "ok",
