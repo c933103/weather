@@ -168,6 +168,19 @@ def is_open_meteo(url):
     return host == 'open-meteo.com' or host.endswith('.open-meteo.com')
 
 
+def collection_job_priority(item):
+    name, (url, _, _) = item
+    if not is_open_meteo(url):
+        return 0  # Separate executor; preserve its existing ordering.
+    city, _, product = name.partition('/')
+    if city in CITIES:
+        if product in ('ifs', 'gfs', 'air'):
+            return 1  # Serve the full 24-hour city set before optional work.
+        if product == 'ifs_long':
+            return 2  # Chart source shares the city forecast API.
+    return 3
+
+
 def request(url, params=None, retries=2, method='GET', *, timeout=25, cooldown=None,
             wait_budget=MAX_PROVIDER_RETRY_WAIT):
     if params and method == 'GET':
@@ -1099,31 +1112,57 @@ def collect(day, out, *, local_commit=None):
         ifs_cyclone_futures = {stream: pool.submit(collect_tracks, now, stream)
                                for stream in IFS_CYCLONE_STREAMS}
         pending = {}
-        for name, (url, params, kind) in jobs.items():
+        forecast_pending = set()
+        forecast_phases = {1: [], 2: [], 3: []}
+
+        def submit_source(name, spec, executor, managed=False):
+            url, params, kind = spec
             method = 'POST' if kind == 'POST' else 'GET'
             fn = numerical if kind is True else request
             kwargs = {} if kind is True else {'method': method}
-            executor = pool
-            if is_open_meteo(url):
-                executor = forecast_pool
+            if managed:
                 kwargs['cooldown'] = cooldown
-            pending[executor.submit(fn, url, params, **kwargs)] = name
+            job = executor.submit(fn, url, params, **kwargs)
+            pending[job] = name
+            if managed:
+                forecast_pending.add(job)
+
+        for name, spec in jobs.items():
+            phase = collection_job_priority((name, spec))
+            if phase:
+                forecast_phases[phase].append((name, spec))
+            else:
+                submit_source(name, spec, pool)
+        phases = iter(batch for batch in forecast_phases.values() if batch)
+
+        def submit_next_forecast_phase():
+            # Submitting in order is insufficient: separate workers can reach
+            # the shared provider quota in a different order.
+            for name, spec in next(phases, ()):
+                submit_source(name, spec, forecast_pool, managed=True)
+
         finished_at = {}
-        for job in futures.as_completed(pending):
-            name = pending[job]
-            finished_at[name] = time.monotonic()
-            try:
-                source = job.result()
-            except Exception as exc:
-                source = {'ok': False, 'http_status': None, 'response': None,
-                          'url': jobs[name][0], 'fetched_at_utc': iso_now(),
-                          'error': {'code': 'ADAPTER_EXCEPTION', 'message': str(exc)[:300]}}
-            root['sources'][name] = source_freshness(source, now, 24*35 if '27_day' in name else 36)
-            print(json.dumps({'source': name, 'http': source.get('http_status'),
-                              'ok': source['ok'], 'freshness': source.get('freshness'),
-                              'error_code': (source.get('error') or {}).get('code'),
-                              'retry_after_seconds': source.get('retry_after_seconds'),
-                              'retry_skipped': source.get('retry_skipped')}), flush=True)
+        submit_next_forecast_phase()
+        while pending:
+            done, _ = futures.wait(pending, return_when=futures.FIRST_COMPLETED)
+            for job in done:
+                name = pending.pop(job)
+                forecast_pending.discard(job)
+                finished_at[name] = time.monotonic()
+                try:
+                    source = job.result()
+                except Exception as exc:
+                    source = {'ok': False, 'http_status': None, 'response': None,
+                              'url': jobs[name][0], 'fetched_at_utc': iso_now(),
+                              'error': {'code': 'ADAPTER_EXCEPTION', 'message': str(exc)[:300]}}
+                root['sources'][name] = source_freshness(source, now, 24*35 if '27_day' in name else 36)
+                print(json.dumps({'source': name, 'http': source.get('http_status'),
+                                  'ok': source['ok'], 'freshness': source.get('freshness'),
+                                  'error_code': (source.get('error') or {}).get('code'),
+                                  'retry_after_seconds': source.get('retry_after_seconds'),
+                                  'retry_skipped': source.get('retry_skipped')}), flush=True)
+            if not forecast_pending:
+                submit_next_forecast_phase()
         for name, source in recover_city_forecasts(jobs, root['sources'], finished_at, cooldown=cooldown).items():
             root['sources'][name] = source_freshness(source, now)
             print(json.dumps({'source': name, 'phase': 'recovery', 'http': source.get('http_status'),
