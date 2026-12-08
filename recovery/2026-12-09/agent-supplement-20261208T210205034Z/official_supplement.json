@@ -1,0 +1,59 @@
+{
+  "target_date_jst": "2026-12-09",
+  "collected_at_utc": "2026-12-08T21:02:05.034Z",
+  "window_start_utc": "2026-12-08T21:00:00Z",
+  "window_end_utc": "2026-12-09T21:00:00Z",
+  "execution": "independent supplemental official-source audit",
+  "base_recovery": "4a26c523ee009802fea7767424292ba90a66d4f2",
+  "taipei_tide": {
+    "station": "漁港淡水第二",
+    "datum": "local mean sea level",
+    "high_cm": 135,
+    "high_at": "2026-12-09T11:23:00+08:00",
+    "low_cm": -69,
+    "low_at": "2026-12-09T17:32:00+08:00",
+    "note": "Next low at 05:21 outside window. Reproduction of CWA F-A0021-001, not direct API.",
+    "source": "https://weather.wingzero.tw/zh-TW/forecast/tide/%E6%BC%81%E6%B8%AF%E6%B7%A1%E6%B0%B4%E7%AC%AC%E4%BA%8C"
+  },
+  "taipei_daily": {
+    "min_c": 21,
+    "max_c": 25,
+    "weather": "cloudy showers",
+    "source": "https://www.twipcam.com/weather?town=63000030",
+    "note": "daily, not exact reporting window"
+  },
+  "cwa_wind_warning": {
+    "issue": "2026-12-08T10:33:00+08:00",
+    "expire": "2026-12-09T23:00:00+08:00",
+    "areas": [
+      "Taichung",
+      "Changhua",
+      "Yunlin",
+      "Penghu",
+      "Lienchiang"
+    ],
+    "level": "yellow",
+    "source": "https://xn--rsso55b.tw/warning",
+    "note": "reproduction, not direct API; Taipei not included"
+  },
+  "swpc_27day": {
+    "issue": "2026-12-07T03:44:00Z",
+    "kp4_dates": [
+      "2026-12-09",
+      "2026-12-13",
+      "2026-12-26"
+    ],
+    "kp5_dates": [
+      "2026-12-25"
+    ],
+    "source": "https://services.swpc.noaa.gov/text/27-day-outlook.txt"
+  },
+  "jma_warning": {
+    "tokyo": "Dec 8 10:14 no warning, current not confirmed",
+    "takamatsu": "Dec 8 09:16 cancellation, current not confirmed"
+  },
+  "extra_attempts": [
+    "Open-Meteo per city shortened URLs and CAMS failed in web retrieval",
+    "ECMWF Dec 8 12Z archive web access failed"
+  ]
+}
