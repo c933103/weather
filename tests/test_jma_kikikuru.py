@@ -74,6 +74,14 @@ class InundationDisplayTests(unittest.TestCase):
             self.assertFalse(out.exists())
 
 
+def recorded_point(key, stamp, status='unshaded', **extra):
+    _, lat, lon, _ = jma.CITIES[key]
+    x, y, _ = jma.tile_location(lat, lon)
+    return dict(status=status, coordinates=[lat, lon],
+                tile_url=f'{jma.ROOT}/{stamp}/immed0/{stamp}/surf/inund/{jma.ZOOM}/{x}/{y}.png',
+                **extra)
+
+
 class ReportIntakeTests(unittest.TestCase):
     at = dt.datetime(2026, 12, 2, 21, 0, tzinfo=dt.timezone.utc)
     day = '2026-12-03'
@@ -87,8 +95,11 @@ class ReportIntakeTests(unittest.TestCase):
             'schema': jma.SCHEMA, 'target_date_jst': self.day,
             'analysis_at_utc': '2026-12-02T20:40:00+00:00',
             'collected_at_utc': '2026-12-02T20:45:00+00:00',
-            'cities': {'tokyo_minato': {'status': 'shaded', 'category': '警戒'},
-                       'takamatsu': {'status': 'unshaded'}},
+            'cities': {
+                'tokyo_minato': recorded_point('tokyo_minato', '20261202204000',
+                                              'shaded', category='警戒'),
+                'takamatsu': recorded_point('takamatsu', '20261202204000'),
+            },
         }
 
     def read(self, response, *, fallback=False):
@@ -143,7 +154,7 @@ class ReportIntakeTests(unittest.TestCase):
     def test_partial_recovery_labels_each_point_source_and_its_analysis_time(self):
         direct = dict(self.record, analysis_at_utc='2026-12-02T20:50:00+00:00',
                       collected_at_utc=self.at.isoformat(),
-                      cities={'takamatsu': {'status': 'unshaded'}})
+                      cities={'takamatsu': recorded_point('takamatsu', '20261202205000')})
         self.record['cities'].pop('takamatsu')
         with patch.object(reader, 'collect_display', return_value=direct) as collect:
             result = self.read([{'object': {'sha': self.commit}}, self.record], fallback=True)
@@ -155,6 +166,33 @@ class ReportIntakeTests(unittest.TestCase):
         self.assertIn('05:50 JST', takamatsu['report_ja'])
         self.assertNotIn('data_commit', takamatsu)
         self.assertEqual(result['direct_snapshot'], direct)
+
+    def test_crosswired_location_or_analysis_is_unavailable_not_a_shaded_claim(self):
+        tokyo = self.record['cities']['tokyo_minato']
+        wrong_location = recorded_point('takamatsu', '20261202204000', 'shaded', category='警戒')
+        wrong_tile = dict(tokyo, tile_url=wrong_location['tile_url'])
+        stale_tile = dict(tokyo, tile_url=tokyo['tile_url'].replace('20261202204000', '20261202203000'))
+        invalid_host = dict(tokyo, tile_url=tokyo['tile_url'].replace('www.jma.go.jp', 'example.invalid'))
+        missing_metadata = {'status': 'shaded', 'category': '警戒'}
+        for wrong in (wrong_location, wrong_tile, stale_tile, invalid_host, missing_metadata):
+            with self.subTest(wrong=wrong):
+                self.record['cities']['tokyo_minato'] = wrong
+                result = self.read([{'object': {'sha': self.commit}}, self.record])
+                self.assertEqual(result['cities']['tokyo_minato']['status'], 'unavailable')
+                self.assertNotIn('category', result['cities']['tokyo_minato'])
+                self.assertEqual(result['cities']['takamatsu']['status'], 'unshaded')
+
+    def test_direct_fallback_reports_only_validated_point_records(self):
+        invalid = recorded_point('tokyo_minato', '20261202205000', 'shaded', category='危険')
+        direct = dict(self.record, analysis_at_utc='2026-12-02T20:50:00+00:00',
+                      collected_at_utc=self.at.isoformat(), cities={'takamatsu': invalid})
+        self.record['cities'].pop('takamatsu')
+        with patch.object(reader, 'collect_display', return_value=direct):
+            result = self.read([{'object': {'sha': self.commit}}, self.record], fallback=True)
+        self.assertEqual(result['cities']['takamatsu']['status'], 'unavailable')
+        self.assertNotIn('category', result['cities']['takamatsu'])
+        self.assertEqual(result['cities']['tokyo_minato']['status'], 'shaded')
+        self.assertEqual(result['direct_snapshot']['cities']['takamatsu']['status'], 'unavailable')
 
     def test_connector_snapshot_uses_same_validation_without_a_new_ref_read(self):
         with tempfile.TemporaryDirectory() as tmp:

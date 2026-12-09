@@ -118,6 +118,19 @@ def collect_display(at, fetch=download, *, cities=CITY_KEYS):
     return record
 
 
+def point_matches_analysis(city, key, analysis):
+    _, lat, lon, _ = CITIES[key]
+    coords, url = city.get('coordinates'), city.get('tile_url')
+    if coords != [lat, lon] or not isinstance(url, str):
+        return False
+    x, y, _ = tile_location(lat, lon)
+    stamp = analysis.astimezone(UTC).strftime('%Y%m%d%H%M%S')
+    prefix = f'{ROOT}/{stamp}/'
+    suffix = f'/{stamp}/surf/inund/{ZOOM}/{x}/{y}.png'
+    return bool(re.fullmatch(re.escape(prefix) + r'(?:none|immed[0-9]+)' +
+                             re.escape(suffix), url))
+
+
 def fresh_snapshot(record, day, at):
     if record.get('schema') != SCHEMA or record.get('target_date_jst') != day:
         raise ValueError('wrong JMA inundation snapshot')
@@ -143,6 +156,13 @@ def fresh_snapshot(record, day, at):
             raise ValueError('expired or future JMA inundation map time')
     elif any(city['status'] != 'unavailable' for city in checked.values()):
         raise ValueError('JMA inundation map time missing')
+    if 'analysis_at_utc' in record:
+        checked = {
+            key: (city if city['status'] == 'unavailable' or
+                  point_matches_analysis(city, key, analysis)
+                  else unavailable('JMA point or tile does not match its analysis'))
+            for key, city in checked.items()
+        }
     return dict(record, cities=checked)
 
 
