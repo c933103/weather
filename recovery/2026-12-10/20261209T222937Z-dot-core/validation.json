@@ -1,0 +1,422 @@
+{
+  "schema": "east_asia_weather_validation_v1",
+  "generated_at_utc": "2026-12-09T22:30:56.299096+00:00",
+  "target_date_jst": "2026-12-10",
+  "cities": {
+    "Hong Kong": {
+      "temperature": {
+        "status": "ok",
+        "detail": "24/24 hourly values in the window"
+      },
+      "apparent_temperature": {
+        "status": "ok",
+        "detail": "24/24 hourly values in the window"
+      },
+      "humidity": {
+        "status": "ok",
+        "detail": "24/24 hourly values in the window"
+      },
+      "pressure": {
+        "status": "ok",
+        "detail": "24/24 hourly values in the window"
+      },
+      "uv": {
+        "status": "ok",
+        "detail": "24/24 hourly values in the window"
+      },
+      "dust": {
+        "status": "ok",
+        "detail": "24/24 hourly values in the window"
+      },
+      "wbgt": {
+        "status": "ok",
+        "detail": "Liljegren calculation on complete instantaneous inputs"
+      },
+      "wind": {
+        "status": "ok",
+        "detail": "sustained and gust series complete; mean, maximum and gust maximum are distinct statistics"
+      },
+      "precipitation": {
+        "status": "ok",
+        "detail": "(start,end] preceding-hour accumulations, 24/24"
+      },
+      "snow": {
+        "status": "ok",
+        "detail": "snowfall amount, independent ensemble snowfall probability and snow depth carried as separate quantities"
+      },
+      "aqi": {
+        "status": "ok",
+        "detail": "leading and second pollutants are read at the worst-AQI hour itself"
+      },
+      "fog": {
+        "status": "ok",
+        "detail": "classification: mist"
+      },
+      "frost": {
+        "status": "ok",
+        "detail": "IFS ground-surface (skin) temperature; the GFS 0–10 cm soil limb is non-equivalent and contextual only"
+      },
+      "storm_surge": {
+        "status": "missing",
+        "detail": "STOFS coastal forecast not ready"
+      },
+      "tide": {
+        "status": "ok",
+        "detail": "official tide events on their own stated datum (timing and heights; never mixed with STOFS levels)"
+      },
+      "urban_inundation": {
+        "status": "ok",
+        "detail": "rainfall-rate screen negative; a negative screen — like an empty warning feed — does not establish safety"
+      },
+      "pollen": {
+        "status": "missing",
+        "detail": "no pollen block for this city (CAMS pollen is Europe-only: no claim either way)"
+      }
+    },
+    "Taipei": {
+      "temperature": {
+        "status": "ok",
+        "detail": "24/24 hourly values in the window"
+      },
+      "apparent_temperature": {
+        "status": "ok",
+        "detail": "24/24 hourly values in the window"
+      },
+      "humidity": {
+        "status": "ok",
+        "detail": "24/24 hourly values in the window"
+      },
+      "pressure": {
+        "status": "ok",
+        "detail": "24/24 hourly values in the window"
+      },
+      "uv": {
+        "status": "ok",
+        "detail": "24/24 hourly values in the window"
+      },
+      "dust": {
+        "status": "ok",
+        "detail": "24/24 hourly values in the window"
+      },
+      "wbgt": {
+        "status": "ok",
+        "detail": "Liljegren calculation on complete instantaneous inputs"
+      },
+      "wind": {
+        "status": "ok",
+        "detail": "sustained and gust series complete; mean, maximum and gust maximum are distinct statistics"
+      },
+      "precipitation": {
+        "status": "ok",
+        "detail": "(start,end] preceding-hour accumulations, 24/24"
+      },
+      "snow": {
+        "status": "ok",
+        "detail": "snowfall amount, independent ensemble snowfall probability and snow depth carried as separate quantities"
+      },
+      "aqi": {
+        "status": "ok",
+        "detail": "leading and second pollutants are read at the worst-AQI hour itself"
+      },
+      "fog": {
+        "status": "ok",
+        "detail": "classification: mist"
+      },
+      "frost": {
+        "status": "ok",
+        "detail": "IFS ground-surface (skin) temperature; the GFS 0–10 cm soil limb is non-equivalent and contextual only"
+      },
+      "storm_surge": {
+        "status": "missing",
+        "detail": "STOFS coastal forecast not ready"
+      },
+      "tide": {
+        "status": "ok",
+        "detail": "official tide events on their own stated datum (timing and heights; never mixed with STOFS levels)"
+      },
+      "urban_inundation": {
+        "status": "ok",
+        "detail": "rainfall-rate screen negative; a negative screen — like an empty warning feed — does not establish safety"
+      },
+      "pollen": {
+        "status": "missing",
+        "detail": "no pollen block for this city (CAMS pollen is Europe-only: no claim either way)"
+      },
+      "official_warning": {
+        "status": "caution",
+        "detail": "municipal warning applicability: caution; not independently validated"
+      },
+      "wra_urban_warning": {
+        "status": "ok",
+        "detail": "WRA urban_inundation: ready; 0 alerts explicitly scoped to Taipei; separate from rainfall and GloFAS point screens"
+      },
+      "wra_river_warning": {
+        "status": "ok",
+        "detail": "WRA river_level: ready; 0 alerts explicitly scoped to Taipei; separate from rainfall and GloFAS point screens"
+      }
+    },
+    "Tokyo Minato Ward": {
+      "temperature": {
+        "status": "ok",
+        "detail": "24/24 hourly values in the window"
+      },
+      "apparent_temperature": {
+        "status": "ok",
+        "detail": "24/24 hourly values in the window"
+      },
+      "humidity": {
+        "status": "ok",
+        "detail": "24/24 hourly values in the window"
+      },
+      "pressure": {
+        "status": "ok",
+        "detail": "24/24 hourly values in the window"
+      },
+      "uv": {
+        "status": "ok",
+        "detail": "24/24 hourly values in the window"
+      },
+      "dust": {
+        "status": "ok",
+        "detail": "24/24 hourly values in the window"
+      },
+      "wbgt": {
+        "status": "ok",
+        "detail": "Liljegren calculation on complete instantaneous inputs"
+      },
+      "wind": {
+        "status": "ok",
+        "detail": "sustained and gust series complete; mean, maximum and gust maximum are distinct statistics"
+      },
+      "precipitation": {
+        "status": "ok",
+        "detail": "(start,end] preceding-hour accumulations, 24/24"
+      },
+      "snow": {
+        "status": "ok",
+        "detail": "snowfall amount, independent ensemble snowfall probability and snow depth carried as separate quantities"
+      },
+      "aqi": {
+        "status": "ok",
+        "detail": "leading and second pollutants are read at the worst-AQI hour itself"
+      },
+      "fog": {
+        "status": "ok",
+        "detail": "classification: mist"
+      },
+      "frost": {
+        "status": "ok",
+        "detail": "IFS ground-surface (skin) temperature; the GFS 0–10 cm soil limb is non-equivalent and contextual only"
+      },
+      "storm_surge": {
+        "status": "missing",
+        "detail": "STOFS coastal forecast not ready"
+      },
+      "tide": {
+        "status": "ok",
+        "detail": "official tide events on their own stated datum (timing and heights; never mixed with STOFS levels)"
+      },
+      "urban_inundation": {
+        "status": "ok",
+        "detail": "rainfall-rate screen negative; a negative screen — like an empty warning feed — does not establish safety"
+      },
+      "pollen": {
+        "status": "caution",
+        "detail": "pollen state (in season / out of season / not yet published / unavailable) must be read from the source itself; none of these states is a zero"
+      },
+      "official_warning": {
+        "status": "ok",
+        "detail": "0 exact-area official alerts; zero is a current warning snapshot, not a 24h safety forecast"
+      }
+    },
+    "Takamatsu": {
+      "temperature": {
+        "status": "ok",
+        "detail": "24/24 hourly values in the window"
+      },
+      "apparent_temperature": {
+        "status": "ok",
+        "detail": "24/24 hourly values in the window"
+      },
+      "humidity": {
+        "status": "ok",
+        "detail": "24/24 hourly values in the window"
+      },
+      "pressure": {
+        "status": "ok",
+        "detail": "24/24 hourly values in the window"
+      },
+      "uv": {
+        "status": "ok",
+        "detail": "24/24 hourly values in the window"
+      },
+      "dust": {
+        "status": "ok",
+        "detail": "24/24 hourly values in the window"
+      },
+      "wbgt": {
+        "status": "ok",
+        "detail": "Liljegren calculation on complete instantaneous inputs"
+      },
+      "wind": {
+        "status": "ok",
+        "detail": "sustained and gust series complete; mean, maximum and gust maximum are distinct statistics"
+      },
+      "precipitation": {
+        "status": "ok",
+        "detail": "(start,end] preceding-hour accumulations, 24/24"
+      },
+      "snow": {
+        "status": "ok",
+        "detail": "snowfall amount, independent ensemble snowfall probability and snow depth carried as separate quantities"
+      },
+      "aqi": {
+        "status": "ok",
+        "detail": "leading and second pollutants are read at the worst-AQI hour itself"
+      },
+      "fog": {
+        "status": "ok",
+        "detail": "low visibility corroborated by humidity / dew-point spread / low cloud at the same hours"
+      },
+      "frost": {
+        "status": "ok",
+        "detail": "IFS ground-surface (skin) temperature; the GFS 0–10 cm soil limb is non-equivalent and contextual only"
+      },
+      "storm_surge": {
+        "status": "missing",
+        "detail": "STOFS coastal forecast not ready"
+      },
+      "tide": {
+        "status": "ok",
+        "detail": "official tide events on their own stated datum (timing and heights; never mixed with STOFS levels)"
+      },
+      "urban_inundation": {
+        "status": "ok",
+        "detail": "rainfall-rate screen negative; a negative screen — like an empty warning feed — does not establish safety"
+      },
+      "pollen": {
+        "status": "caution",
+        "detail": "pollen state (in season / out of season / not yet published / unavailable) must be read from the source itself; none of these states is a zero"
+      },
+      "official_warning": {
+        "status": "caution",
+        "detail": "municipal warning applicability: caution; R8 JSON is per-phenomenon latest history, not a current full municipal snapshot; issue times can be old for ongoing event-driven warnings"
+      }
+    }
+  },
+  "hazards": {
+    "jtwc_advisory": {
+      "status": "ok",
+      "detail": "the WNP ABPW advisory explicitly reports no active systems"
+    },
+    "jtwc_disturbances": {
+      "status": "ok",
+      "detail": "current WNP ABPW Section B explicitly reports no disturbances"
+    },
+    "cyclone_verification": {
+      "status": "ok",
+      "detail": "no active systems in the ABPW advisory; verification rows still apply to the next system"
+    },
+    "space_weather": {
+      "status": "ok",
+      "detail": "SWPC and NICT sources current; R/S/G scales are reported as distinct quantities"
+    },
+    "official_warnings": {
+      "cwa": {
+        "status": "caution",
+        "detail": "caution: some active warnings have missing issue, expiry or exact area"
+      },
+      "wra_urban_inundation": {
+        "status": "ok",
+        "detail": "ready: exact-area alerts and issue/valid times retained"
+      },
+      "wra_river_level": {
+        "status": "ok",
+        "detail": "ready: exact-area alerts and issue/valid times retained"
+      }
+    }
+  },
+  "coverage": {
+    "standing_limitations": [
+      {
+        "id": "glofas_reach_validation",
+        "text": "GloFAS river reaches and return-period thresholds are unvalidated: no riverine flood flag is derived from GloFAS in either the bundle path or the fallback path."
+      },
+      {
+        "id": "urban_inundation_validation",
+        "text": "Urban (pluvial) inundation has no validated local model: rainfall-rate screening only, kept distinct from river flooding."
+      },
+      {
+        "id": "weathernews_pollen_applicability",
+        "text": "Weathernews pollen numeric arrays are retrieved, but operational applicability is unverified while the public pages are closed."
+      },
+      {
+        "id": "ecmwf_opencharts_endpoint",
+        "text": "OpenCharts has returned HTTP 404. The IFS medium-range Open Data BUFR stream provides model trajectories. JTWC-guided GFS and IFS grid checks provide separate evidence."
+      },
+      {
+        "id": "regional_grid_coverage",
+        "text": "The regional grids are sparse 3x3 samples: they cannot exclude a storm passing between sampling points, and no verdict of safety rests on them alone."
+      },
+      {
+        "id": "stofs_datum",
+        "text": "STOFS levels sit on the NOAA model datum: combined levels are compared only with the STOFS model's own astronomical tide, never with official tide-table datums."
+      }
+    ],
+    "new_source_failures": [
+      "ecmwf_opendata/cyclone_bufr_enfo",
+      "ecmwf_opendata/cyclone_bufr_oper",
+      "noaa/coastal",
+      "wra/inundation_public_index"
+    ],
+    "quality_state": "partial",
+    "quality_reasons": [
+      "GloFAS grids have not been matched to applicable river reaches and flood thresholds.",
+      "Urban inundation warning/risk feeds still need independent city-specific validation; rainfall and GloFAS point discharge alone do not establish inundation depth.",
+      "Weathernews pollen numeric arrays were retrieved, but the public pages are closed for spring-season preparation; operational applicability remains unverified.",
+      "Regional 3x3 sample grids provide actual 384h mean/spread guidance; official cyclone tracks and warnings must be combined with the grid at 06:00. The grid alone is not complete spatial cyclone coverage.",
+      "jma/kagawa_warnings: stale official issue timestamp; not current warning evidence",
+      "wra/inundation_public_index: request failed (503)",
+      "noaa/coastal: request failed (None)",
+      "ecmwf_opendata/cyclone_bufr_oper: decoder_unavailable (200)",
+      "ecmwf_opendata/cyclone_bufr_enfo: decoder_unavailable (200)",
+      "ecmwf/cyclone_product: request failed (404)",
+      "coastal_surge_24h_ready: failed"
+    ],
+    "products_invalid": []
+  },
+  "products": {
+    "chart": {
+      "status": "missing",
+      "detail": "product absent"
+    },
+    "chart_svg": {
+      "status": "missing",
+      "detail": "SVG twin absent"
+    },
+    "chart_aifs": {
+      "status": "missing",
+      "detail": "product absent"
+    },
+    "chart_aifs_svg": {
+      "status": "missing",
+      "detail": "SVG twin absent"
+    },
+    "table1": {
+      "status": "ok",
+      "detail": "9 pipe rows; shape ok; no <br>"
+    },
+    "table2": {
+      "status": "ok",
+      "detail": "7 pipe rows; shape ok; no <br>"
+    },
+    "table3": {
+      "status": "ok",
+      "detail": "0 pipe rows; shape ok; no <br>"
+    },
+    "table4": {
+      "status": "ok",
+      "detail": "12 pipe rows; shape ok; no <br>"
+    }
+  }
+}
