@@ -69,13 +69,13 @@ for (ci in seq_along(cities)) {
     run_id <- paste(ci, ri, sep = ':')
     hp <- Filter(function(p) p$kind == 'high', run)
     lp <- Filter(function(p) p$kind == 'low', run)
-    hx <- sapply(hp, `[[`, 'x'); hy <- sapply(hp, `[[`, 'y')
-    lx <- sapply(lp, `[[`, 'x'); ly <- sapply(lp, `[[`, 'y')
+    hx <- vapply(hp, `[[`, numeric(1), 'x'); hy <- vapply(hp, `[[`, numeric(1), 'y')
+    lx <- vapply(lp, `[[`, numeric(1), 'x'); ly <- vapply(lp, `[[`, numeric(1), 'y')
     grid <- curve_grid(sort(unique(c(hx, lx))))
     if (length(hp) && length(lp) && run[[length(run)]]$x > run[[1]]$x) {
       upper <- eval_held(hx, hy, grid); lower <- eval_held(lx, ly, grid)
       keep <- upper >= lower
-      ribbon_rows[[length(ribbon_rows) + 1]] <- data.frame(
+      if (any(keep)) ribbon_rows[[length(ribbon_rows) + 1]] <- data.frame(
         x = grid[keep], ymin = lower[keep], ymax = upper[keep],
         city = city$label, group_id = paste(run_id, cumsum(!keep)[keep], sep = ':'),
         stringsAsFactors = FALSE)
@@ -92,8 +92,10 @@ for (ci in seq_along(cities)) {
       x = lx, y = ly, city = city$label, kind = 'low', stringsAsFactors = FALSE)
   }
 }
-ribbons <- do.call(rbind, ribbon_rows)
-lines <- do.call(rbind, line_rows)
+ribbons <- if (length(ribbon_rows)) do.call(rbind, ribbon_rows) else
+  data.frame(x = numeric(), ymin = numeric(), ymax = numeric(), city = character(), group_id = character())
+lines <- if (length(line_rows)) do.call(rbind, line_rows) else
+  data.frame(x = numeric(), y = numeric(), series = character(), group_id = character())
 points <- do.call(rbind, point_rows)
 city_labels <- sapply(cities, `[[`, 'label')
 series_levels <- c(paste0(city_labels[1], ' 最高'), paste0(city_labels[2], ' 最高'),
