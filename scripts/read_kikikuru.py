@@ -72,9 +72,10 @@ def read_display(repository, day, at, *, snapshot=None, commit=None, live_fallba
     if live_fallback and missing and at.astimezone(JST).date().isoformat() == day:
         try:
             direct = collect_display(at, cities=missing)
-            result['direct_snapshot'] = fresh_snapshot(direct, day, at)
+            verified = fresh_snapshot(direct, day, at)
+            result['direct_snapshot'] = verified
             for key in missing:
-                points[key] = point_record(direct, key, route='jma_direct')
+                points[key] = point_record(verified, key, route='jma_direct')
         except (*READ_ERRORS, ImportError) as exc:
             result['direct_error'] = str(exc)
 
