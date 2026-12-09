@@ -1,0 +1,32 @@
+{
+  "schema": "east_asia_weather_dated_chart_renderer_correction_v1",
+  "target_date_jst": "2026-12-10",
+  "source_archive_commit": "3d86fd97a95753045f4b4918ebf054fedd641a66",
+  "source_collector_commit": "0fdbc5eb25999b3da120eecb38af66c5f9f5f55b",
+  "source_earlier_charts_commit": "24f24c614bed6a123c87af86643e4f3dbbd01c84",
+  "renderer_merge_commit": "c721a0a829ad018d8e8423d24f0b9873bbc04226",
+  "prepared_utc": "2026-12-09T23:03:07Z",
+  "notes": "Remade from the original exact Dec 10 JST late-collection input using the merged R renderer. No new provider collection. Generated tables and calculation values unchanged; generated timestamp is new. Both original PNGs are superseded. The adjacent SVG-only correction af0347d remains independently retained. No latest, schedule, or WNP changes.",
+  "files": {
+    "chart.png": {
+      "path": "chart.png",
+      "bytes": 311279,
+      "sha256": "93373c4c9651c90230b83a752bda1437c4d59dba560d452b9fe0261b71b6db04"
+    },
+    "chart.svg": {
+      "path": "chart.svg",
+      "bytes": 310758,
+      "sha256": "c76c59c205913f920c2a1bfd89422f914a3c423bdeea1b03e9fe61e3cc528cfc"
+    },
+    "chart_aifs.png": {
+      "path": "chart_aifs.png",
+      "bytes": 290839,
+      "sha256": "7dd65465d35af029154c8c2daed9b09729ca205c6b593aabf40b8f9634f2cf40"
+    },
+    "chart_aifs.svg": {
+      "path": "chart_aifs.svg",
+      "bytes": 332884,
+      "sha256": "03beacffe36eb3c1cf6cf364fc30becdb83182f8ecd1523d9ebda6c02614c19e"
+    }
+  }
+}

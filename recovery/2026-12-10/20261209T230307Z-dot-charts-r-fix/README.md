@@ -1,0 +1,1 @@
+Corrected IFS and AIFS chart PNGs with their matching SVGs, directly rendered with the merged R renderer from the original Dec 10 JST data. The bounded interpolator cannot exceed adjacent recorded extrema. These replace the visual curves, not any forecast. See manifest.json for exact provenance and checksums.
