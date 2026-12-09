@@ -263,27 +263,29 @@ def request(url, params=None, retries=2, method='GET', *, timeout=25, cooldown=N
     return result
 
 
-def recover_city_forecasts(jobs, sources, finished_at, *, cooldown=None):
+def recover_city_forecasts(jobs, sources, finished_at, *, cooldown=None, budget=None):
     """Give missing city forecasts one fresh attempt after the first batch."""
     priority = {'ifs': 0, 'gfs': 0, 'ifs_long': 1, 'ifs_monsoon': 2}
     eligible = [name for name, (url, _, numerical_job) in jobs.items()
                if numerical_job is True and url == CITY_FORECAST_URL
                and name.rsplit('/', 1)[-1] in priority
                and not sources[name]['ok'] and sources[name].get('transient_network_error')]
-    if not eligible:
+    if budget is None:
+        budget = FORECAST_RECOVERY_BUDGET
+    if not eligible or budget <= 0:
         return {}
     # Count the cooldown from when each first-pass request finished. The
     # rest of that batch can run during the cooldown.
     ready_at = {name: finished_at[name] + random.uniform(*FORECAST_RETRY_COOLDOWN)
                 for name in eligible}
     eligible.sort(key=lambda name: (priority[name.rsplit('/', 1)[-1]], ready_at[name]))
-    deadline = time.monotonic() + FORECAST_RECOVERY_BUDGET
+    deadline = time.monotonic() + budget
 
     def retry(name):
         url, params, _ = jobs[name]
         delay = ready_at[name] - time.monotonic()
         if delay > 0:
-            time.sleep(delay)
+            time.sleep(min(delay, max(0, deadline - time.monotonic())))
         remaining = deadline - time.monotonic()
         if remaining <= 0:
             return None
@@ -1142,6 +1144,17 @@ def collect(day, out, *, local_commit=None):
                 submit_source(name, spec, forecast_pool, managed=True)
 
         finished_at = {}
+        required_recovery_done = not forecast_phases[1]
+        recovery_remaining = FORECAST_RECOVERY_BUDGET
+
+        def apply_recovery(selected, budget):
+            for name, source in recover_city_forecasts(selected, root['sources'], finished_at,
+                                                        cooldown=cooldown, budget=budget).items():
+                root['sources'][name] = source_freshness(source, now)
+                print(json.dumps({'source': name, 'phase': 'recovery', 'http': source.get('http_status'),
+                                  'ok': source['ok'], 'freshness': source.get('freshness'),
+                                  'error_code': (source.get('error') or {}).get('code')}), flush=True)
+
         submit_next_forecast_phase()
         while pending:
             done, _ = futures.wait(pending, return_when=futures.FIRST_COMPLETED)
@@ -1162,11 +1175,13 @@ def collect(day, out, *, local_commit=None):
                                   'retry_after_seconds': source.get('retry_after_seconds'),
                                   'retry_skipped': source.get('retry_skipped')}), flush=True)
             if not forecast_pending:
+                if not required_recovery_done:
+                    required_recovery_done = True
+                    before = time.monotonic()
+                    apply_recovery(dict(forecast_phases[1]), recovery_remaining)
+                    recovery_remaining -= time.monotonic() - before
                 submit_next_forecast_phase()
-        for name, source in recover_city_forecasts(jobs, root['sources'], finished_at, cooldown=cooldown).items():
-            root['sources'][name] = source_freshness(source, now)
-            print(json.dumps({'source': name, 'phase': 'recovery', 'http': source.get('http_status'),
-                              'ok': source['ok']}), flush=True)
+        apply_recovery(dict(forecast_phases[2] + forecast_phases[3]), recovery_remaining)
         try:
             coastal = coastal_future.result()
         except Exception as exc:

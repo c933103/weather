@@ -160,17 +160,23 @@ class RetryAfterTests(unittest.TestCase):
             for name, (url, params, _) in build_jobs(day).items()
             if is_open_meteo(url)
         }
-        for budget in (0, 12, 14):
-            with self.subTest(budget=budget):
+        for budget, transient_failure in ((0, False), (12, False), (14, False),
+                                          (12, True), (14, True)):
+            with self.subTest(budget=budget, transient_failure=transient_failure):
                 accepted, attempts, independent = [], [], []
+                initial_failures = 0
                 lock = threading.Lock()
 
                 def fetch(req, **kwargs):
+                    nonlocal initial_failures
                     url = req.full_url
                     if is_open_meteo(url):
                         name = exact_jobs.get(url, url)
                         args = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
                         with lock:
+                            if transient_failure and name == 'hong_kong/gfs' and initial_failures < 3:
+                                initial_failures += 1
+                                raise urllib.error.URLError(TimeoutError('fixture network timeout'))
                             attempts.append(name)
                             if len(accepted) >= budget:
                                 raise http_error(url, retry_after='3600')
@@ -198,6 +204,8 @@ class RetryAfterTests(unittest.TestCase):
                             return_value={'http_status': 404, 'ok': False}),
                       patch('collect.collect_tracks',
                             return_value={'ok': False, 'status': 'fixture'}),
+                      patch('collect.FORECAST_RETRY_COOLDOWN', (0, 0)),
+                      patch('collect.time.sleep'),
                       contextlib.redirect_stdout(io.StringIO())):
                     result = collect(day, Path(root))
                 required = {f'{city}/{field}' for city in CITIES
@@ -208,6 +216,11 @@ class RetryAfterTests(unittest.TestCase):
                         for flag in ('core_24h', 'gfs_24h', 'air_24h'):
                             self.assertTrue(city['checks'][flag]['ready'])
                     self.assertTrue(result['quality']['core_24h_ready'])
+                    if transient_failure:
+                        self.assertEqual(initial_failures, 3)
+                        gfs = result['sources']['hong_kong/gfs']
+                        self.assertEqual(gfs['attempts'][-1]['phase'], 'recovery')
+                        self.assertEqual(len(gfs['attempts']), 4)
                 else:
                     self.assertFalse(result['quality']['core_24h_ready'])
                     self.assertEqual(result['sources']['hong_kong/ifs']['http_status'], 429)
