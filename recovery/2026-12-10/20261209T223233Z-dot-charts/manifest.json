@@ -1,0 +1,70 @@
+{
+  "schema": "east_asia_weather_dated_recovery_charts_v1",
+  "target_date_jst": "2026-12-10",
+  "completed_utc": "2026-12-09T22:32:33.903165+00:00",
+  "input_run": "../20261209T222937Z-dot-core/",
+  "input_commit": "3d86fd97a95753045f4b4918ebf054fedd641a66",
+  "collector_commit": "0fdbc5eb25999b3da120eecb38af66c5f9f5f55b",
+  "run_provenance": "Manual late recovery in the Dot cloud computer using the same raw inputs, pinned scripts, and R package dependencies; no GitHub Actions run.",
+  "renderer": "[1] \"R version 4.5.3 (2026-03-11)\"",
+  "chart_coverage": {
+    "Tokyo Minato Ward": {
+      "high_days": 14,
+      "noon_to_noon_nights": 14,
+      "rendered_segments": 1,
+      "forecast_first_utc": "2026-12-08T00:00:00+00:00",
+      "forecast_last_utc": "2027-01-08T18:00:00+00:00",
+      "model": "ecmwf_ifs_9km+ecmwf_ifs025_ensemble_mean+ecmwf_ec46_ensemble_mean_36km"
+    },
+    "Hong Kong": {
+      "high_days": 14,
+      "noon_to_noon_nights": 14,
+      "rendered_segments": 1,
+      "forecast_first_utc": "2026-12-08T00:00:00+00:00",
+      "forecast_last_utc": "2027-01-08T18:00:00+00:00",
+      "model": "ecmwf_ifs_9km+ecmwf_ifs025_ensemble_mean+ecmwf_ec46_ensemble_mean_36km"
+    },
+    "emoji_composited": 28
+  },
+  "chart_aifs_coverage": {
+    "Tokyo Minato Ward": {
+      "high_days": 14,
+      "noon_to_noon_nights": 14,
+      "rendered_segments": 1,
+      "forecast_first_utc": "2026-12-09T00:00:00+00:00",
+      "forecast_last_utc": "2026-12-24T17:00:00+00:00",
+      "model": "ecmwf_aifs025_ensemble_mean"
+    },
+    "Hong Kong": {
+      "high_days": 14,
+      "noon_to_noon_nights": 14,
+      "rendered_segments": 1,
+      "forecast_first_utc": "2026-12-09T00:00:00+00:00",
+      "forecast_last_utc": "2026-12-24T17:00:00+00:00",
+      "model": "ecmwf_aifs025_ensemble_mean"
+    },
+    "emoji_composited": 28
+  },
+  "files": {
+    "chart.png": {
+      "path": "chart.png",
+      "bytes": 313465,
+      "sha256": "e6b28c134a7a6c6cc0670175d09fc289aca7ec42d72a0053b197c544d9035152"
+    },
+    "chart.svg": {
+      "path": "chart.svg",
+      "bytes": 304835,
+      "sha256": "90a7ce31c0f4d2128392acad445d0a66ff5231132b50ade2f00a84d3776eb25a"
+    },
+    "chart_aifs.png": {
+      "path": "chart_aifs.png",
+      "bytes": 292003,
+      "sha256": "76487a1fe670efa087b854074017ae7ba3e14751d1d85474edf0c81710fcf2e7"
+    },
+    "chart_aifs.svg": {
+      "path": "chart_aifs.svg",
+      "bytes": 328420,
+      "sha256": "6f04fd584d8075537150acb006500f1f9577c10a2d96e792c2124fb0594b4b96"
+    }
+  }
+}
