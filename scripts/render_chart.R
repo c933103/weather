@@ -7,8 +7,8 @@
 # matplotlib renderer: a solid line through the day highs and a dashed line
 # through the noon-to-noon night lows per city, the high/low envelope as a
 # translucent band behind them (each boundary curve held flat across the
-# half-slot at a run's edges), monotone cubic (Fritsch-Carlson, the R
-# counterpart of PCHIP) smoothing between the verified extrema, 1 °C minor
+# half-slot at a run's edges), range-preserving piecewise cubic (PCHIP-style harmonic slopes
+# with a monotone Bezier control-point limiter) smoothing between the verified extrema, 1 °C minor
 # y gridlines, date labels, and below the axis one row per city with the
 # day's colour weather emoji (committed PNG assets extracted from Noto
 # Color Emoji) and its confidence grade. Prints one JSON line reporting
@@ -50,49 +50,52 @@ confidence_source <- if (is.null(d$confidence_source)) 'IFSアンサンブル' e
 CITY_COLOURS <- c('#1F77B4', '#FF7F0E')  # matplotlib C0/C1: Tokyo, Hong Kong
 FONT <- 'Noto Sans CJK JP'
 
-sample_curve <- function(px, py, n_min = 60) {
+# Load the same tested curve helper for both IFS and AIFS.
+script_arg <- grep('^--file=', commandArgs(trailingOnly = FALSE), value = TRUE)
+source(file.path(dirname(sub('^--file=', '', script_arg[1])), 'chart_curve.R'))
+sample_curve <- function(px, py, grid) {
   if (length(px) < 2) return(NULL)
-  n <- max(n_min, as.integer((px[length(px)] - px[1]) * 60))
-  xs <- seq(px[1], px[length(px)], length.out = n)
-  list(x = xs, y = splinefun(px, py, method = 'monoH.FC')(xs))
+  xs <- grid[grid >= px[1] & grid <= tail(px, 1)]
+  list(x = xs, y = bounded_curve(px, py)(xs))
 }
-eval_held <- function(px, py, grid) {
-  if (length(px) == 1) return(rep(py, length(grid)))
-  splinefun(px, py, method = 'monoH.FC')(pmin(pmax(grid, px[1]), px[length(px)]))
-}
+eval_held <- function(px, py, grid) bounded_curve(px, py)(grid)
 
 ribbon_rows <- list(); line_rows <- list(); point_rows <- list()
 for (ci in seq_along(cities)) {
   city <- cities[[ci]]
   highs_label <- paste0(city$label, ' 最高'); lows_label <- paste0(city$label, ' 最低')
-  for (run in city$runs) {
+  for (ri in seq_along(city$runs)) {
+    run <- city$runs[[ri]]
+    run_id <- paste(ci, ri, sep = ':')
     hp <- Filter(function(p) p$kind == 'high', run)
     lp <- Filter(function(p) p$kind == 'low', run)
-    hx <- sapply(hp, `[[`, 'x'); hy <- sapply(hp, `[[`, 'y')
-    lx <- sapply(lp, `[[`, 'x'); ly <- sapply(lp, `[[`, 'y')
+    hx <- vapply(hp, `[[`, numeric(1), 'x'); hy <- vapply(hp, `[[`, numeric(1), 'y')
+    lx <- vapply(lp, `[[`, numeric(1), 'x'); ly <- vapply(lp, `[[`, numeric(1), 'y')
+    grid <- curve_grid(sort(unique(c(hx, lx))))
     if (length(hp) && length(lp) && run[[length(run)]]$x > run[[1]]$x) {
-      x0 <- run[[1]]$x; x1 <- run[[length(run)]]$x
-      grid <- seq(x0, x1, length.out = max(60, as.integer((x1 - x0) * 60)))
       upper <- eval_held(hx, hy, grid); lower <- eval_held(lx, ly, grid)
       keep <- upper >= lower
-      ribbon_rows[[length(ribbon_rows) + 1]] <- data.frame(
+      if (any(keep)) ribbon_rows[[length(ribbon_rows) + 1]] <- data.frame(
         x = grid[keep], ymin = lower[keep], ymax = upper[keep],
-        city = city$label, stringsAsFactors = FALSE)
+        city = city$label, group_id = paste(run_id, cumsum(!keep)[keep], sep = ':'),
+        stringsAsFactors = FALSE)
     }
-    sc <- sample_curve(hx, hy)
+    sc <- sample_curve(hx, hy, grid)
     if (!is.null(sc)) line_rows[[length(line_rows) + 1]] <- data.frame(
-      x = sc$x, y = sc$y, series = highs_label, stringsAsFactors = FALSE)
-    sc <- sample_curve(lx, ly)
+      x = sc$x, y = sc$y, series = highs_label, group_id = paste(run_id, 'high'), stringsAsFactors = FALSE)
+    sc <- sample_curve(lx, ly, grid)
     if (!is.null(sc)) line_rows[[length(line_rows) + 1]] <- data.frame(
-      x = sc$x, y = sc$y, series = lows_label, stringsAsFactors = FALSE)
+      x = sc$x, y = sc$y, series = lows_label, group_id = paste(run_id, 'low'), stringsAsFactors = FALSE)
     if (length(hp)) point_rows[[length(point_rows) + 1]] <- data.frame(
       x = hx, y = hy, city = city$label, kind = 'high', stringsAsFactors = FALSE)
     if (length(lp)) point_rows[[length(point_rows) + 1]] <- data.frame(
       x = lx, y = ly, city = city$label, kind = 'low', stringsAsFactors = FALSE)
   }
 }
-ribbons <- do.call(rbind, ribbon_rows)
-lines <- do.call(rbind, line_rows)
+ribbons <- if (length(ribbon_rows)) do.call(rbind, ribbon_rows) else
+  data.frame(x = numeric(), ymin = numeric(), ymax = numeric(), city = character(), group_id = character())
+lines <- if (length(line_rows)) do.call(rbind, line_rows) else
+  data.frame(x = numeric(), y = numeric(), series = character(), group_id = character())
 points <- do.call(rbind, point_rows)
 city_labels <- sapply(cities, `[[`, 'label')
 series_levels <- c(paste0(city_labels[1], ' 最高'), paste0(city_labels[2], ' 最高'),
@@ -108,12 +111,12 @@ names(COLOUR_MAP) <- c(series_levels, city_labels)
 major_y <- seq(ceiling(y_min / 5) * 5, y_max, by = 5)
 
 p <- ggplot() +
-  geom_ribbon(data = ribbons, aes(x = x, ymin = ymin, ymax = ymax, fill = city),
+  geom_ribbon(data = ribbons, aes(x = x, ymin = ymin, ymax = ymax, fill = city, group = group_id),
               alpha = 0.13, linewidth = 0) +
   geom_line(data = lines[lines$series %in% series_levels[c(1, 2)], ],
-            aes(x = x, y = y, colour = series, linetype = series), linewidth = 1.05) +
+            aes(x = x, y = y, colour = series, linetype = series, group = group_id), linewidth = 1.05) +
   geom_line(data = lines[lines$series %in% series_levels[c(3, 4)], ],
-            aes(x = x, y = y, colour = series, linetype = series), linewidth = 0.85) +
+            aes(x = x, y = y, colour = series, linetype = series, group = group_id), linewidth = 0.85) +
   geom_point(data = points[points$kind == 'high', ], aes(x = x, y = y, colour = city),
              size = 1.35, alpha = 0.95, show.legend = FALSE) +
   geom_point(data = points[points$kind == 'low', ], aes(x = x, y = y, colour = city),
