@@ -1,0 +1,50 @@
+{
+  "taipei": {
+    "hours": 24,
+    "model_point": {
+      "lat": 25.18413907627922,
+      "lon": 121.38839544626737,
+      "value": -1.0877700000000001,
+      "distance": 2.2222547138982183,
+      "index": 798485
+    },
+    "max_residual_m": 0.087,
+    "max_at_utc": "2026-12-10T19:00:00+00:00"
+  },
+  "tokyo_minato": {
+    "hours": 24,
+    "model_point": {
+      "lat": 35.64115302657867,
+      "lon": 139.76294944360626,
+      "value": 0.44954000000000005,
+      "distance": 1.172057891856691,
+      "index": 985748
+    },
+    "max_residual_m": -0.025,
+    "max_at_utc": "2026-12-10T00:00:00+00:00"
+  },
+  "takamatsu": {
+    "hours": 24,
+    "model_point": {
+      "lat": 34.38712326524871,
+      "lon": 134.02090131943785,
+      "value": -1.23313,
+      "distance": 3.6309901495389845,
+      "index": 962120
+    },
+    "max_residual_m": 0.096,
+    "max_at_utc": "2026-12-10T18:00:00+00:00"
+  },
+  "hong_kong": {
+    "hours": 24,
+    "model_point": {
+      "station_name": "UH329 SOUS00 GL077 Hong Kong Hong Kong quar",
+      "station_index": 456,
+      "latitude": 22.2999992370605,
+      "longitude": 114.199996948242,
+      "distance_km": 1.754
+    },
+    "max_residual_m": 0.357,
+    "max_at_utc": "2026-12-10T15:00:00+00:00"
+  }
+}
