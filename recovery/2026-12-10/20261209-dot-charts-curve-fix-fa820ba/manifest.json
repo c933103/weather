@@ -1,0 +1,71 @@
+{
+  "schema": "east_asia_weather_dated_chart_presentation_correction_v1",
+  "target_date_jst": "2026-12-10",
+  "source_data_commit": "e5703d72741e83e23d218d977d4d6ce3ac3d2534",
+  "source_chart_directory": "recovery/2026-12-10/20261209T223233Z-dot-charts",
+  "source_collector_commit": "0fdbc5eb25999b3da120eecb38af66c5f9f5f55b",
+  "renderer_fix_commit": "fa820ba6d677cecfb08a65f63f8b4e106f67db52",
+  "provenance": "Presentation-only repair of the two SHA-256-verified original SVGs. Exact original plotted marker coordinates, labels, icons, forecast values and axes preserved; all four high/low series per chart interpolated with the new bounded cubic algorithm. Marker coordinates are already rounded to 0.01 SVG point. No original forecasts recalculated; this is not a fresh collector execution or official R render. PNG counterparts not generated in this execution.",
+  "files": {
+    "chart.svg": {
+      "path": "chart.svg",
+      "bytes": 220602,
+      "sha256": "f5a4bec14c71fbbbad610b502b156066bbdb7e8b44bb74eca05974eee4207e35"
+    },
+    "chart_aifs.svg": {
+      "path": "chart_aifs.svg",
+      "bytes": 243647,
+      "sha256": "7634b0ee150d27f34017a16bd2adb2e114c85c0091d22f183977ec5f7846564a"
+    }
+  },
+  "validation": {
+    "chart.svg": {
+      "original": {
+        "bytes": 304835,
+        "sha256": "90a7ce31c0f4d2128392acad445d0a66ff5231132b50ade2f00a84d3776eb25a"
+      },
+      "corrected": {
+        "bytes": 220602,
+        "sha256": "f5a4bec14c71fbbbad610b502b156066bbdb7e8b44bb74eca05974eee4207e35"
+      },
+      "checks": {
+        "#FF7F0E": {
+          "high_knots": 14,
+          "low_knots": 14,
+          "intervals_checked": 26,
+          "ribbon_crossing_samples": 0
+        },
+        "#1F77B4": {
+          "high_knots": 14,
+          "low_knots": 14,
+          "intervals_checked": 26,
+          "ribbon_crossing_samples": 0
+        }
+      }
+    },
+    "chart_aifs.svg": {
+      "original": {
+        "bytes": 328420,
+        "sha256": "6f04fd584d8075537150acb006500f1f9577c10a2d96e792c2124fb0594b4b96"
+      },
+      "corrected": {
+        "bytes": 243647,
+        "sha256": "7634b0ee150d27f34017a16bd2adb2e114c85c0091d22f183977ec5f7846564a"
+      },
+      "checks": {
+        "#FF7F0E": {
+          "high_knots": 14,
+          "low_knots": 14,
+          "intervals_checked": 26,
+          "ribbon_crossing_samples": 0
+        },
+        "#1F77B4": {
+          "high_knots": 14,
+          "low_knots": 14,
+          "intervals_checked": 26,
+          "ribbon_crossing_samples": 0
+        }
+      }
+    }
+  }
+}

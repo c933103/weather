@@ -1,0 +1,3 @@
+## December 10 chart geometry correction
+
+Both SVGs are presentation-only repairs of the verified original dated recovery charts. No new temperature, weather icon, confidence grade or point is inferred. Corrected cubic control points and every interval were checked for monotonicity and endpoint bounds, and every original point marker is unchanged. The original files remain immutable. See manifest.json. The production renderer correction is PR #47; no schedule, workflow or latest/ snapshot was changed. PNG counterparts require rasterization of these repaired SVGs or the R renderer with the same inputs.
