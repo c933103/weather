@@ -38,6 +38,21 @@ class OfficialOutlookTests(unittest.TestCase):
         self.assertEqual(stamp,'2026-12-09T05:30:00+00:00')
         self.assertEqual(parse_jma_issued(issued(),DAY,NOW,'47891'),([],[],None))
 
+    def test_morning_page_update_keeps_all_five_previous_issue_centres(self):
+        s=issued()
+        s['response']['reportDate'].update(dd=10,hh=5)
+        s['response']['wk2'][0].update(lower=10,upper=14,nrm=11.8)
+        d,w,stamp=parse_jma_issued(s,DAY,NOW,'47662')
+        self.assertEqual(len(w),10)
+        self.assertEqual(w[0]['date'],'2026-12-17')
+        self.assertEqual(w[0]['period_start'],'2026-12-15')
+        self.assertEqual(w[0]['lower'],10)
+        self.assertEqual(w[0]['upper'],14)
+        self.assertEqual(w[0]['normal'],11.8)
+        self.assertEqual(stamp,'2026-12-09T20:00:00+00:00')
+        s['response']['wk2'][0]['lower']=15
+        self.assertIsNone(parse_jma_issued(s,DAY,NOW,'47662')[1][0]['lower'])
+
     def test_stale_and_invalid_values(self):
         s=issued()
         s['response']['wk2'][0]['fcst']=-9999

@@ -238,6 +238,9 @@ def parse_jma_issued(source, target, collected, station):
     if not good_age(issue, collected):
         return [], [], issue.isoformat()
     dates = set(day_list(target))
+    # The official table refreshes daily forecast values at 05:00/11:00.
+    # Its second-week series still has the previous 14:30 issuance's centres.
+    week2_issue_day = issue.astimezone(JST).date() - dt.timedelta(days=1 if hour < 14 else 0)
     result = {}
     for group, method in (('wk1', 'daily'), ('wk2', 'official_5day')):
         entries = {}
@@ -255,7 +258,7 @@ def parse_jma_issued(source, target, collected, station):
                 # The official site prints wk2 at the centre of each ±2-day
                 # interval. Reject unexpected dates and do not turn it daily.
                 lead = (day - issue.astimezone(JST).date()).days
-                if group == 'wk2' and not 8 <= lead <= 12:
+                if group == 'wk2' and not 8 <= (day-week2_issue_day).days <= 12:
                     continue
                 if group == 'wk1' and not 0 <= lead <= 7:
                     continue
@@ -263,6 +266,12 @@ def parse_jma_issued(source, target, collected, station):
                         'method': method, 'source': expected_url,
                         'product_updated_at_utc': issue.isoformat(),
                         'forecast_rank': row.get('rank')}
+                lower, upper = number(row.get('lower')), number(row.get('upper'))
+                if lower is not None and upper is not None and lower <= value <= upper:
+                    item['lower'], item['upper'] = lower, upper
+                else:
+                    item['lower'] = item['upper'] = None
+                item['normal'] = number(row.get('nrm'))
                 if group == 'wk2':
                     item['period_start'] = (day-dt.timedelta(days=2)).isoformat()
                     item['period_end'] = (day+dt.timedelta(days=2)).isoformat()

@@ -146,6 +146,13 @@ def prepare(output):
         from validate import build_validation, check_products
         validation = build_validation(raw, calculated)
         validation['products'] = check_products(products, latest)
+        validation['official_outlook'] = {
+            'collection_inputs': raw.get('quality', {}).get('official_outlook_inputs', {}),
+            'chart_coverage': products.get('chart_official_coverage', {}),
+            'chart_ready': products.get('chart_official_ready', False),
+            'chart_error': products.get('chart_official_error'),
+            'note': 'Daily extrema and centered five-day averages are distinct. HKO extended graphics retain their original probability scale.',
+        }
         validation['coverage']['products_invalid'] = sorted(
             k for k, v in validation['products'].items() if v['status'] == 'invalid')
         validation_path.write_text(json.dumps(validation, ensure_ascii=False, indent=2), encoding='utf-8')
