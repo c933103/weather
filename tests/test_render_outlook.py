@@ -219,8 +219,7 @@ class RenderOutlookTests(unittest.TestCase):
                 self.assertEqual(t3, line + '\n熱帯擾乱（JTWC・北西太平洋）：情報を確認できず\n')
                 hazards = build_validation({}, data)['hazards']
                 self.assertEqual(hazards['jtwc_advisory']['status'], validation_status)
-                self.assertEqual(hazards['cyclone_verification']['status'],
-                                 'ok' if status == 'quiet' else 'missing')
+                self.assertEqual(hazards['cyclone_verification']['status'], 'missing')
                 with tempfile.TemporaryDirectory() as tmp:
                     path = Path(tmp)
                     (path / 'table3.md').write_text(t3, encoding='utf-8')
@@ -398,6 +397,29 @@ class RenderOutlookTests(unittest.TestCase):
         hazards = build_validation({}, {'cyclone_watch': watch})['hazards']
         self.assertEqual(hazards['jtwc_advisory']['status'], 'missing')
         self.assertEqual(hazards['cyclone_verification']['status'], 'caution')
+
+    def test_jtwc_quiet_does_not_validate_unavailable_independent_model(self):
+        for oper, enfo, expected in [
+            ('decoder_unavailable', 'decoder_unavailable', 'missing'),
+            ('no_regional_tracks', 'unavailable', 'missing'),
+            ('empty', 'no_regional_tracks', 'missing'),
+            ('available', 'malformed', 'caution'),
+            ('no_regional_tracks', 'no_regional_tracks', 'caution'),
+        ]:
+            with self.subTest(oper=oper, enfo=enfo):
+                watch = {'advisory_status': 'quiet', 'disturbance_status': 'none',
+                         'ifs_cyclone_tracks': {'oper': {'status': oper},
+                                                'enfo': {'status': enfo}}}
+                hazards = build_validation({}, {'cyclone_watch': watch})['hazards']
+                self.assertEqual(hazards['jtwc_advisory']['status'], 'ok')
+                self.assertEqual(hazards['jtwc_disturbances']['status'], 'ok')
+                verification = hazards['cyclone_verification']
+                self.assertEqual(verification['status'], expected)
+                if expected == 'missing':
+                    self.assertIn(f'oper={oper}', verification['detail'])
+                    self.assertIn(f'enfo={enfo}', verification['detail'])
+                elif oper == 'no_regional_tracks':
+                    self.assertIn('no extracted regional tracks', verification['detail'])
 
     def test_table4_analysis_and_values_separated(self):
         _t3, t4 = render_outlook(raw(), calculated())

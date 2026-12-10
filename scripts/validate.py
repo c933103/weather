@@ -163,12 +163,19 @@ def build_validation(raw, calculated):
     retrieved = [a for a in assessments if a.get('retrieved')]
     consistent = [a for a in retrieved if a.get('agreement') == 'consistent_with']
     screened = [a for a in retrieved if a.get('centre_identified')]
-    if any(v.get('status') == 'available' for v in (watch.get('ifs_cyclone_tracks') or {}).values()):
+    ifs_tracks = watch.get('ifs_cyclone_tracks') or {}
+    ifs_status = {stream: (ifs_tracks.get(stream) or {}).get('status') or 'not_assessed'
+                  for stream in ('oper', 'enfo')}
+    if 'available' in ifs_status.values():
         cyclone = _item('caution', 'Regional IFS medium-range BUFR model trajectories retrieved; agreement with official warning tracks and EC46 ensemble tracks remain unverified')
     elif not systems:
-        cyclone = (_item('ok', 'no active systems in the ABPW advisory; verification rows still apply to the next system')
-                   if advisory_status == 'quiet'
-                   else _item('missing', 'no verified JTWC advisory or independent-model track check available'))
+        if all(value == 'no_regional_tracks' for value in ifs_status.values()):
+            cyclone = _item('caution', 'Both IFS medium-range BUFR streams decoded with no extracted regional tracks; '
+                            'this is a model screen, not official or EC46 verification')
+        else:
+            detail = ', '.join(f'{stream}={status}' for stream, status in ifs_status.items())
+            cyclone = _item('missing', f'Independent IFS model track coverage incomplete ({detail}); '
+                            'see the separate JTWC advisory assessment')
     elif screened:
         cyclone = _item('caution', 'IFS pressure and 10-m wind yield JTWC-guided local centre candidates; basin-wide identification and EC46 ensemble track spread are still NOT verified')
     elif consistent:
