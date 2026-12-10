@@ -1,0 +1,42 @@
+{
+  "target_date_jst": "2026-12-11",
+  "window_utc": [
+    "2026-12-10T21:00:00Z",
+    "2026-12-11T21:00:00Z"
+  ],
+  "purpose": "06:00 edition supplemental live official and multi-region track validation",
+  "collection_start_utc": "2026-12-10T21:03:17Z",
+  "collection_end_utc": "2026-12-10T21:05:02Z",
+  "baseline_data_commit": "9757a0bdfbfc4364c85fb2f888c68cc82a1d441a",
+  "baseline_data_path": "recovery/2026-12-11/20261210T200630Z-dot-0506",
+  "core_source_commit": "4282e42cb09ee2b3aabc5d0d31032acdbe3a20bc",
+  "jma_reader_commit": "1b21842d7cac1112c210d8678cbd81e24cd8eb8d",
+  "execution": "local agent, not GitHub Actions",
+  "attribution": {
+    "ECMWF": "Source: ECMWF IFS Ensemble Open Data, 2026-12-10 12:00 UTC, CC BY 4.0 https://www.ecmwf.int/en/forecasts/datasets/open-data. Decoded and approximate distance calculations are adaptations, not official impact judgments.",
+    "JMA": "Japan Meteorological Agency, official inundation-risk tile point statuses, attribution and times inside JSON."
+  },
+  "limits": "Official HKO native graphics and other original official payloads referenced through checked hashes/URLs, not republished; JMA point observations and approximate track envelopes do not verify wind radii, rain, or waves.",
+  "payloads": {
+    "ifs-enfo-12z.bufr": {
+      "bytes": 1022510,
+      "sha256": "151e828324acb57d95a0f7ff20fc62a471863f8cce8a388564de2b8058229f62"
+    },
+    "ifs-enfo-12z.decoded.json": {
+      "bytes": 12469035,
+      "sha256": "75b17e5b5e8e5d306a7ba8a0672e86743b770340318917b1e7e83cae63c6eea9"
+    },
+    "kikikuru.json": {
+      "bytes": 1730,
+      "sha256": "ef66db12c3bae22809b701d3b97bae1c21ec7f982cecb28519336978d61323d2"
+    },
+    "official-live-summary.json": {
+      "bytes": 9005,
+      "sha256": "9e92d23b2e2cebc7907ca31c44923624188d46c8b612a716d6fe8e811f55b3a4"
+    },
+    "region-centre-screen.json": {
+      "bytes": 1274,
+      "sha256": "49c753b7c64329026215e176c90e21de334b5493e50858d263cf6446a1ba3bc1"
+    }
+  }
+}

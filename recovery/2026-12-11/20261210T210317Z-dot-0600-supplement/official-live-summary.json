@@ -1,0 +1,339 @@
+{
+  "jma/tokyo_forecast": {
+    "url": "https://www.jma.go.jp/bosai/forecast/data/forecast/130000.json",
+    "status": "200",
+    "size": 6250,
+    "sha256": "6f299437f84fb647f5ace1812d9216f1eb72070c27fb29f86d6b2580aa1ed176",
+    "http_date": [
+      "Thu, 10 Dec 2026 21:03:41 GMT"
+    ],
+    "last_modified": [
+      "Thu, 10 Dec 2026 19:37:58 GMT"
+    ]
+  },
+  "jma/kagawa_forecast": {
+    "url": "https://www.jma.go.jp/bosai/forecast/data/forecast/370000.json",
+    "status": "200",
+    "size": 2295,
+    "sha256": "eb83dc85f8017c73b41af540648a47fd0ba3f0fe0f3c1f5b2fb3bfd38bf425ed",
+    "http_date": [
+      "Thu, 10 Dec 2026 21:03:42 GMT"
+    ],
+    "last_modified": [
+      "Thu, 10 Dec 2026 19:38:29 GMT"
+    ]
+  },
+  "jma/tokyo_warnings": {
+    "url": "https://www.jma.go.jp/bosai/warning/data/r8/130000.json",
+    "status": "200",
+    "size": 28119,
+    "sha256": "4565714665a9aae7a4dc73e59a82f556a30d64fdaf501a0676223e9684270b8b",
+    "http_date": [
+      "Thu, 10 Dec 2026 21:03:40 GMT"
+    ],
+    "last_modified": [
+      "Thu, 10 Dec 2026 19:17:47 GMT"
+    ],
+    "exact_area": "1310300",
+    "official_records": [
+      {
+        "issued": "2026-11-28T11:30:00+09:00",
+        "area": {
+          "areaCode": "1310300",
+          "kinds": [
+            {
+              "status": "発表警報・注意報はなし"
+            }
+          ]
+        }
+      },
+      {
+        "issued": "2026-12-08T06:43:00+09:00",
+        "area": {
+          "areaCode": "1310300",
+          "kinds": [
+            {
+              "status": "発表警報・注意報はなし"
+            }
+          ]
+        }
+      },
+      {
+        "issued": "2026-12-11T00:04:00+09:00",
+        "area": {
+          "areaCode": "1310300",
+          "kinds": [
+            {
+              "status": "発表警報・注意報はなし"
+            }
+          ]
+        }
+      },
+      {
+        "issued": "2026-12-11T04:16:00+09:00",
+        "area": {
+          "areaCode": "1310300",
+          "kinds": [
+            {
+              "status": "発表警報・注意報はなし"
+            }
+          ]
+        }
+      },
+      {
+        "issued": "2026-12-10T16:04:00+09:00",
+        "area": {
+          "areaCode": "1310300",
+          "kinds": [
+            {
+              "status": "発表警報・注意報はなし"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "jma/kagawa_warnings": {
+    "url": "https://www.jma.go.jp/bosai/warning/data/r8/370000.json",
+    "status": "200",
+    "size": 9492,
+    "sha256": "07a8d47b7fccf20ea54247880d24aac9432cb324e17bead396158dbf889bf67e",
+    "http_date": [
+      "Thu, 10 Dec 2026 21:03:42 GMT"
+    ],
+    "last_modified": [
+      "Tue, 08 Dec 2026 00:17:22 GMT"
+    ],
+    "exact_area": "3720100",
+    "official_records": [
+      {
+        "issued": "2026-12-06T10:15:00+09:00",
+        "area": {
+          "areaCode": "3720100",
+          "kinds": [
+            {
+              "status": "発表警報・注意報はなし"
+            }
+          ]
+        }
+      },
+      {
+        "issued": "2026-10-26T15:44:00+09:00",
+        "area": {
+          "areaCode": "3720100",
+          "kinds": [
+            {
+              "code": "29",
+              "status": "解除"
+            }
+          ]
+        }
+      },
+      {
+        "issued": "2026-08-13T00:29:00+09:00",
+        "area": {
+          "areaCode": "3720100",
+          "kinds": [
+            {
+              "code": "48",
+              "status": "解除"
+            }
+          ]
+        }
+      },
+      {
+        "issued": "2026-12-08T09:16:00+09:00",
+        "area": {
+          "areaCode": "3720100",
+          "kinds": [
+            {
+              "code": "15",
+              "status": "解除"
+            }
+          ]
+        }
+      },
+      {
+        "issued": "2026-12-08T09:16:00+09:00",
+        "area": {
+          "areaCode": "3720100",
+          "kinds": [
+            {
+              "code": "16",
+              "status": "解除"
+            }
+          ]
+        }
+      },
+      {
+        "issued": "2026-12-08T04:37:00+09:00",
+        "area": {
+          "areaCode": "3720100",
+          "kinds": [
+            {
+              "code": "14",
+              "status": "解除"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "jma/tokyo_risk": {
+    "url": "https://www.jma.go.jp/bosai/probability/data/probability/r8/130000.json",
+    "status": "200",
+    "size": 5836,
+    "sha256": "0867a708c1b997a4a1f903577661ff6c83cf747e2f29ea66fc37a322068c1261",
+    "http_date": [
+      "Thu, 10 Dec 2026 21:03:42 GMT"
+    ],
+    "last_modified": [
+      "Thu, 10 Dec 2026 19:38:07 GMT"
+    ]
+  },
+  "jma/kagawa_risk": {
+    "url": "https://www.jma.go.jp/bosai/probability/data/probability/r8/370000.json",
+    "status": "200",
+    "size": 2515,
+    "sha256": "751756d9ff083e928c07271d89abb673e3961801b514d1cbf322b511f08b6848",
+    "http_date": [
+      "Thu, 10 Dec 2026 21:03:42 GMT"
+    ],
+    "last_modified": [
+      "Thu, 10 Dec 2026 19:38:24 GMT"
+    ]
+  },
+  "hko/warnings": {
+    "url": "https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=warningInfo&lang=en",
+    "status": "200",
+    "size": 2,
+    "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "http_date": [
+      "Thu, 10 Dec 2026 21:03:42 GMT"
+    ],
+    "last_modified": []
+  },
+  "hko/local_forecast": {
+    "url": "https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=flw&lang=en",
+    "status": "200",
+    "size": 751,
+    "sha256": "ae2533cae27ec17ef5fb912ed20a7bbc011fc0340b6b78a1117e51b1e9b9d2c9",
+    "http_date": [
+      "Thu, 10 Dec 2026 21:03:43 GMT"
+    ],
+    "last_modified": [],
+    "issued_local": "2026-12-11T04:45:00+08:00"
+  },
+  "hko/warning_summary": {
+    "url": "https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=warnsum&lang=en",
+    "status": "200",
+    "size": 2,
+    "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "http_date": [
+      "Thu, 10 Dec 2026 21:03:43 GMT"
+    ],
+    "last_modified": [],
+    "active": {}
+  },
+  "cwa/warnings": {
+    "url": "https://www.cwa.gov.tw/Data/js/warn/Warning_Content.js",
+    "status": "200",
+    "size": 4291,
+    "sha256": "923b1c1bf2e294117f4d54e79cf144684aad075ddfc40bbb958506ee420ca327",
+    "http_date": [
+      "Thu, 10 Dec 2026 21:03:41 GMT"
+    ],
+    "last_modified": [
+      "Thu, 10 Dec 2026 21:00:02 GMT"
+    ],
+    "published_scope_summary": {
+      "Taipei city explicitly listed": false,
+      "heavy_rain_counties": [
+        "Keelung North Coast",
+        "Yilan",
+        "Hualien",
+        "Lanyu"
+      ],
+      "heavy_rain_expires_local": "2026-12-11T11:00:00+08:00",
+      "textual_area_basis": "explicit enumeration in 03:50 and 04:26 notices"
+    }
+  },
+  "wra/inundation_warning": {
+    "url": "https://fhy.wra.gov.tw/pub_web_2011/kml/KmlShare/NewstFloodWarm.kml",
+    "status": "200",
+    "size": 247,
+    "sha256": "8795e031ca52a377d9edd695eae4183d3167cc9fe374df34224544743c45338b",
+    "http_date": [
+      "Thu, 10 Dec 2026 21:03:43 GMT"
+    ],
+    "last_modified": [
+      "Wed, 22 Sep 2021 06:00:38 GMT"
+    ],
+    "status_text": [
+      "目前無淹水警示"
+    ]
+  },
+  "wra/river_level_warning": {
+    "url": "https://fhy.wra.gov.tw/pub_web_2011/kml/KmlShare/NewstWaterWarm.kml",
+    "status": "200",
+    "size": 247,
+    "sha256": "61eeb2902e8071099191a9c5b911d51c88e19c0c95b4bcb7e8f16d967464f232",
+    "http_date": [
+      "Thu, 10 Dec 2026 21:03:45 GMT"
+    ],
+    "last_modified": [
+      "Wed, 22 Sep 2021 06:00:38 GMT"
+    ],
+    "status_text": [
+      "目前無水位警示"
+    ]
+  },
+  "jtwc/outlook": {
+    "url": "https://www.metoc.navy.mil/jtwc/products/abpwweb.txt",
+    "status": "200",
+    "size": 1759,
+    "sha256": "5ba483ffbb5aade0a294d1a2f481de31a35e8b3e734b18d7383d10b5b627c790",
+    "http_date": [
+      "Thu, 10 Dec 2026 21:03:42 GMT"
+    ],
+    "last_modified": [
+      "Thu, 10 Dec 2026 19:55:15 GMT"
+    ]
+  },
+  "swpc/alerts": {
+    "url": "https://services.swpc.noaa.gov/products/alerts.json",
+    "status": "200",
+    "size": 22460,
+    "sha256": "1044e224071953531f474e09715994f60bb0907f7c62a8422d2f0f8544090abe",
+    "http_date": [
+      "Thu, 10 Dec 2026 21:02:41 GMT"
+    ],
+    "last_modified": [
+      "Thu, 10 Dec 2026 21:02:20 GMT"
+    ]
+  },
+  "hko/extended_min": {
+    "url": "https://www.hko.gov.hk/probfcst/ttmin_HKO_plume.png",
+    "status": "200",
+    "size": 323520,
+    "sha256": "337c9faa08e5c051f5abb654288d44344524fd6402fd6b082a60fde37344c4ca",
+    "http_date": [
+      "Thu, 10 Dec 2026 21:03:42 GMT"
+    ],
+    "last_modified": [
+      "Thu, 10 Dec 2026 09:04:48 GMT"
+    ]
+  },
+  "hko/extended_max": {
+    "url": "https://www.weather.gov.hk/probfcst/ttmax_HKO_plume.png",
+    "status": "200",
+    "size": 343203,
+    "sha256": "89526a7a4a49408bda3bb0c0fffe81bfdce0046de53404c89d4d54f7ca87522b",
+    "http_date": [
+      "Thu, 10 Dec 2026 21:03:42 GMT"
+    ],
+    "last_modified": [
+      "Thu, 10 Dec 2026 09:04:24 GMT"
+    ]
+  }
+}
