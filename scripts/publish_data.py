@@ -104,6 +104,8 @@ def stage_snapshot(source, destination, manifest):
             disabled_entries.add(key)
         if not enabled or not isinstance(entry, dict) or entry.get('path') != f'latest/{filename}':
             excluded.add(filename)
+    if not isinstance(products.get('official_outlook'), dict):
+        excluded.add('official_outlook.json')
     # Filter at copy time: replacing the destination alone does not help if
     # a reused input directory still contains yesterday's unadvertised charts.
     def ignored(directory, names):

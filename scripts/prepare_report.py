@@ -35,7 +35,7 @@ def prepare(output):
     calc_path.write_text(json.dumps(calculated, ensure_ascii=False, allow_nan=False), encoding='utf-8')
     manifest['files']['calculated'] = file_entry(calc_path)
     products = {'calculation_ready': calculated['calculation_quality']['ready'],
-                'chart_ready': False, 'chart_aifs_ready': False,
+                'chart_ready': False, 'chart_aifs_ready': False, 'chart_official_ready': False,
                 'prepared_at_utc': iso_now(),
                 'execution': 'GitHub Actions' if os.getenv('GITHUB_ACTIONS') == 'true' else 'local'}
     # Remove a prior product before rendering so a failed retry cannot publish it.
@@ -78,6 +78,25 @@ def prepare(output):
         products['chart_aifs_error'] = f'{type(exc).__name__}: {exc}'
         chart_aifs_path.unlink(missing_ok=True)
         chart_aifs_path.with_suffix('.svg').unlink(missing_ok=True)
+    # Independent official forecast companion; never gate IFS/AIFS on this.
+    official_path = latest / 'official_outlook.json'
+    chart_official_path = latest / 'chart_official.png'
+    for file in (official_path, chart_official_path, chart_official_path.with_suffix('.svg')):
+        file.unlink(missing_ok=True)
+    try:
+        from official_outlook import normalize, render as render_official
+        outlook = raw.get('official_outlook') or normalize(
+            raw.get('sources', {}), raw['target_date_jst'], raw['collection_utc'])
+        official_path.write_text(json.dumps(outlook, ensure_ascii=False, allow_nan=False), encoding='utf-8')
+        products['official_outlook'] = file_entry(official_path)
+        products['chart_official_coverage'] = render_official(outlook, chart_official_path)
+        products['chart_official'] = file_entry(chart_official_path)
+        products['chart_official_svg'] = file_entry(chart_official_path.with_suffix('.svg'))
+        products['chart_official_ready'] = True
+    except Exception as exc:
+        products['chart_official_error'] = f'{type(exc).__name__}: {exc}'
+        for file in (chart_official_path, chart_official_path.with_suffix('.svg')):
+            file.unlink(missing_ok=True)
     # The pipe tables are deterministic formatting of the calculated bundle
     # (user, 2026-11-07: also GitHub-generatable, like the chart). A table
     # failure never blocks the chart or the calculation.

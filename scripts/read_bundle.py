@@ -75,12 +75,16 @@ CHART_PRODUCTS = {
     'chart': ('chart.png', None), 'chart_svg': ('chart.svg', None),
     'chart_aifs': ('chart_aifs.png', 'report_aifs.png'),
     'chart_aifs_svg': ('chart_aifs.svg', 'report_aifs.svg'),
+    'chart_official': ('chart_official.png', 'report_official.png'),
+    'chart_official_svg': ('chart_official.svg', 'report_official.svg'),
 }
 
 
 def chart_product_enabled(products, key):
     # Older manifests did not have the main chart flag. Keep their explicit
     # entries usable; an explicit false now wins if stale metadata survives.
+    if key.startswith('chart_official'):
+        return bool(products.get('chart_official_ready'))
     return (bool(products.get('chart_aifs_ready')) if key.startswith('chart_aifs')
             else products.get('chart_ready') is not False)
 
@@ -94,6 +98,7 @@ def report_product_entries(products):
         *((key, *values) for key, values in CHART_PRODUCTS.items()),
         *((f'table{i}', f'table{i}.md', f'report_table{i}.md') for i in range(1, 5)),
         ('validation', 'validation.json', None),
+        ('official_outlook', 'official_outlook.json', None),
     )
     for key, expected, output_name in names:
         if key in CHART_PRODUCTS and not chart_product_enabled(products, key):
@@ -109,10 +114,12 @@ def report_product_entries(products):
 def verify_report_product(key, entry, load):
     blob = load(entry['path'])
     verify_bytes(blob, entry)
-    if key == 'validation':
+    if key in ('validation', 'official_outlook'):
         record = json.loads(blob)
         if not isinstance(record, dict):
             raise ValueError('INVALID_VALIDATION_PRODUCT')
+        if key == 'official_outlook' and record.get('schema') != 'east_asia_official_temperature_outlook_v1':
+            raise ValueError('INVALID_OFFICIAL_OUTLOOK_SCHEMA')
         return record
     return blob
 
@@ -159,7 +166,11 @@ def main():
     bundle['products'] = manifest.get('products', {})
     for key, entry, output_name in report_product_entries(bundle['products']):
         value = verify_report_product(key, entry, lambda path: get_bytes(base+path))
-        if key == 'validation':
+        if key in ('validation', 'official_outlook'):
+            if key == 'official_outlook' and (
+                    value.get('target_date_jst') != manifest['target_date_jst'] or
+                    value.get('collected_at_utc') != manifest['collection_utc']):
+                raise ValueError('OFFICIAL_OUTLOOK_IDENTITY_MISMATCH')
             bundle[key] = value
             continue
         local = (args.out.with_suffix(Path(entry['path']).suffix) if output_name is None
