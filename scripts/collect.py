@@ -1026,9 +1026,10 @@ def build_jobs(day):
         'gtsm/blueearth_status': 'https://blueearthdata.org/',
     }
     jobs.update({name: (url, None, False) for name, url in fixed.items()})
-    from official_outlook import JMA_GUIDANCE, STATIONS, hko_graph_url
+    from official_outlook import JMA_GUIDANCE, JMA_ISSUED, STATIONS, hko_graph_url
     for key, (_, _, station, _) in STATIONS.items():
         jobs[f'jma/{key}_twoweek_guidance'] = (JMA_GUIDANCE.format(station=station), None, False)
+        jobs[f'jma/{key}_twoweek_issued'] = (JMA_ISSUED.format(station=station), None, False)
     for kind in ('min', 'max'):
         jobs[f'hko/extended_{kind}'] = (hko_graph_url(kind), None, 'HKO_PNG')
     jobs['cwa/tamsui_hourly_tide'] = ('https://ocean.cwa.gov.tw/V2/map_common/get_station_info', {

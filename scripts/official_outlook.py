@@ -20,7 +20,8 @@ from pathlib import Path
 import subprocess
 import tempfile
 from email.utils import parsedate_to_datetime
-from urllib.request import Request, urlopen
+from urllib.request import Request
+import urllib.request
 from urllib.error import HTTPError
 from zoneinfo import ZoneInfo
 
@@ -31,6 +32,7 @@ HKO_PAGE = 'https://www.hko.gov.hk/en/probfcst/tempfcst.htm'
 HKO_TERMS = 'https://www.hko.gov.hk/en/appweb/applink.htm'
 HKO_DAILY = 'https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=fnd&lang=en'
 JMA_PAGE = 'https://www.data.jma.go.jp/cpd/twoweek/'
+JMA_ISSUED = JMA_PAGE + 'data/Latest/data_{station}.json'
 JMA_GUIDANCE = 'https://www.data.jma.go.jp/risk/probability/guidance/download2w.php?2week_t_{station}.csv'
 JMA_GUIDANCE_PAGE = 'https://www.data.jma.go.jp/risk/probability/guidance/csv_k2w.php'
 STATIONS = {'tokyo': ('東京（気象庁観測点）', '44132', '47662', '130000'),
@@ -72,7 +74,7 @@ def collect_hko_graphic(kind, collected=None, private_dir=None, *, fetch=None):
     collected = collected or now_utc()
     if fetch is None:
         def fetch(url):
-            with urlopen(Request(url, headers={
+            with urllib.request.urlopen(Request(url, headers={
                 'User-Agent': 'EastAsiaWeatherDaily/3.0 (github.com/c933103/weather)',
                 'Accept': 'image/png', 'Cache-Control': 'no-cache',
             }), timeout=15) as response:
@@ -209,6 +211,70 @@ def parse_jma_daily(source, target, collected, station):
          and entries[(day,'high')]['value'] < entries[(day,'low')]['value']}
     return [v for (day,_),v in sorted(entries.items()) if day not in bad]
 
+def parse_jma_issued(source, target, collected, station):
+    """JMA two-week public website JSON; same dates and values as its table.
+
+    wk1 = calendar-day extrema, wk2 = centered five-day means of extrema.
+    reportDate is the website's product update, not an NWP initialization.
+    The page updates today/wk1 at other hours as well as the daily 14:30
+    two-week issuance, so do not infer the latter's minute from a later update.
+    """
+    doc = source.get('response')
+    if not source.get('ok') or not isinstance(doc, dict):
+        return [], [], None
+    expected_url = JMA_ISSUED.format(station=station)
+    if source.get('url') != expected_url:
+        return [], [], None
+    if 'No' in doc and str(doc['No']) != station:
+        return [], [], None
+    try:
+        stamp = doc['reportDate']
+        hour = int(stamp['hh'])
+        minute = 30 if hour == 14 else 0
+        issue = dt.datetime(int(stamp['yy']), int(stamp['mm']), int(stamp['dd']),
+                            hour, minute, tzinfo=JST).astimezone(UTC)
+    except (ValueError, KeyError, TypeError, OverflowError):
+        return [], [], None
+    if not good_age(issue, collected):
+        return [], [], issue.isoformat()
+    dates = set(day_list(target))
+    result = {}
+    for group, method in (('wk1', 'daily'), ('wk2', 'official_5day')):
+        entries = {}
+        rows = doc.get(group)
+        if not isinstance(rows, list):
+            result[group] = []
+            continue
+        for row in rows:
+            try:
+                kind = {'2': 'high', '3': 'low'}.get(str(row['elem']))
+                day = dt.date(int(row['yy']), int(row['mm']), int(row['dd']))
+                value = number(row.get('fcst'))
+                if kind is None or value is None or day.isoformat() not in dates:
+                    continue
+                # The official site prints wk2 at the centre of each ±2-day
+                # interval. Reject unexpected dates and do not turn it daily.
+                lead = (day - issue.astimezone(JST).date()).days
+                if group == 'wk2' and not 8 <= lead <= 12:
+                    continue
+                if group == 'wk1' and not 0 <= lead <= 7:
+                    continue
+                item = {'date': day.isoformat(), 'kind': kind, 'value': value,
+                        'method': method, 'source': expected_url,
+                        'product_updated_at_utc': issue.isoformat(),
+                        'forecast_rank': row.get('rank')}
+                if group == 'wk2':
+                    item['period_start'] = (day-dt.timedelta(days=2)).isoformat()
+                    item['period_end'] = (day+dt.timedelta(days=2)).isoformat()
+                entries[(item['date'],kind)] = item
+            except (KeyError, TypeError, ValueError, OverflowError):
+                continue
+        bad = {day for day in dates if (day,'high') in entries and (day,'low') in entries
+               and entries[(day,'high')]['value'] < entries[(day,'low')]['value']}
+        result[group] = [v for (day,_),v in sorted(entries.items()) if day not in bad]
+    return result['wk1'], result['wk2'], issue.isoformat()
+
+
 def cdf_quantile(xs, probs, p):
     if not (len(xs)==len(probs) and probs[0]<=p<=probs[-1]):
         return None
@@ -306,17 +372,29 @@ def normalize(sources, target, collection):
         src=sources.get('jma/'+('tokyo' if key=='tokyo' else 'kagawa')+'_forecast',{})
         daily=parse_jma_daily(src,target,collected,amedas)
         guidance,init=parse_jma_guidance(sources.get('jma/'+key+'_twoweek_guidance',{}),target,collected,station)
+        issued_daily, issued_tail, updated = parse_jma_issued(
+            sources.get('jma/'+key+'_twoweek_issued',{}), target, collected, station)
+        # Latest weekly issuance wins; the two-week page can fill missing
+        # first-week slots but its later page update is not a forecast issue.
+        combined={(r['date'],r['kind']):r for r in issued_daily}
+        combined.update({(r['date'],r['kind']):r for r in daily})
+        daily=[r for _,r in sorted(combined.items())]
         last_day=max((r['date'] for r in daily),default=out['dates'][6])
-        # Keep raw early guidance in the CSV; display only after the daily
-        # forecast, at the true centre of the five-day averaging interval.
-        tail=[r for r in guidance if r['date']>last_day]
+        # Prefer the issued second-week product, never splice the model
+        # guidance into a genuine issued series or substitute its spread.
+        tail=[r for r in issued_tail if r['date']>last_day]
+        if not tail:
+            tail=[r for r in guidance if r['date']>last_day]
         out['jma'][key]={'station':label,'station_code':station,'daily':daily,
-                        'guidance_5day':guidance,'plot_5day':tail,
+                        'guidance_5day':guidance,'issued_5day':issued_tail,'plot_5day':tail,
                         'guidance_initial_date':init,'source_page':JMA_PAGE,
+                        'issued_source':JMA_ISSUED.format(station=station),
+                        'product_updated_at_utc':updated,
                         'guidance_page':JMA_GUIDANCE_PAGE,
-                        'guidance_ready':bool(tail),'official_week2_ready':False,
-                        'note':'気象庁公開ガイダンス（5日平均、発表予報とは別）。東京は港区の格子点ではなく東京の代表観測地点。'}
-    out['limitations'].append('JMA CSV is numerical guidance, not the issued two-week forecaster product; five-day means of daily extrema, not individual daily forecasts.')
+                        'guidance_ready':bool(guidance),
+                        'official_week2_ready':any(r['method']=='official_5day' for r in tail),
+                        'note':'気象庁発表予報を優先。未取得時のみ別表示の数値ガイダンス（5日平均）。東京は港区の格子点ではなく東京の代表観測地点。'}
+    out['limitations'].append('JMA website issued forecasts take precedence. CSV guidance is a distinct fallback; second-week values are five-day means of daily extrema, not individual daily forecasts.')
     return out
 
 def build_plot_data(outlook):
