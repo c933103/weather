@@ -88,7 +88,11 @@ def verify_local_snapshot(latest, manifest, report_date):
         if key == 'calculated':
             validate_calculated(record, manifest)
     for key, entry, _ in report_product_entries(manifest.get('products', {})):
-        verify_report_product(key, entry, lambda path: (latest / Path(path).name).read_bytes())
+        value = verify_report_product(key, entry, lambda path: (latest / Path(path).name).read_bytes())
+        if key == 'official_outlook' and (
+                value.get('target_date_jst') != manifest['target_date_jst'] or
+                value.get('collected_at_utc') != manifest['collection_utc']):
+            raise ValueError('OFFICIAL_OUTLOOK_IDENTITY_MISMATCH')
 
 
 def stage_snapshot(source, destination, manifest):
@@ -104,6 +108,8 @@ def stage_snapshot(source, destination, manifest):
             disabled_entries.add(key)
         if not enabled or not isinstance(entry, dict) or entry.get('path') != f'latest/{filename}':
             excluded.add(filename)
+    if not isinstance(products.get('official_outlook'), dict):
+        excluded.add('official_outlook.json')
     # Filter at copy time: replacing the destination alone does not help if
     # a reused input directory still contains yesterday's unadvertised charts.
     def ignored(directory, names):

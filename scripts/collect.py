@@ -1026,6 +1026,12 @@ def build_jobs(day):
         'gtsm/blueearth_status': 'https://blueearthdata.org/',
     }
     jobs.update({name: (url, None, False) for name, url in fixed.items()})
+    from official_outlook import JMA_GUIDANCE, JMA_ISSUED, STATIONS, hko_graph_url
+    for key, (_, _, station, _) in STATIONS.items():
+        jobs[f'jma/{key}_twoweek_guidance'] = (JMA_GUIDANCE.format(station=station), None, False)
+        jobs[f'jma/{key}_twoweek_issued'] = (JMA_ISSUED.format(station=station), None, False)
+    for kind in ('min', 'max'):
+        jobs[f'hko/extended_{kind}'] = (hko_graph_url(kind), None, 'HKO_PNG')
     jobs['cwa/tamsui_hourly_tide'] = ('https://ocean.cwa.gov.tw/V2/map_common/get_station_info', {
         'end_time': dt.datetime.combine(day, dt.time(5)).strftime('%Y-%m-%d %H:%M:%S'),
         'station_id': '1102', 'kind': 'tide'}, 'POST')
@@ -1090,6 +1096,7 @@ def collector_identity(local_commit=None):
 def collect(day, out, *, local_commit=None):
     from specialists import extract_snow, extract_pollen, extract_region, extract_temperature_ensemble, extract_ec46_daily, REGIONS
     from coastal import collect_coastal
+    from official_outlook import collect_hko_graphic, normalize
     now = dt.datetime.now(UTC)
     start = dt.datetime.combine(day, dt.time(6), JST).astimezone(UTC)
     end = start+dt.timedelta(hours=24)
@@ -1119,6 +1126,20 @@ def collect(day, out, *, local_commit=None):
 
         def submit_source(name, spec, executor, managed=False):
             url, params, kind = spec
+            if kind == 'HKO_PNG':
+                # Never write source images into the public output or CI artifact.
+                private = os.getenv('WEATHER_PRIVATE_HKO_DIR')
+                if private and os.getenv('GITHUB_ACTIONS') != 'true':
+                    private = Path(private).resolve()
+                    if private == out.resolve() or out.resolve() in private.parents:
+                        private = None
+                    else:
+                        private = private / day.isoformat()
+                else:
+                    private = None
+                job = executor.submit(collect_hko_graphic, name.rsplit('_', 1)[-1], now, private)
+                pending[job] = name
+                return
             method = 'POST' if kind == 'POST' else 'GET'
             fn = numerical if kind is True else request
             kwargs = {} if kind is True else {'method': method}
@@ -1168,7 +1189,8 @@ def collect(day, out, *, local_commit=None):
                     source = {'ok': False, 'http_status': None, 'response': None,
                               'url': jobs[name][0], 'fetched_at_utc': iso_now(),
                               'error': {'code': 'ADAPTER_EXCEPTION', 'message': str(exc)[:300]}}
-                root['sources'][name] = source_freshness(source, now, 24*35 if '27_day' in name else 36)
+                root['sources'][name] = (source if jobs[name][2] == 'HKO_PNG' else
+                    source_freshness(source, now, 24*35 if '27_day' in name else 36))
                 print(json.dumps({'source': name, 'http': source.get('http_status'),
                                   'ok': source['ok'], 'freshness': source.get('freshness'),
                                   'error_code': (source.get('error') or {}).get('code'),
@@ -1425,6 +1447,17 @@ def collect(day, out, *, local_commit=None):
                 'note': 'astron_tide is astronomical tide; surge is the forecast coastal water level, not itself a residual. Preserve the common station reference.'}
         root['cities'][name] = city
     q = root['quality']
+    try:
+        root['official_outlook'] = normalize(root['sources'], day.isoformat(), root['collection_utc'])
+        extended = root['official_outlook']
+        q['official_outlook_inputs'] = {
+            'hko_daily': bool(extended['hko']['daily']),
+            'hko_extended_graphics': extended['hko']['extended_ready'],
+            'jma_guidance': {key: val['guidance_ready'] for key, val in extended['jma'].items()},
+            'jma_official_week2': {key: val['official_week2_ready'] for key, val in extended['jma'].items()},
+        }
+    except Exception as exc:
+        q['official_outlook_inputs'] = {'error': f'{type(exc).__name__}: {exc}'}
     q['core_24h_ready'] = all(core_checks)
     q['air_24h_ready'] = all(air_checks)
     q['gfs_24h_ready'] = all(gfs_checks)
@@ -1463,7 +1496,7 @@ def collect(day, out, *, local_commit=None):
         elif not source['ok']:
             q['reasons'].append(f'{name}: request failed ({source.get("http_status")})')
         elif source.get('freshness', {}).get('status') == 'stale':
-            q['reasons'].append(f'{name}: stale official issue timestamp; not current warning evidence')
+            q['reasons'].append(f'{name}: stale source timestamp; not current evidence')
     for gate in ('core_24h_ready', 'air_24h_ready', 'chart_320h_ready', 'official_tides_ready', 'all_city_hourly_tides_ready', 'solar_3day_ready', 'coastal_surge_24h_ready', 'snow_probability_inputs_ready', 'regional_384h_sample_inputs_ready'):
         if not q[gate]:
             q['reasons'].append(f'{gate}: failed')

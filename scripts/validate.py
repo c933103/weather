@@ -217,9 +217,9 @@ def build_validation(raw, calculated):
 def check_products(products, latest):
     """Mechanical product checks: presence, size, signatures, table shape."""
     out = {}
-    for key in ('chart', 'chart_aifs'):
+    for key in ('chart', 'chart_aifs', 'chart_official'):
         entry = products.get(key) or {}
-        path = latest / ('chart.png' if key == 'chart' else 'chart_aifs.png')
+        path = latest / f'{key}.png'
         status, detail = 'missing', 'product absent'
         if path.exists():
             blob = path.read_bytes()
