@@ -63,16 +63,33 @@ class TestRelay(unittest.TestCase):
         complete['response']['feed_xml'] = complete['response']['feed_xml'].replace(
             self.now.isoformat(), later.isoformat())
         self.assertEqual(positive_taipei_warnings(complete, later), [])
+        primary = {'ok': True, 'response': '<kml><Placemark><name>臺北市 河川水位二級警戒</name></Placemark></kml>'}
+        report = summarize({SOURCE_KEY: complete, 'wra/river_level_warning': primary},
+                           later.isoformat(), (later + timedelta(days=1)).isoformat())
+        self.assertEqual(report['cities']['taipei']['river_level'],
+                         {'status': 'unassessed', 'warnings': []})
         del complete['response']['caps'][cancel[1]]
         self.assertEqual(positive_taipei_warnings(complete, later), [])
 
-    def test_uses_unmodified_primary_when_ready(self):
+    def test_placemark_cannot_mask_qualified_relay_or_claim_current_warning(self):
         relay = self.snapshot((self.raw, self.url))
-        primary = {'ok': True, 'response': '<kml><Placemark><name>臺北市 河川水位二級警戒</name></Placemark></kml>'}
-        river = self.summary(relay, primary)['cities']['taipei']['river_level']
-        self.assertEqual(river['status'], 'ready')
-        self.assertEqual([w['level'] for w in river['warnings']], ['二'])
-        self.assertNotIn('source', river)
+        stale = self.snapshot((self.raw, self.url), stamp=self.now - timedelta(days=1))
+        for label in ('臺北市 河川水位二級警戒', '新北市 河川水位二級警戒',
+                      '臺北市 河川水位警戒'):
+            with self.subTest(label=label):
+                primary = {'ok': True, 'fetched_at_utc': self.now.isoformat(),
+                           'response': f'<kml><Placemark><name>{label}</name></Placemark></kml>'}
+                summary = self.summary(relay, primary)
+                river = summary['cities']['taipei']['river_level']
+                self.assertEqual(river['status'], 'caution')
+                self.assertEqual(river['source'], SOURCE_KEY)
+                self.assertEqual([w['level'] for w in river['warnings']], ['三'])
+                evidence = summary['regional']['wra_river_level']['unverified_observations']
+                self.assertEqual([x['name'] for x in evidence], [label])
+                self.assertNotIn('二級', _tokki_floor({}, {}, summary['cities']['taipei']))
+                for unavailable in (None, stale, self.snapshot()):
+                    self.assertEqual(self.summary(unavailable, primary)['cities']['taipei']['river_level'],
+                                     {'status': 'unassessed', 'warnings': []})
 
     def test_undated_empty_primary_does_not_mask_fresh_relay_positive(self):
         primary = {'ok': True, 'response': '<kml><Folder><name>目前無水位警示</name></Folder></kml>'}
