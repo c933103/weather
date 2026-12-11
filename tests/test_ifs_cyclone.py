@@ -47,6 +47,43 @@ class ReportCountSemanticsTests(unittest.TestCase):
         self.assertEqual([t['storm_id'] for t in source['tracks']], ['70W', '70B'])
 
 
+    def test_positive_stream_preserves_partial_and_mixed_cycle_limits(self):
+        cycle = '2026-12-11T12:00:00Z'
+        measured = {'status': 'available', 'cycle_utc': cycle, 'tracks': []}
+        cases = (
+            ({'status': 'unavailable'}, 'incomplete', '両系統での確認は未完了', 'coverage incomplete'),
+            ({'status': 'empty'}, 'incomplete', '応答0バイト', 'oper=empty'),
+            ({'status': 'no_regional_tracks', 'cycle_utc': '2026-12-11T06:00:00Z'},
+             'mixed_cycles', '基準時刻が異なる', 'different cycles'),
+            ({'status': 'no_regional_tracks', 'cycle_utc': 'invalid'},
+             'unknown_cycles', '基準時刻の一致は未確認', 'could not be verified'),
+        )
+        for oper, relation, table_limit, validation_limit in cases:
+            with self.subTest(oper=oper):
+                streams = {'oper': oper, 'enfo': measured}
+                self.assertEqual(ifs.stream_coverage(streams)[1], relation)
+                watch = {'ifs_cyclone_tracks': streams}
+                self.assertIn('進路を取得', _ecmwf_analysis(watch))
+                self.assertIn(table_limit, _ecmwf_analysis(watch))
+                hazard = build_validation({}, {'cyclone_watch': watch})['hazards']['cyclone_verification']
+                self.assertEqual(hazard['status'], 'caution')
+                self.assertIn(validation_limit, hazard['detail'])
+
+    def test_same_instant_and_two_decoded_zero_cycles_are_distinct(self):
+        zero = {'status': 'no_regional_tracks', 'cycle_utc': '2026-12-11T12:00:00Z'}
+        for other, relation in (
+            ('2026-12-11T21:00:00+09:00', 'matched'),
+            ('2026-12-11T06:00:00+00:00', 'mixed_cycles'),
+            (None, 'unknown_cycles'),
+        ):
+            with self.subTest(other=other):
+                streams = {'oper': zero, 'enfo': {**zero, 'cycle_utc': other}}
+                self.assertEqual(ifs.stream_coverage(streams)[1], relation)
+                text = _ecmwf_analysis({'ifs_cyclone_tracks': streams})
+                self.assertIn('抽出された進路は0件', text)
+                self.assertEqual('基準時刻が異なる' in text, relation == 'mixed_cycles')
+
+
 class DecoderTests(unittest.TestCase):
     def test_source_distinguishes_member_local_id_from_designation(self):
         recent = ifs.decode_tracks(capture(CYCLE, 'enfo'), CYCLE, 'enfo')

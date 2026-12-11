@@ -18,7 +18,7 @@ import re
 import statistics
 from datetime import datetime, timedelta, timezone
 
-from ifs_cyclone import track_identifier_scope
+from ifs_cyclone import DECODED_STREAM_STATUSES, stream_coverage, track_identifier_scope
 
 CITY_ORDER = [('Hong Kong', '香港'), ('Taipei', '台北'),
               ('Tokyo Minato Ward', '東京港区'), ('Takamatsu', '高松')]
@@ -873,13 +873,22 @@ _BUFR_STATUS_LABELS = {
 
 def _ecmwf_analysis(cw):
     bufr = (cw or {}).get('ifs_cyclone_tracks') or {}
-    if any(source.get('status') == 'available' for source in bufr.values()):
+    statuses, coverage = stream_coverage(bufr)
+    streams = tuple(statuses)
+    scope = {
+        'mixed_cycles': '。決定論とアンサンブルの基準時刻が異なる',
+        'unknown_cycles': '。両系統の基準時刻の一致は未確認',
+    }.get(coverage, '')
+    if 'available' in statuses.values():
+        if coverage == 'incomplete':
+            omitted = [f'{name}は{_BUFR_STATUS_LABELS.get(status, "取得状況不明")}'
+                       for name, status in statuses.items() if status not in DECODED_STREAM_STATUSES]
+            scope = '。両系統での確認は未完了（' + '、'.join(omitted) + '）'
         return ('中期IFS BUFRの進路を取得。件数は抽出レコード数で、別々の擾乱の数ではない。'
-                '警報との照合・EC46の進路は未検証')
-    streams = ('oper', 'enfo')
-    zero = [name for name in streams if (bufr.get(name) or {}).get('status') == 'no_regional_tracks']
+                '警報との照合・EC46の進路は未検証' + scope)
+    zero = [name for name in streams if statuses[name] == 'no_regional_tracks']
     if len(zero) == len(streams):
-        return '中期IFS BUFRを取得。対象海域に抽出された進路は0件'
+        return '中期IFS BUFRを取得。対象海域に抽出された進路は0件' + scope
     if zero:
         missing = next(name for name in streams if name not in zero)
         status = (bufr.get(missing) or {}).get('status')

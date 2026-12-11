@@ -17,6 +17,32 @@ MAX_BYTES = 12_000_000
 REGION = 'western_north_pacific'
 
 
+DECODED_STREAM_STATUSES = frozenset(('available', 'no_regional_tracks'))
+
+
+def stream_coverage(sources):
+    """Separate retrieval of any tracks from coverage of a matched cycle.
+
+    An empty response is not evidence of a decoded zero. Compare normalized
+    aware timestamps, not display strings, and do not infer a missing cycle.
+    """
+    statuses = {}
+    cycles = []
+    for stream in STREAMS:
+        value = (sources or {}).get(stream) or {}
+        statuses[stream] = value.get('status') or 'not_assessed'
+        try:
+            cycle = dt.datetime.fromisoformat(value.get('cycle_utc') or '')
+        except (TypeError, ValueError):
+            cycle = None
+        cycles.append(cycle if cycle is not None and cycle.utcoffset() is not None else None)
+    if any(status not in DECODED_STREAM_STATUSES for status in statuses.values()):
+        return statuses, 'incomplete'
+    if None in cycles:
+        return statuses, 'unknown_cycles'
+    return statuses, 'matched' if cycles[0] == cycles[1] else 'mixed_cycles'
+
+
 # ECMWF assigns 70–99 within each member's own forecast; those codes
 # do not designate a physical storm shared across members or cycles.
 # https://confluence.ecmwf.int/pages/viewpage.action?pageId=51727210
