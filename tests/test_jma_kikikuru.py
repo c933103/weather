@@ -61,6 +61,40 @@ class InundationDisplayTests(unittest.TestCase):
         self.assertEqual(record['cities']['tokyo_minato']['status'], 'shaded')
         self.assertEqual(record['cities']['takamatsu']['status'], 'unavailable')
 
+    def test_morning_publication_requires_at_least_one_qualified_point(self):
+        def stale(url):
+            self.assertEqual(url, jma.INDEX)
+            return json.dumps([dict(basetime='20261201180000',
+                                    validtime='20261201180000',
+                                    member='immed0', elements=['inund'])]).encode()
+
+        def tiles_unavailable(url):
+            if url == jma.INDEX:
+                return self.fetch(url)
+            raise OSError('no tile')
+
+        def one_unavailable(url):
+            return (b'not a PNG' if url.endswith('/893/407.png') else self.fetch(url))
+
+        for fetch, want, statuses in (
+            (stale, False, ()), (tiles_unavailable, False, ()),
+            (one_unavailable, True, ('shaded', 'unavailable')),
+            (self.fetch, True, ('shaded', 'unshaded')),
+        ):
+            with self.subTest(fetch=fetch.__name__), tempfile.TemporaryDirectory() as tmp:
+                out = Path(tmp) / 'jma.json'
+                collect = jma.collect_display
+                with (patch.object(jma, 'dt', wraps=dt) as clock,
+                      patch.object(jma, 'collect_display', lambda at: collect(at, fetch)),
+                      patch.object(sys, 'argv', ['jma_kikikuru.py', '--morning', '--out', str(out)]),
+                      patch('builtins.print')):
+                    clock.datetime.now.return_value = self.at
+                    jma.main()
+                self.assertEqual(out.is_file(), want)
+                if want:
+                    cities = json.loads(out.read_bytes())['cities']
+                    self.assertEqual(tuple(cities[k]['status'] for k in jma.CITY_KEYS), statuses)
+
     def test_morning_collector_skips_at_six_without_leaving_a_snapshot(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / 'jma.json'
