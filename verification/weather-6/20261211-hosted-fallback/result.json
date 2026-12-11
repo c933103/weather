@@ -1,0 +1,97 @@
+{
+  "collection_utc": "2026-12-11T13:37:19.185918+00:00",
+  "target_edition": "2026-12-12",
+  "table4_full_equal": true,
+  "rows": [
+    "| ECMWF検証 | 中期IFS BUFRの進路を取得。件数は抽出レコード数で、別々の擾乱の数ではない。警報との照合・EC46の進路は未検証 | プロダクト HTTP 404・6基準時刻遡及｜IFS BUFR oper 2026-12-11T06:00:00Z・抽出レコード0件｜IFS BUFR enfo 2026-12-11T06:00:00Z・抽出レコード4件 |",
+    "| IFS中心・香港 | 確認できた予報点に300km以内の中心なし | oper：対象海域の抽出進路なし｜enfo 70W（モデル内符号）・メンバー1 約1400km・12/13 21:00JST（系統の最終点 12/17 15:00JST） |",
+    "| IFS中心・台湾 | 確認できた予報点に300km以内の中心なし | oper：対象海域の抽出進路なし｜enfo 70W（モデル内符号）・メンバー1 約580km・12/13 21:00JST（系統の最終点 12/17 15:00JST） |",
+    "| IFS中心・ルソン海峡 | 確認できた予報点に300km以内の中心なし | oper：対象海域の抽出進路なし｜enfo 70W（モデル内符号）・メンバー1 約900km・12/13 21:00JST（系統の最終点 12/17 15:00JST） |",
+    "| IFS中心・東海道太平洋側 | 確認できた予報点に300km以内の中心なし | oper：対象海域の抽出進路なし｜enfo 70W（モデル内符号）・メンバー1 約730km・12/14 09:00JST（系統の最終点 12/17 15:00JST） |",
+    "| IFS中心・判定範囲 | 予報中心と代表地点の距離のみ。陸上の影響・警報・発生確率の判定ではない。モデル内では同じ符号でも同一の擾乱とは限らない | 未取得の予報は対象外 |"
+  ],
+  "failure_rows": [
+    "| ECMWF検証 | 中期IFS BUFRのoperは対象海域の進路0件、enfoは通信・HTTPエラー。両系統での確認は未完了 | プロダクト HTTP 404・6基準時刻遡及｜IFS BUFR oper 2026-12-11T06:00:00Z・抽出レコード0件｜IFS BUFR enfo 通信・HTTPエラー |",
+    "| IFS中心・香港 | 中心の接近は判定できず | oper：対象海域の抽出進路なし｜enfo：通信・HTTPエラー |",
+    "| IFS中心・台湾 | 中心の接近は判定できず | oper：対象海域の抽出進路なし｜enfo：通信・HTTPエラー |",
+    "| IFS中心・ルソン海峡 | 中心の接近は判定できず | oper：対象海域の抽出進路なし｜enfo：通信・HTTPエラー |",
+    "| IFS中心・東海道太平洋側 | 中心の接近は判定できず | oper：対象海域の抽出進路なし｜enfo：通信・HTTPエラー |",
+    "| IFS中心・判定範囲 | 予報中心と代表地点の距離のみ。陸上の影響・警報・発生確率の判定ではない。モデル内では同じ符号でも同一の擾乱とは限らない | 未取得の予報は対象外 |"
+  ],
+  "sources": {
+    "oper": {
+      "status": "no_regional_tracks",
+      "sha256": "75f4df3ecc8e761151611c140fd6839db29187f04945495a2506a5709bbb5070",
+      "messages": 5,
+      "regional_records": 0,
+      "attempts": [
+        "https://data.ecmwf.int/forecasts/20261211/12z/ifs/0p25/oper/20261211120000-360h-oper-tf.bufr",
+        "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com/20261211/12z/ifs/0p25/oper/20261211120000-360h-oper-tf.bufr",
+        "https://data.ecmwf.int/forecasts/20261211/06z/ifs/0p25/oper/20261211060000-144h-oper-tf.bufr"
+      ],
+      "archived_actual_attempts": [
+        {
+          "url": "https://data.ecmwf.int/forecasts/20261211/12z/ifs/0p25/oper/20261211120000-360h-oper-tf.bufr",
+          "http_status": 404,
+          "status": "unpublished",
+          "requested_cycle_utc": "2026-12-11T12:00:00+00:00",
+          "requested_model": "ifs",
+          "fetched_at_utc": "2026-12-11T13:37:19.187875+00:00"
+        },
+        {
+          "url": "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com/20261211/12z/ifs/0p25/oper/20261211120000-360h-oper-tf.bufr",
+          "http_status": 503,
+          "status": "unavailable",
+          "requested_cycle_utc": "2026-12-11T12:00:00+00:00",
+          "requested_model": "ifs",
+          "fetched_at_utc": "2026-12-11T13:37:19.844294+00:00"
+        },
+        {
+          "url": "https://data.ecmwf.int/forecasts/20261211/06z/ifs/0p25/oper/20261211060000-144h-oper-tf.bufr",
+          "http_status": 200,
+          "status": "no_regional_tracks",
+          "requested_cycle_utc": "2026-12-11T06:00:00+00:00",
+          "requested_model": "ifs",
+          "fetched_at_utc": "2026-12-11T13:37:20.115216+00:00"
+        }
+      ]
+    },
+    "enfo": {
+      "status": "available",
+      "sha256": "78c50356bf469db76813939d113016fc6569c456e3bb991d53a6287b5ee3fc8c",
+      "messages": 33,
+      "regional_records": 4,
+      "attempts": [
+        "https://data.ecmwf.int/forecasts/20261211/12z/ifs/0p25/enfo/20261211120000-360h-enfo-tf.bufr",
+        "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com/20261211/12z/ifs/0p25/enfo/20261211120000-360h-enfo-tf.bufr",
+        "https://data.ecmwf.int/forecasts/20261211/06z/ifs/0p25/enfo/20261211060000-144h-enfo-tf.bufr"
+      ],
+      "archived_actual_attempts": [
+        {
+          "url": "https://data.ecmwf.int/forecasts/20261211/12z/ifs/0p25/enfo/20261211120000-360h-enfo-tf.bufr",
+          "http_status": 404,
+          "status": "unpublished",
+          "requested_cycle_utc": "2026-12-11T12:00:00+00:00",
+          "requested_model": "ifs",
+          "fetched_at_utc": "2026-12-11T13:37:19.188527+00:00"
+        },
+        {
+          "url": "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com/20261211/12z/ifs/0p25/enfo/20261211120000-360h-enfo-tf.bufr",
+          "http_status": 503,
+          "status": "unavailable",
+          "requested_cycle_utc": "2026-12-11T12:00:00+00:00",
+          "requested_model": "ifs",
+          "fetched_at_utc": "2026-12-11T13:37:19.834270+00:00"
+        },
+        {
+          "url": "https://data.ecmwf.int/forecasts/20261211/06z/ifs/0p25/enfo/20261211060000-144h-enfo-tf.bufr",
+          "http_status": 200,
+          "status": "available",
+          "requested_cycle_utc": "2026-12-11T06:00:00+00:00",
+          "requested_model": "ifs",
+          "fetched_at_utc": "2026-12-11T13:37:20.103049+00:00"
+        }
+      ]
+    }
+  }
+}
