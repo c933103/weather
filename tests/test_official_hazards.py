@@ -119,8 +119,12 @@ var WarnContent = {'W26': {'C': {'title': '大雨特報',
         river_state = parse_wra_kml(source(river), 'river_level')
         self.assertEqual(urban['status'], 'unassessed')
         self.assertIsNone(urban['taipei_applicability'])
-        self.assertEqual(river_state['warnings'][0]['level'], '二')
-        self.assertTrue(river_state['taipei_applicability'])
+        self.assertEqual(river_state['status'], 'unassessed')
+        self.assertEqual(river_state['warnings'], [])
+        self.assertIsNone(river_state['taipei_applicability'])
+        observed, = river_state['unverified_observations']
+        self.assertEqual(observed['level'], '二')
+        self.assertTrue(observed['mentions_taipei'])
 
     def test_wra_network_index_is_not_an_empty_warning(self):
         network_only = """<kml><NetworkLink><name>水位警示</name>
@@ -138,6 +142,15 @@ var WarnContent = {'W26': {'C': {'title': '大雨特報',
                 self.assertEqual(result['status'], 'unassessed')
                 self.assertIsNone(result['taipei_applicability'])
                 self.assertIn('producer snapshot time', result['reason'])
+
+    def test_undated_positive_urban_placemark_never_becomes_active(self):
+        sources = {'wra/inundation_warning': source(
+            '<kml><Placemark><name>臺北市 淹水一級警示</name></Placemark></kml>')}
+        got = summarize(sources, NOW.isoformat(), END.isoformat())
+        self.assertEqual(got['cities']['taipei']['urban_inundation'],
+                         {'status': 'unassessed', 'warnings': []})
+        observation, = got['regional']['wra_urban_inundation']['unverified_observations']
+        self.assertEqual(observation['level'], '一')
 
     def test_summary_separates_wra_urban_and_river(self):
         sources = {

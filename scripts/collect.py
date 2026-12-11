@@ -1222,12 +1222,10 @@ def collect(day, out, *, local_commit=None):
             root['sources'][name] = source
             print(json.dumps({'source': name, 'http': source.get('http_status'),
                               'status': source['status']}), flush=True)
-    # Leave a conclusive primary WRA result alone. When it is unavailable, capture
-    # the NCDR active relay as a separate source; do not replace the failed input.
-    from official_hazards import parse_wra_kml
+    # A configured WRA KML is evidence, not verified current Taipei coverage.
+    # Collect the existing positive-only relay independently of its contents.
     from ncdr_river_relay import SOURCE_KEY, collect_wra_river_relay
-    primary_wra = root['sources'].get('wra/river_level_warning')
-    if primary_wra is not None and parse_wra_kml(primary_wra, 'river_level')['status'] not in ('ready', 'caution'):
+    if 'wra/river_level_warning' in root['sources']:
         try:
             relay = collect_wra_river_relay()
         except Exception as exc:

@@ -310,19 +310,20 @@ def parse_wra_kml(source, kind):
                 "reason": "WRA no-warning template has no producer snapshot time"}
     if not placemarks:
         return {**out, "status": "unassessed", "reason": "no recognized no-alert marker or alerts"}
+    observations = []
     for mark in placemarks:
         name = mark.findtext("./{*}name") or ""
         detail = " ".join([name, mark.findtext("./{*}description") or ""] +
                           [x.text or "" for x in mark.findall(".//{*}SimpleData")])
         level = re.search(r"(?:淹水|河川水位|水位)?[第]?([一二三123])級(?:警戒|警示)", detail)
-        out["warnings"].append({
+        observations.append({
             "name": name, "level": level.group(1) if level else None,
-            "detail": detail[:500], "applies_taipei": "臺北市" in _canonical_area(detail)})
-    out["status"] = "caution" if any(x["level"] is None for x in out["warnings"]) else "ready"
-    out["taipei_applicability"] = any(x["applies_taipei"] for x in out["warnings"])
-    if out["status"] == "caution":
-        out["reason"] = "some WRA warning levels not encoded in the KML"
-    return out
+            "detail": detail[:500], "mentions_taipei": "臺北市" in _canonical_area(detail)})
+    # Text in a Placemark does not establish the producer's issue time,
+    # validity window, or effective warning area. Keep it for inspection;
+    # never let it enter the active warnings or displace a qualified CAP.
+    return {**out, "status": "unassessed", "unverified_observations": observations,
+            "reason": "WRA placemark does not establish current scoped warning validity"}
 
 
 def summarize(sources, as_of_utc, window_end_utc):
@@ -351,12 +352,11 @@ def summarize(sources, as_of_utc, window_end_utc):
             cwa = fallback
     urban = parse_wra_kml(sources.get("wra/inundation_warning"), "urban_inundation")
     river = parse_wra_kml(sources.get("wra/river_level_warning"), "river_level")
-    if river["status"] not in ("ready", "caution"):
-        relayed = positive_taipei_warnings(sources.get(SOURCE_KEY), now)
-        if relayed:
-            river = {**river, "primary_status": river["status"], "status": "caution",
-                     "source": SOURCE_KEY, "warnings": relayed, "taipei_applicability": True,
-                     "reason": "verified NCDR CAP positives only; primary coverage is still unavailable"}
+    relayed = positive_taipei_warnings(sources.get(SOURCE_KEY), now)
+    if relayed:
+        river = {**river, "primary_status": river["status"], "status": "caution",
+                 "source": SOURCE_KEY, "warnings": relayed, "taipei_applicability": True,
+                 "reason": "verified NCDR CAP positives only; primary coverage is still unavailable"}
     cwa_city = [x for x in cwa["warnings"] if x.get("applies_taipei")]
     cities["taipei"] = {
         "status": cwa["status"], "source": cwa["source"], "active": cwa_city,
