@@ -10,7 +10,7 @@ from compute import compute_bundle
 from ncdr_river_relay import ACTIVE, SOURCE_KEY, collect_wra_river_relay, positive_taipei_warnings
 from official_hazards import summarize
 from qualify_ncdr_wra import clock, parse_cap
-from render_tables import _tokki_floor
+from render_tables import _tokki_floor, render_tables
 import test_ncdr_wra_qualification as qualification
 
 T = qualification.T
@@ -146,6 +146,32 @@ class TestRelay(unittest.TestCase):
                     self.assertEqual(river['status'], 'caution')
                     self.assertEqual(clock(row['valid_at_utc']), max(at(begin), self.now, start))
                     self.assertEqual(clock(row['source_fetched_at_utc']), self.now)
+
+    def test_report_keeps_taipei_warning_independent_of_numerical_city_rows(self):
+        start = self.now + timedelta(minutes=5)
+        relay = self.snapshot((self.raw, self.url))
+        raw = {
+            'target_date_jst': start.date().isoformat(),
+            'collection_utc': self.now.isoformat(),
+            'window_start_utc': start.isoformat(),
+            'window_end_utc': (start + timedelta(days=1)).isoformat(),
+            'quality': {},
+            'sources': {SOURCE_KEY: relay},
+            'cities': {},
+        }
+        calculated = compute_bundle(raw)
+        self.assertEqual(calculated['official_hazards']['cities']['taipei']
+                         ['river_level']['status'], 'caution')
+        for rows in ({}, {'Taipei': {'key': 'taipei'}},
+                     {'Takamatsu': {'key': 'taipei'}, 'Taipei': {'key': 'takamatsu'}}):
+            with self.subTest(rows=rows):
+                formatted_raw = dict(raw, cities=rows)
+                _, table = render_tables(formatted_raw, calculated)
+                tokki = next(x for x in table.splitlines() if x.startswith('| 特記 |'))
+                _, label, hk, taipei, tokyo, takamatsu, _ = tokki.split('|')
+                self.assertIn('河川水位三級警戒（NCDR中継）', taipei)
+                self.assertIn('河川水位警戒の網羅性未検証', taipei)
+                self.assertNotIn('河川水位三級警戒', hk + tokyo + takamatsu)
 
     def test_fetches_only_safe_bounded_relay_and_never_archive(self):
         snap = self.snapshot((self.raw, self.url))

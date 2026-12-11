@@ -23,6 +23,10 @@ from ifs_cyclone import DECODED_STREAM_STATUSES, stream_coverage, track_identifi
 CITY_ORDER = [('Hong Kong', '香港'), ('Taipei', '台北'),
               ('Tokyo Minato Ward', '東京港区'), ('Takamatsu', '高松')]
 
+# Official warnings are keyed by jurisdiction, independently of numerical inputs.
+OFFICIAL_CITY_KEYS = {'Hong Kong': 'hong_kong', 'Taipei': 'taipei',
+                      'Tokyo Minato Ward': 'tokyo_minato', 'Takamatsu': 'takamatsu'}
+
 WEATHER_TOKENS = {0: '晴', 1: '晴', 2: '晴時々曇', 3: '曇', 45: '霧', 48: '霧',
                   51: '霧雨', 53: '霧雨', 55: '霧雨', 56: '霧雨', 57: '霧雨',
                   61: '小雨', 63: '雨', 65: '大雨', 66: '雨', 67: '雨',
@@ -288,6 +292,7 @@ def render_tables(raw, calculated):
     """Return (table1_markdown, table2_markdown) for the four report cities."""
     calc_cities = (calculated or {}).get('cities') or {}
     raw_cities = (raw or {}).get('cities') or {}
+    official_cities = ((calculated or {}).get('official_hazards') or {}).get('cities') or {}
     per_city = {}
     for name, _label in CITY_ORDER:
         c = calc_cities.get(name) or {}
@@ -295,11 +300,13 @@ def render_tables(raw, calculated):
     header = '| | ' + ' | '.join(label for _n, label in CITY_ORDER) + ' |'
     sep = '|---|---|---|---|---|'
 
-    def row(label, fn):
-        cells = [fn(*per_city[name][:2], per_city[name][2],
-                    name in ('Tokyo Minato Ward', 'Takamatsu'))
-                 for name, _l in CITY_ORDER]
+    def format_row(label, cells):
         return f'| {label} | ' + ' | '.join(cells) + ' |'
+
+    def row(label, fn):
+        return format_row(label, (
+            fn(*per_city[name], name in ('Tokyo Minato Ward', 'Takamatsu'))
+            for name, _l in CITY_ORDER))
 
     t1 = [header, sep,
           row('天気', lambda c, d, r, j: _weather(d)),
@@ -325,9 +332,9 @@ def render_tables(raw, calculated):
           row('UV', lambda c, d, r, j: _uv(c)),
           row('気圧', lambda c, d, r, j: _pressure(d)),
           row('潮汐', lambda c, d, r, j: _tide(c, r)),
-          row('特記', lambda c, d, r, j: _tokki_floor(
-               c, d, ((calculated.get('official_hazards') or {}).get('cities') or {}).get(
-                   r.get('key'))))]
+          format_row('特記', (
+              _tokki_floor(*per_city[name][:2], official_cities.get(OFFICIAL_CITY_KEYS[name]))
+              for name, _l in CITY_ORDER))]
     return '\n'.join(t1) + '\n', '\n'.join(t2) + '\n'
 
 
