@@ -1,0 +1,136 @@
+{
+  "source_commit": "09e6c21ee29f3cc1cba3a50cff72f5aa47fda81c",
+  "source_path": "recovery/2026-12-12/20261211T200632Z-dot-0506/calculated.json",
+  "source_sha256": "1e5b4ad5e5e3ef99147144610c6349fa996f71889845d33287b61ee68952df2a",
+  "model": "IFS ENS",
+  "cycle_utc": "2026-12-11T12:00:00Z",
+  "member_track_records": 102,
+  "unique_ids_with_tracks": 43,
+  "nominal_perturbed": 50,
+  "denominator_verified": false,
+  "method": "approximate broad rectangular region envelopes; great-circle distance to clipped coordinate; interpolate adjacent 6h points at 0.3h increments, no bridging missing points. Not exact coastline/impact geometry.",
+  "boxes": {
+    "prd": [
+      [
+        21,
+        24,
+        111,
+        116
+      ]
+    ],
+    "taiwan": [
+      [
+        21.5,
+        26.5,
+        118,
+        123.5
+      ]
+    ],
+    "luzon": [
+      [
+        18,
+        22,
+        119,
+        124
+      ]
+    ],
+    "belt": [
+      [
+        32,
+        34.5,
+        129,
+        134.5
+      ],
+      [
+        33,
+        35.5,
+        134,
+        137
+      ],
+      [
+        34,
+        36.5,
+        137,
+        142
+      ]
+    ],
+    "ogasawara": [
+      [
+        23,
+        28.5,
+        139.5,
+        143.5
+      ],
+      [
+        23,
+        25,
+        153,
+        155
+      ],
+      [
+        19,
+        21,
+        135,
+        137
+      ]
+    ]
+  },
+  "closest": {
+    "prd": {
+      "id": "70W",
+      "member": 44,
+      "km": 1657,
+      "utc": "2026-12-17T12:00:00Z",
+      "lat": 6.1,
+      "lon": 115.4,
+      "wind_ms": 11.8,
+      "pressure_hpa": 1009
+    },
+    "taiwan": {
+      "id": "72W",
+      "member": 48,
+      "km": 1646,
+      "utc": "2026-12-23T18:00:00Z",
+      "lat": 6.7,
+      "lon": 122.4,
+      "wind_ms": 15.4,
+      "pressure_hpa": 1008
+    },
+    "luzon": {
+      "id": "72W",
+      "member": 48,
+      "km": 1257,
+      "utc": "2026-12-23T18:00:00Z",
+      "lat": 6.7,
+      "lon": 122.4,
+      "wind_ms": 15.4,
+      "pressure_hpa": 1008
+    },
+    "belt": {
+      "id": "70W",
+      "member": 46,
+      "km": 366,
+      "utc": "2026-12-25T12:00:00Z",
+      "lat": 33.1,
+      "lon": 145.8,
+      "wind_ms": 32.4,
+      "pressure_hpa": 984
+    },
+    "ogasawara": {
+      "id": "70W",
+      "member": 46,
+      "km": 557,
+      "utc": "2026-12-25T12:00:00Z",
+      "lat": 33.1,
+      "lon": 145.8,
+      "wind_ms": 32.4,
+      "pressure_hpa": 984
+    }
+  },
+  "limitations": [
+    "34kt radii, rain, waves and inland impacts not validated",
+    "WNP compressed payload digest matched but uncompressed payload not assessed",
+    "model labels member-local; not official storm IDs",
+    "no exact coast geometry; no impact probability"
+  ]
+}

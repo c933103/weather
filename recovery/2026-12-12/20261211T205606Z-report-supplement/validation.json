@@ -1,0 +1,24 @@
+{
+  "target_date_jst": "2026-12-12",
+  "status": "partial",
+  "verified_existing_recovery": {
+    "file_count": 14,
+    "all_file_sha256_and_lengths_match": true,
+    "archive_sha256": "8fe47b52a45ff4e05ca48fa0a4af7e88cacbc0ee9aa7744a0357a5538f389696",
+    "archive_contents_not_expanded": true,
+    "three_pngs_visual_inspection": true
+  },
+  "wnp_gzip": {
+    "sha256": "26cc6facc1917b9ef6166366cd62af07be512a747b4e0cde8bb6b92400186d41",
+    "bytes": 550865,
+    "uncompressed_not_verified": true
+  },
+  "missing": [
+    "pinned reader execution; DNS failure",
+    "current JMA inundation point data",
+    "WRA timestamp-valid coverage",
+    "native HKO PNG direct re-fetch",
+    "SVG byte-level extraction",
+    "complete regional cyclone impact footprint and corresponding-cycle ensemble comparison"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "schema": "east_asia_weather_report_supplement_v1",
+  "target_date_jst": "2026-12-12",
+  "window_start_utc": "2026-12-11T21:00:00Z",
+  "window_end_utc": "2026-12-12T21:00:00Z",
+  "collection_run_start_utc": "2026-12-11T20:56:06Z",
+  "execution": "report agent; independent official web retrieval and centre screening; no Actions run",
+  "collector_commit": "3b4a00bacc569a2993de7748a64482a642f64d83",
+  "base_data_commit": "09e6c21ee29f3cc1cba3a50cff72f5aa47fda81c",
+  "files": {
+    "official-live-summary.json": {
+      "bytes": 2702,
+      "sha256": "384c2c8f1417c6e6c749ba8fb816990f6578e41f35b33c996adb69ece6f881ca"
+    },
+    "region-centre-screen.json": {
+      "bytes": 2701,
+      "sha256": "74f18f0977f6772fd261a1ad120f730076054f245e94726c721c645fbdad12fa"
+    },
+    "validation.json": {
+      "bytes": 810,
+      "sha256": "466f79645c6b9697bf1da385d7269773d853c8849ae235a98a33acc760b39729"
+    }
+  },
+  "note": "Supplement only; original complete forecast is in dated 0506 recovery; no latest promotion."
+}

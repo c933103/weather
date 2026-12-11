@@ -1,0 +1,99 @@
+{
+  "target_date_jst": "2026-12-12",
+  "provenance": "report agent web retrieval; normalized factual extracts, not raw response bytes",
+  "sources": {
+    "hko": {
+      "url": "https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=flw&lang=en",
+      "issued": "2026-12-12T03:45:00+08:00",
+      "weather": "cloudy, occasional light rain, east to northeast winds strong offshore/on high ground",
+      "urban_min_c": 19,
+      "urban_max_c": 22
+    },
+    "hko_warning": {
+      "url": "https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=warnsum&lang=en",
+      "returned": {}
+    },
+    "jma_tokyo": {
+      "url": "https://www.jma.go.jp/bosai/forecast/data/forecast/130000.json",
+      "issued": "2026-12-12T05:00:00+09:00",
+      "weather": "cloudy",
+      "representative_high_c": 15,
+      "pop_6h": [
+        20,
+        20,
+        10,
+        0
+      ],
+      "ogasawara_waves_m": [
+        1.5,
+        2
+      ],
+      "tokyo_waves_m": [
+        0.5,
+        1
+      ]
+    },
+    "jwa_minato": {
+      "url": "https://tenki.jp/bousai/warn/3/16/1310300/",
+      "as_of": "2026-12-12T05:08:00+09:00",
+      "warnings": [],
+      "river_warnings": []
+    },
+    "jwa_takamatsu": {
+      "url": "https://tenki.jp/bousai/warn/8/40/3720100/",
+      "as_of": "2026-12-12T05:00:00+09:00",
+      "warnings": [],
+      "river_warnings": []
+    },
+    "jtwc": {
+      "url": "https://www.metoc.navy.mil/jtwc/products/abpwweb.txt",
+      "issued": "2026-12-11T21:00:00Z",
+      "wnp_cyclones": [],
+      "wnp_disturbances": [],
+      "south_pacific": {
+        "id": "07P",
+        "previous_invest": "92P",
+        "position_time": "2026-12-11T18:00:00Z",
+        "lat": -7.7,
+        "lon": -171.1,
+        "wind_kt": 35,
+        "gust_kt": 45,
+        "motion": "ENE 3 kt"
+      }
+    },
+    "swpc": {
+      "url": "https://services.swpc.noaa.gov/text/3-day-forecast.txt",
+      "issued": "2026-12-11T12:30:00Z",
+      "max_kp": 3.67,
+      "dates_utc": [
+        "2026-12-12",
+        "2026-12-13"
+      ],
+      "r1_r2_pct": [
+        20,
+        15
+      ],
+      "r3plus_pct": [
+        1,
+        1
+      ],
+      "s1plus_pct": [
+        1,
+        1
+      ]
+    },
+    "swpc27": {
+      "url": "https://services.swpc.noaa.gov/text/27-day-outlook.txt",
+      "issued": "2026-12-07T03:44:00Z",
+      "date": "2026-12-25",
+      "kp": 5
+    },
+    "kikikuru": {
+      "url": "https://www.jma.go.jp/bosai/jmatile/data/risk/targetTimes.json",
+      "newest_returned_utc": "2026-12-11T05:20:00Z",
+      "status": "stale; no point assessment",
+      "snapshot_commit": "2345c0ee390e9b1bf3ec39782dc6dbbfc0f876d5",
+      "snapshot_target_date": "2026-12-07"
+    }
+  }
+}
