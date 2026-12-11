@@ -304,7 +304,10 @@ def parse_wra_kml(source, kind):
     if not placemarks and any(no_mark in name or
                               (kind == "river_level" and "目前無河川水位警戒" in name)
                               for name in folders):
-        return {**out, "status": "ready", "taipei_applicability": False}
+        # The provider's empty template carries no snapshot issue time.
+        # HTTP response time only proves retrieval, not warning coverage.
+        return {**out, "status": "unassessed",
+                "reason": "WRA no-warning template has no producer snapshot time"}
     if not placemarks:
         return {**out, "status": "unassessed", "reason": "no recognized no-alert marker or alerts"}
     for mark in placemarks:
