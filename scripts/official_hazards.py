@@ -326,7 +326,7 @@ def parse_wra_kml(source, kind):
             "reason": "WRA placemark does not establish current scoped warning validity"}
 
 
-def summarize(sources, as_of_utc, window_end_utc):
+def summarize(sources, as_of_utc, window_end_utc, *, report_start_utc=None):
     from ncdr_river_relay import SOURCE_KEY, positive_taipei_warnings
     now, end = _time(as_of_utc), _time(window_end_utc)
     if now is None or end is None:
@@ -352,7 +352,10 @@ def summarize(sources, as_of_utc, window_end_utc):
             cwa = fallback
     urban = parse_wra_kml(sources.get("wra/inundation_warning"), "urban_inundation")
     river = parse_wra_kml(sources.get("wra/river_level_warning"), "river_level")
-    relayed = positive_taipei_warnings(sources.get(SOURCE_KEY), now)
+    report = _time(report_start_utc)
+    relayed = positive_taipei_warnings(
+        sources.get(SOURCE_KEY), max(now, report) if report else now,
+        collection_as_of=now if report else None)
     if relayed:
         river = {**river, "primary_status": river["status"], "status": "caution",
                  "source": SOURCE_KEY, "warnings": relayed, "taipei_applicability": True,

@@ -42,13 +42,14 @@ def collect_wra_river_relay():
     return out
 
 
-def positive_taipei_warnings(source, as_of):
-    """Use the original collection clock; absent, stale or partial data are not an all-clear."""
+def positive_taipei_warnings(source, as_of, *, collection_as_of=None):
+    """Check positive evidence at its report time, keeping acquisition bounds separate."""
     if not isinstance(source, dict) or not source.get("ok") or source.get("url") != ACTIVE:
         return []
     try:
         fetched = clock(source["fetched_at_utc"])
-        if not -timedelta(minutes=5) <= fetched - as_of <= timedelta(hours=2):
+        acquisition_start = as_of if collection_as_of is None else collection_as_of
+        if not -timedelta(minutes=5) <= fetched - acquisition_start <= timedelta(hours=2):
             return []
         data = source["response"]
         feed, caps = data["feed_xml"].encode("utf-8"), data["caps"]
@@ -58,6 +59,12 @@ def positive_taipei_warnings(source, as_of):
         expected = set(summary["wra_urls"].values())
         if not summary["fresh"] or not 0 < len(expected) <= MAX_CAPS or set(caps) != expected:
             return []
+        review_time = as_of
+        if collection_as_of is not None:
+            # A late edition cannot assert what was known before its capture.
+            review_time = max(as_of, fetched)
+            if review_time - clock(summary["updated"]) > timedelta(hours=1):
+                return []
         messages = []
         for url in sorted(expected):
             payload = caps[url].encode("utf-8")
@@ -70,6 +77,9 @@ def positive_taipei_warnings(source, as_of):
             "source": SOURCE_KEY, "source_url": row["source_url"],
             "effective_utc": row["effective"].astimezone(timezone.utc).isoformat(),
             "valid_to_utc": row["expires"].astimezone(timezone.utc).isoformat(),
-        } for row in taipei_as_of(messages, as_of)]
+            **({"valid_at_utc": review_time.astimezone(timezone.utc).isoformat(),
+                "source_fetched_at_utc": fetched.astimezone(timezone.utc).isoformat()}
+               if collection_as_of is not None else {}),
+        } for row in taipei_as_of(messages, review_time)]
     except (AttributeError, KeyError, TypeError, ValueError, ParseError):
         return []

@@ -6,6 +6,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+from compute import compute_bundle
 from ncdr_river_relay import ACTIVE, SOURCE_KEY, collect_wra_river_relay, positive_taipei_warnings
 from official_hazards import summarize
 from qualify_ncdr_wra import clock, parse_cap
@@ -100,6 +101,51 @@ class TestRelay(unittest.TestCase):
         self.assertEqual(actual['status'], 'caution')
         self.assertEqual(actual['source'], SOURCE_KEY)
         self.assertEqual([w['level'] for w in actual['warnings']], ['三'])
+
+    def test_compute_and_render_relay_as_of_report_or_later_acquisition(self):
+        original = (self.raw, self.url)
+        cancel = qualification.TestHighWater().river(12, mode='Cancel', prior=self.alert['key'])
+        later_alert = qualification.TestHighWater().river(12)
+        other = qualification.TestHighWater().river(11, code='6500600')
+
+        def at(hm):
+            return clock(T + hm + ':00+08:00')
+
+        cases = (
+            # Name, collection start, capture, edition, feed timestamp, CAPs, alert count.
+            ('captured cancel', '11:50', '12:03', '12:10', '12:03', (original, cancel), 0),
+            ('reversed CAP order', '11:50', '12:03', '12:10', '12:03', (cancel, original), 0),
+            ('cancel in late capture', '11:40', '12:03', '11:55', '12:03', (original, cancel), 0),
+            ('cancel absent from capture', '11:50', '11:59', '12:10', '11:59', (original,), 1),
+            ('other city', '11:50', '12:03', '12:10', '12:03', (other,), 0),
+            ('capture too late for collection', '09:45', '12:03', '12:10', '12:03', (original,), 0),
+            ('producer aged out by edition', '11:50', '12:03', '12:10', '11:04', (original,), 0),
+            ('expires at edition', '13:45', '14:05', '14:15', '14:05', (original,), 0),
+            ('new after collection begins', '11:50', '12:09', '12:15', '12:09', (later_alert,), 1),
+            ('positive late capture', '11:50', '12:09', '12:05', '12:09', (original,), 1),
+        )
+        for case, begin, fetched, edition, updated, caps, count in cases:
+            with self.subTest(case=case):
+                self.now = at(fetched)
+                start = at(edition)
+                raw = {
+                    'cities': {}, 'quality': {}, 'target_date_jst': start.date().isoformat(),
+                    'collection_utc': at(begin).isoformat(),
+                    'window_start_utc': start.isoformat(),
+                    'window_end_utc': (start + timedelta(days=1)).isoformat(),
+                    'sources': {SOURCE_KEY: self.snapshot(*caps, stamp=at(updated))},
+                }
+                city = compute_bundle(raw)['official_hazards']['cities']['taipei']
+                river = city['river_level']
+                self.assertEqual(len(river['warnings']), count)
+                rendered = _tokki_floor({}, {}, city)
+                self.assertEqual('河川水位三級警戒（NCDR中継）' in rendered, bool(count))
+                self.assertNotIn('警報なし', rendered)
+                if count:
+                    row = river['warnings'][0]
+                    self.assertEqual(river['status'], 'caution')
+                    self.assertEqual(clock(row['valid_at_utc']), max(at(begin), self.now, start))
+                    self.assertEqual(clock(row['source_fetched_at_utc']), self.now)
 
     def test_fetches_only_safe_bounded_relay_and_never_archive(self):
         snap = self.snapshot((self.raw, self.url))

@@ -1242,7 +1242,8 @@ def compute_bundle(raw):
     sources = raw.get('sources', {})
     try:
         official_hazards = summarize_official_hazards(
-            sources, raw.get('collection_utc'), raw.get('window_end_utc'))
+            sources, raw.get('collection_utc'), raw.get('window_end_utc'),
+            report_start_utc=raw.get('window_start_utc'))
     except Exception as exc:
         # Official-source parsing must never break the numeric four-city
         # report.  Missing assessments are surfaced by validation below.
