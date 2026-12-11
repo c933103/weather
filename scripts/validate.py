@@ -12,6 +12,8 @@ on incompatible definitions must not pass as valid).
 """
 import datetime as dt
 
+from ifs_cyclone import stream_coverage
+
 STANDING_LIMITATIONS = [
     {'id': 'glofas_reach_validation',
      'text': 'GloFAS river reaches and return-period thresholds are unvalidated: no riverine flood flag is derived from GloFAS in either the bundle path or the fallback path.'},
@@ -164,14 +166,21 @@ def build_validation(raw, calculated):
     consistent = [a for a in retrieved if a.get('agreement') == 'consistent_with']
     screened = [a for a in retrieved if a.get('centre_identified')]
     ifs_tracks = watch.get('ifs_cyclone_tracks') or {}
-    ifs_status = {stream: (ifs_tracks.get(stream) or {}).get('status') or 'not_assessed'
-                  for stream in ('oper', 'enfo')}
+    ifs_status, ifs_coverage = stream_coverage(ifs_tracks)
+    ifs_notes = {
+        'incomplete': ' Independent IFS stream coverage incomplete (' +
+                      ', '.join(f'{stream}={status}' for stream, status in ifs_status.items()) + ').',
+        'mixed_cycles': ' The deterministic and ensemble streams are from different cycles.',
+        'unknown_cycles': ' Matching model cycles could not be verified.',
+    }
     if 'available' in ifs_status.values():
-        cyclone = _item('caution', 'Regional IFS medium-range BUFR model trajectories retrieved; agreement with official warning tracks and EC46 ensemble tracks remain unverified')
+        cyclone = _item('caution', 'Regional IFS medium-range BUFR model trajectories retrieved; agreement with official warning tracks and EC46 ensemble tracks remain unverified.'
+                        + ifs_notes.get(ifs_coverage, ''))
     elif not systems:
         if all(value == 'no_regional_tracks' for value in ifs_status.values()):
             cyclone = _item('caution', 'Both IFS medium-range BUFR streams decoded with no extracted regional tracks; '
-                            'this is a model screen, not official or EC46 verification')
+                            'this is a model screen, not official or EC46 verification.'
+                            + ifs_notes.get(ifs_coverage, ''))
         else:
             detail = ', '.join(f'{stream}={status}' for stream, status in ifs_status.items())
             cyclone = _item('missing', f'Independent IFS model track coverage incomplete ({detail}); '
