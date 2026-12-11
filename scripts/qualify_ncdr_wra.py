@@ -28,7 +28,16 @@ HIGH_WATER_FIXED = (
 ATOM = "{http://www.w3.org/2005/Atom}"
 CAP = "{urn:oasis:names:tc:emergency:cap:1.2}"
 MAX_BYTES = 2_000_000
-DISTRICTS = {f"630{i:02d}00" for i in range(1, 13)}
+# DGBAS / MOI administrative crosswalk (Taiwan_Geocode_103, Taipei).
+# Keep the issuing authority's caption separately; neither field wins a conflict.
+TAIPEI_DISTRICT_CODES = {
+    name: f"630{index:02d}00"
+    for index, name in enumerate(
+        ("松山區", "信義區", "大安區", "中山區", "中正區", "大同區",
+         "萬華區", "文山區", "南港區", "內湖區", "士林區", "北投區"), 1
+    )
+}
+DISTRICTS = set(TAIPEI_DISTRICT_CODES.values())
 EVENT = "profile:CAP-TWP:Event:1.0"
 SENDER = "ddmt01@wra.gov.tw"
 FIXED = [
@@ -111,7 +120,7 @@ def parse_cap(data, url, *, high_water=False):
         refs.add((identifier, issued))
     if mode in {"Update", "Cancel"} and not refs:
         raise ValueError("missing CAP lifecycle reference")
-    rows, recognized = [], False
+    rows, conflicts, recognized = [], [], False
     for info in root.findall(CAP + "info"):
         if (EVENT, event_code) not in named(info, "eventCode"):
             continue
@@ -124,22 +133,54 @@ def parse_cap(data, url, *, high_water=False):
         if end <= start or level not in levels:
             raise ValueError("invalid WRA validity interval or severity")
         for area in info.findall(CAP + "area"):
-            for key, code in named(area, "geocode"):
-                if key == "Taiwan_Geocode_103" and code in DISTRICTS:
-                    rows.append({"district": area.findtext(CAP + "areaDesc", ""), "geocode": code,
-                                 "level": level, "effective": start, "expires": end,
-                                 "meaning": ("river high-water warning" if high_water else
-                                             "conditional inundation warning"), "source_url": url})
+            caption = area.findtext(CAP + "areaDesc", "")
+            codes = {code for key, code in named(area, "geocode")
+                     if key == "Taiwan_Geocode_103" and code is not None}
+            if not high_water:
+                normalized = caption.strip().replace("台", "臺")
+                district = normalized.removeprefix("臺北市")
+                expected = TAIPEI_DISTRICT_CODES.get(district)
+                # This is a district product. A cross-city label, conflicting
+                # code or unknown Taipei scope cannot be counted as a positive
+                # for either district, nor as evidence of no warning.
+                if (expected or codes & DISTRICTS or normalized.startswith("臺北市")) and (
+                    not expected or codes != {expected}
+                ):
+                    conflicts.append({
+                        "district": caption, "geocodes": sorted(codes), "expected": expected,
+                        "effective": start, "expires": end, "source_url": url,
+                    })
+                    continue
+            for code in sorted(codes & DISTRICTS):
+                rows.append({"district": caption, "geocode": code, "level": level,
+                             "effective": start, "expires": end,
+                             "meaning": ("river high-water warning" if high_water else
+                                         "conditional inundation warning"), "source_url": url})
     if not recognized:
         raise ValueError(f"missing WRA {event_code} event code")
-    return {"key": (field("identifier"), sent), "type": mode, "refs": refs, "rows": rows}
+    return {"key": (field("identifier"), sent), "type": mode, "refs": refs,
+            "rows": rows, "district_conflicts": conflicts}
 
 
-def taipei_as_of(messages, as_of):
+def _taipei_current_items(messages, as_of, field):
     messages = {m["key"]: m for m in messages if m["key"][1] <= as_of}
     superseded = {k for m in messages.values() for k in m["refs"]}
     return [row for key, msg in sorted(messages.items()) if key not in superseded
-            for row in msg["rows"] if row["effective"] <= as_of < row["expires"]]
+            for row in msg.get(field, []) if row["effective"] <= as_of < row["expires"]]
+
+
+def taipei_as_of(messages, as_of):
+    return _taipei_current_items(messages, as_of, "rows")
+
+
+def taipei_flood_assessment(messages, as_of, *, complete_sample):
+    """Preserve verified positives without mistaking unresolved geography for no warning."""
+    rows = taipei_as_of(messages, as_of)
+    conflicts = _taipei_current_items(messages, as_of, "district_conflicts")
+    state = ("unassessed" if not complete_sample else
+             "unassessed_geography" if conflicts else
+             "taipei_warning_verified" if rows else "no_taipei_warning_in_sample")
+    return {"rows": rows, "district_conflicts": conflicts, "state": state}
 
 
 class NoRedirects(HTTPRedirectHandler):
@@ -215,10 +256,9 @@ def main():
     sampled_urls = active_urls[:12] if feeds["active"]["fresh"] else []
     with ThreadPoolExecutor(max_workers=4) as pool:
         active_messages = list(pool.map(fetch_cap, sampled_urls))
-    live_rows = taipei_as_of(active_messages, datetime.now(timezone.utc))
     complete_sample = len(sampled_urls) == len(active_urls) and feeds["active"]["fresh"]
-    live_state = ("unassessed" if not complete_sample else
-                  "taipei_warning_verified" if live_rows else "no_taipei_warning_in_sample")
+    live = taipei_flood_assessment(active_messages, datetime.now(timezone.utc),
+                                   complete_sample=complete_sample)
     # A quiet feed doesn't complete live positive qualification.
     result = {"feeds": {k: {**v, "wra_urls": list(v["wra_urls"].values())}
                         for k, v in feeds.items()},
@@ -226,8 +266,9 @@ def main():
               "historical_cancel_links_to_update": messages[-2]["key"] in messages[-1]["refs"],
               "active_wra_cap_link_count": len(active_urls),
               "active_wra_cap_validated_count": len(active_messages),
-              "active_feed_qualification": live_state,
-              "active_taipei_warned_district_codes": sorted({row["geocode"] for row in live_rows}),
+              "active_feed_qualification": live["state"],
+              "active_taipei_warned_district_codes": sorted({row["geocode"] for row in live["rows"]}),
+              "active_taipei_district_conflict_count": len(live["district_conflicts"]),
               "status": "runner_evidence_only", "forecast_reporting_enabled": False}
     if not result["historical_cancel_links_to_update"]:
         raise ValueError("historical cancellation reference changed")
