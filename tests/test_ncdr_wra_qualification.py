@@ -5,18 +5,22 @@ import unittest
 from xml.etree.ElementTree import ParseError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from qualify_ncdr_wra import ROOT, SENDER, clock, parse_atom, parse_cap, retry_delay, taipei_as_of
+from qualify_ncdr_wra import ROOT, SENDER, clock, parse_atom, parse_cap, retry_delay, taipei_as_of, taipei_flood_assessment
 
 PREFIX = "WRA_FloodWarn_202606041"
 T = "2026-06-04T"
 NS = "urn:oasis:names:tc:emergency:cap:1.2"
 
 
-def fixture(hour, *, mode="Alert", code="6300600", prior=None, scope="Public", event="Flood"):
+def fixture(hour, *, mode="Alert", code="6300600", prior=None, scope="Public", event="Flood", caption=None):
     identifier = f"{PREFIX}{hour - 10}0000_0000"
     url = f"{ROOT}/Capstorage/WRA/2026/Flood/{identifier}.cap"
     reference = (f"<references>{SENDER},{prior[0]},{prior[1].isoformat()}</references>"
                  if prior else "")
+    if caption is None:
+        caption = {"6300600": "臺北市大同區", "6300800": "臺北市文山區",
+                   "6300500": "臺北市中正區", "6300400": "臺北市中山區"
+                   }.get(code, "其他縣市")
     data = f"""<alert xmlns="{NS}"><identifier>{identifier}</identifier>
     <sender>{SENDER}</sender><sent>{T}{hour}:00:00+08:00</sent>
     <status>Actual</status><msgType>{mode}</msgType><scope>{scope}</scope>{reference}
@@ -24,7 +28,7 @@ def fixture(hour, *, mode="Alert", code="6300600", prior=None, scope="Public", e
     <value>{event}</value></eventCode><certainty>Observed</certainty>
     <effective>{T}{hour}:15:00+08:00</effective><expires>{T}{hour+3}:15:00+08:00</expires>
     <parameter><valueName>severity_level</valueName>
-    <value>二級警戒</value></parameter><area><areaDesc>臺北市大同區</areaDesc>
+    <value>二級警戒</value></parameter><area><areaDesc>{caption}</areaDesc>
     <geocode><valueName>Taiwan_Geocode_103</valueName><value>{code}</value></geocode>
     </area></info></alert>""".encode()
     return data, url
@@ -51,6 +55,48 @@ class TestNcdr(unittest.TestCase):
         row, = taipei_as_of(unordered, clock(T + "12:59:59+08:00"))
         self.assertEqual(row["effective"], clock(T + "12:15:00+08:00"))
         self.assertFalse(taipei_as_of(unordered, clock(T + "13:00:00+08:00")))
+
+    def test_crossed_district_code_is_unassessed_until_exact_cancel(self):
+        # Equivalent fields to the June 8 Taipei WRA pair: Zhongzheng text,
+        # Zhongshan code, exact public issuer reference on the cancellation.
+        ambiguous = parse_cap(*fixture(11, code="6300400", caption="臺北市中正區"))
+        clean = parse_cap(*fixture(12, code="6300800"))
+        cancel = parse_cap(*fixture(13, mode="Cancel", prior=ambiguous["key"],
+                                    code="6300400", caption="臺北市中正區"))
+        before = taipei_flood_assessment([cancel, clean, ambiguous], clock(T + "12:59:59+08:00"),
+                                         complete_sample=True)
+        self.assertEqual(before["state"], "unassessed_geography")
+        self.assertEqual([r["geocode"] for r in before["rows"]], ["6300800"])
+        self.assertEqual(before["district_conflicts"][0]["expected"], "6300500")
+        after = taipei_flood_assessment([cancel, clean, ambiguous], clock(T + "13:00:00+08:00"),
+                                        complete_sample=True)
+        self.assertEqual(after["state"], "taipei_warning_verified")
+        self.assertEqual([r["geocode"] for r in after["rows"]], ["6300800"])
+        self.assertFalse(after["district_conflicts"])
+
+    def test_geography_guard_is_not_an_exception_for_one_district(self):
+        for code, caption in (("6300500", "臺北市中山區"), ("6300800", "臺北市大同區"),
+                              ("1000212", "臺北市中正區"), ("6300600", "未知行政區")):
+            with self.subTest(code=code, caption=caption):
+                notice = parse_cap(*fixture(11, code=code, caption=caption))
+                self.assertFalse(notice["rows"])
+                self.assertEqual(len(notice["district_conflicts"]), 1)
+        for code, caption in (("6300500", "台北市中正區"), ("6300400", "中山區"),
+                              ("6300800", "臺北市文山區")):
+            with self.subTest(code=code, caption=caption):
+                notice = parse_cap(*fixture(11, code=code, caption=caption))
+                self.assertEqual(notice["rows"][0]["geocode"], code)
+                self.assertFalse(notice["district_conflicts"])
+
+    def test_unassessed_scope_cannot_become_an_all_clear(self):
+        notice = parse_cap(*fixture(11, code="6300400", caption="臺北市中正區"))
+        at = clock(T + "12:00:00+08:00")
+        self.assertEqual(taipei_flood_assessment([notice], at, complete_sample=True)["state"],
+                         "unassessed_geography")
+        self.assertEqual(taipei_flood_assessment([notice], at, complete_sample=False)["state"],
+                         "unassessed")
+        self.assertEqual(taipei_flood_assessment([], at, complete_sample=True)["state"],
+                         "no_taipei_warning_in_sample")
 
     def test_invalid_cap_and_outside_source(self):
         payload, url = fixture(11)
