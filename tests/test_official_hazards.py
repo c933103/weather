@@ -117,8 +117,8 @@ var WarnContent = {'W26': {'C': {'title': '大雨特報',
         </Placemark></Folder></kml>"""
         urban = parse_wra_kml(source(none), 'urban_inundation')
         river_state = parse_wra_kml(source(river), 'river_level')
-        self.assertEqual(urban['status'], 'ready')
-        self.assertFalse(urban['taipei_applicability'])
+        self.assertEqual(urban['status'], 'unassessed')
+        self.assertIsNone(urban['taipei_applicability'])
         self.assertEqual(river_state['warnings'][0]['level'], '二')
         self.assertTrue(river_state['taipei_applicability'])
 
@@ -127,13 +127,25 @@ var WarnContent = {'W26': {'C': {'title': '大雨特報',
         <Link><href>https://example.org/a.kml</href></Link></NetworkLink></kml>"""
         self.assertEqual(parse_wra_kml(source(network_only), 'river_level')['status'], 'unassessed')
 
+    def test_fresh_transport_does_not_date_wra_negative_snapshot(self):
+        for kind, label in (('urban_inundation', '目前無淹水警示'),
+                            ('river_level', '目前無水位警示')):
+            with self.subTest(kind=kind):
+                snapshot = source(f'<kml><Folder><name>{label}</name></Folder></kml>')
+                snapshot['fetched_at_utc'] = NOW.isoformat()
+                snapshot['last_modified_header'] = 'Wed, 22 Sep 2021 06:00:38 GMT'
+                result = parse_wra_kml(snapshot, kind)
+                self.assertEqual(result['status'], 'unassessed')
+                self.assertIsNone(result['taipei_applicability'])
+                self.assertIn('producer snapshot time', result['reason'])
+
     def test_summary_separates_wra_urban_and_river(self):
         sources = {
             'wra/inundation_warning': source('<kml><Folder><name>目前無淹水警示</name></Folder></kml>'),
             'wra/river_level_warning': source('<kml><Folder><name>目前無水位警示</name></Folder></kml>')}
         got = summarize(sources, NOW.isoformat(), END.isoformat())
-        self.assertEqual(got['regional']['wra_urban_inundation']['status'], 'ready')
-        self.assertEqual(got['regional']['wra_river_level']['status'], 'ready')
+        self.assertEqual(got['regional']['wra_urban_inundation']['status'], 'unassessed')
+        self.assertEqual(got['regional']['wra_river_level']['status'], 'unassessed')
         self.assertEqual(got['cities']['taipei']['status'], 'missing')
 
 

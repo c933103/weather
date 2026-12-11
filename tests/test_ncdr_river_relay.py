@@ -68,9 +68,21 @@ class TestRelay(unittest.TestCase):
 
     def test_uses_unmodified_primary_when_ready(self):
         relay = self.snapshot((self.raw, self.url))
+        primary = {'ok': True, 'response': '<kml><Placemark><name>臺北市 河川水位二級警戒</name></Placemark></kml>'}
+        river = self.summary(relay, primary)['cities']['taipei']['river_level']
+        self.assertEqual(river['status'], 'ready')
+        self.assertEqual([w['level'] for w in river['warnings']], ['二'])
+        self.assertNotIn('source', river)
+
+    def test_undated_empty_primary_does_not_mask_fresh_relay_positive(self):
         primary = {'ok': True, 'response': '<kml><Folder><name>目前無水位警示</name></Folder></kml>'}
-        self.assertEqual(self.summary(relay, primary)['cities']['taipei']['river_level'],
-                         {'status': 'ready', 'warnings': []})
+        no_relay = self.summary(self.snapshot(), primary)['cities']['taipei']['river_level']
+        self.assertEqual(no_relay, {'status': 'unassessed', 'warnings': []})
+        relay = self.snapshot((self.raw, self.url))
+        actual = self.summary(relay, primary)['cities']['taipei']['river_level']
+        self.assertEqual(actual['status'], 'caution')
+        self.assertEqual(actual['source'], SOURCE_KEY)
+        self.assertEqual([w['level'] for w in actual['warnings']], ['三'])
 
     def test_fetches_only_safe_bounded_relay_and_never_archive(self):
         snap = self.snapshot((self.raw, self.url))
