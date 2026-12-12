@@ -1,0 +1,82 @@
+[
+  {
+    "inventory_url": "https://data.ecmwf.int/forecasts/20261211/06z/ifs/0p25/oper/",
+    "listed_href": true,
+    "inventory_status": 200,
+    "inventory_observed_date": "Sat, 12 Dec 2026 00:30:31 GMT",
+    "inventory_sha256": "240fa1ed6ebcc1492e8f411025a4324e14183f2038c4e216249aa6bd0670c8ef",
+    "sibling_grib_indexes": 49,
+    "object_url": "https://data.ecmwf.int/forecasts/20261211/06z/ifs/0p25/oper/20261211060000-144h-oper-tf.bufr"
+  },
+  {
+    "inventory_url": "https://data.ecmwf.int/forecasts/20261211/06z/ifs/0p25/enfo/",
+    "listed_href": true,
+    "inventory_status": 200,
+    "inventory_observed_date": "Sat, 12 Dec 2026 00:30:31 GMT",
+    "inventory_sha256": "b77ce8d7d462c5f142549ee588cce3c6393b54e867d74f40f51c6bef198c25dd",
+    "sibling_grib_indexes": 49,
+    "object_url": "https://data.ecmwf.int/forecasts/20261211/06z/ifs/0p25/enfo/20261211060000-144h-enfo-tf.bufr"
+  },
+  {
+    "inventory_url": "https://data.ecmwf.int/forecasts/20261211/12z/ifs/0p25/oper/",
+    "listed_href": true,
+    "inventory_status": 200,
+    "inventory_observed_date": "Sat, 12 Dec 2026 00:30:31 GMT",
+    "inventory_sha256": "ed54962ebcd415990919393ac2b3e4a0a5538f96af0c519847f209dfb86af7fb",
+    "sibling_grib_indexes": 85,
+    "object_url": "https://data.ecmwf.int/forecasts/20261211/12z/ifs/0p25/oper/20261211120000-360h-oper-tf.bufr"
+  },
+  {
+    "inventory_url": "https://data.ecmwf.int/forecasts/20261211/12z/ifs/0p25/enfo/",
+    "listed_href": true,
+    "inventory_status": 200,
+    "inventory_observed_date": "Sat, 12 Dec 2026 00:30:31 GMT",
+    "inventory_sha256": "0845f294c0fce950ef716f637250225efc2fe3cd2444492cd30b22fc6b437f6d",
+    "sibling_grib_indexes": 85,
+    "object_url": "https://data.ecmwf.int/forecasts/20261211/12z/ifs/0p25/enfo/20261211120000-360h-enfo-tf.bufr"
+  },
+  {
+    "inventory_url": "https://data.ecmwf.int/forecasts/20261211/18z/ifs/0p25/oper/",
+    "listed_href": true,
+    "inventory_status": 200,
+    "inventory_observed_date": "Sat, 12 Dec 2026 00:30:31 GMT",
+    "inventory_sha256": "19ecce28e0a12aa6abd6e03d4e6113fa5ba0713a53d89f752f2a7047fe3b9d9d",
+    "sibling_grib_indexes": 49,
+    "object_url": "https://data.ecmwf.int/forecasts/20261211/18z/ifs/0p25/oper/20261211180000-144h-oper-tf.bufr",
+    "object_status": 200,
+    "object_observed_date": "Sat, 12 Dec 2026 00:30:53 GMT"
+  },
+  {
+    "inventory_url": "https://data.ecmwf.int/forecasts/20261211/18z/ifs/0p25/enfo/",
+    "listed_href": true,
+    "inventory_status": 200,
+    "inventory_observed_date": "Sat, 12 Dec 2026 00:30:31 GMT",
+    "inventory_sha256": "3f4ad4d1c24a7c2eb76a25bde046683da6215e9fe5f0a8149922c7b3c67bdd50",
+    "sibling_grib_indexes": 0,
+    "object_url": "https://data.ecmwf.int/forecasts/20261211/18z/ifs/0p25/enfo/20261211180000-144h-enfo-tf.bufr",
+    "object_status": 200,
+    "object_observed_date": "Sat, 12 Dec 2026 00:30:53 GMT"
+  },
+  {
+    "inventory_url": "https://data.ecmwf.int/forecasts/20261212/00z/ifs/0p25/oper/",
+    "listed_href": false,
+    "inventory_status": 404,
+    "inventory_observed_date": "Sat, 12 Dec 2026 00:30:31 GMT",
+    "inventory_sha256": "c643f820969a29235bae1ebabb198515e3ccf98cfb63b95f3a20ea73215aa572",
+    "sibling_grib_indexes": 0,
+    "object_url": "https://data.ecmwf.int/forecasts/20261212/00z/ifs/0p25/oper/20261212000000-360h-oper-tf.bufr",
+    "object_status": 404,
+    "object_observed_date": "Sat, 12 Dec 2026 00:30:53 GMT"
+  },
+  {
+    "inventory_url": "https://data.ecmwf.int/forecasts/20261212/00z/ifs/0p25/enfo/",
+    "listed_href": false,
+    "inventory_status": 404,
+    "inventory_observed_date": "Sat, 12 Dec 2026 00:30:31 GMT",
+    "inventory_sha256": "3533c13efb933ea799760d8e9a1ad42b89a12817901572217e06e16277732522",
+    "sibling_grib_indexes": 0,
+    "object_url": "https://data.ecmwf.int/forecasts/20261212/00z/ifs/0p25/enfo/20261212000000-360h-enfo-tf.bufr",
+    "object_status": 404,
+    "object_observed_date": "Sat, 12 Dec 2026 00:30:53 GMT"
+  }
+]
