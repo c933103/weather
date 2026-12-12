@@ -84,9 +84,10 @@ def prepare(output):
     for file in (official_path, chart_official_path, chart_official_path.with_suffix('.svg')):
         file.unlink(missing_ok=True)
     try:
-        from official_outlook import normalize, render as render_official
+        from official_outlook import normalize, attach_chart_annotations, render as render_official
         outlook = raw.get('official_outlook') or normalize(
             raw.get('sources', {}), raw['target_date_jst'], raw['collection_utc'])
+        attach_chart_annotations(outlook, raw, calculated)
         official_path.write_text(json.dumps(outlook, ensure_ascii=False, allow_nan=False), encoding='utf-8')
         products['official_outlook'] = file_entry(official_path)
         products['chart_official_coverage'] = render_official(outlook, chart_official_path)

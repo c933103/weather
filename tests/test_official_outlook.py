@@ -12,7 +12,8 @@ import unittest
 from PIL import Image
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 from official_outlook import (JMA_ISSUED, normalize, build_plot_data,
-    parse_jma_issued, parse_jma_guidance, collect_hko_graphic, render, UTC)
+    parse_jma_issued, parse_jma_guidance, collect_hko_graphic, render, UTC,
+    official_weather, attach_chart_annotations)
 from read_bundle import report_product_entries, verify_report_product
 
 NOW=dt.datetime(2026,12,9,20,tzinfo=UTC)
@@ -96,6 +97,41 @@ class OfficialOutlookTests(unittest.TestCase):
         self.assertEqual([r['plot_x'] for r in p],[r['x'] for r in p])
         self.assertNotEqual(lows[2]['group'],lows[3]['group'])
 
+
+    def test_official_weather_and_reference_provenance(self):
+        hk={'ok':True,'response':{'updateTime':'2026-12-09T17:00:00+08:00',
+            'weatherForecast':[{'forecastDate':'20261210','ForecastIcon':92,
+                                'forecastWeather':'Sunny intervals. Cool.','PSR':'Low'}]}}
+        jm={'ok':True,'response':[
+            {'reportDatetime':'2026-12-09T17:00:00+09:00','timeSeries':[{
+                'timeDefines':['2026-12-10T00:00:00+09:00'],
+                'areas':[{'area':{'code':'130010'},'weatherCodes':['203'],'reliabilities':['B']}]}]},
+            {'reportDatetime':'2026-12-10T05:00:00+09:00','timeSeries':[{
+                'timeDefines':['2026-12-10T05:00:00+09:00'],
+                'areas':[{'area':{'code':'130010'},'weatherCodes':['200']}]}]}]}
+        h=official_weather(hk,DAY,NOW,'hko')
+        j=official_weather(jm,DAY,NOW,'jma')
+        self.assertEqual(h[DAY]['emoji'],'🌤')
+        self.assertEqual(h[DAY]['psr'],'Low')
+        self.assertEqual(j[DAY]['emoji'],'☁')
+        self.assertEqual(j[DAY]['reliability'],'B')
+        sources={'hko/forecast':hk,'jma/tokyo_forecast':jm}
+        o=normalize(sources,DAY,NOW.isoformat())
+        raw={'target_date_jst':DAY,'collection_utc':NOW.isoformat(),'sources':sources}
+        calc={'target_date_jst':DAY,'collection_utc':NOW.isoformat(),'chart_confidence':{
+            'Hong Kong':{DAY:{'grade':'高','basis':'ensemble_spread','members':51}}}}
+        rows=attach_chart_annotations(o,raw,calc)
+        self.assertEqual(len(rows),28)
+        self.assertEqual(rows[0]['weather_source'],'JMA')
+        self.assertEqual(rows[0]['jma_reliability'],'B')
+        self.assertIsNone(rows[0]['confidence_grade'])
+        self.assertEqual(rows[14]['weather_source'],'HKO')
+        self.assertEqual(rows[14]['confidence_grade'],'高')
+        self.assertIn('reference only',rows[14]['confidence_source'])
+        self.assertIsNone(rows[15]['confidence_grade'])
+        calc['collection_utc']='wrong edition'
+        self.assertIsNone(attach_chart_annotations(o,raw,calc)[14]['confidence_grade'])
+
     def test_official_product_manifest_optional_and_checksum_bound(self):
         self.assertEqual(list(report_product_entries({'chart_official_ready':False})),[])
         data=json.dumps(normalize({},DAY,NOW.isoformat())).encode()
@@ -106,7 +142,11 @@ class OfficialOutlookTests(unittest.TestCase):
             verify_report_product('official_outlook',e,lambda _:data+b' ')
 
     def test_render_official_png_svg(self):
-        o=normalize({'jma/tokyo_twoweek_issued':issued()},DAY,NOW.isoformat())
+        o=normalize({'jma/tokyo_twoweek_issued':issued(),
+                     'jma/takamatsu_twoweek_issued':issued('47891')},DAY,NOW.isoformat())
+        self.assertTrue(o['jma']['takamatsu']['daily'])
+        self.assertTrue(o['jma']['takamatsu']['plot_5day'])
+        self.assertEqual({r['station'] for r in build_plot_data(o)},{'東京（JMA）'})
         with tempfile.TemporaryDirectory() as t:
             p=Path(t)/'chart_official.png'
             cov=render(o,p)
@@ -118,5 +158,7 @@ class OfficialOutlookTests(unittest.TestCase):
             svg=p.with_suffix('.svg').read_text(encoding='utf-8')
             self.assertIn('14日間気温予報',svg)
             self.assertIn('5日平均',svg)
+            self.assertNotIn('高松',svg)
+            self.assertEqual(cov['stations'],['東京（JMA）'])
 
 if __name__=='__main__': unittest.main()
