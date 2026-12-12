@@ -300,23 +300,33 @@ def collect_tracks(now, stream):
     attempts = []
     selected = None
     decoded = None
+    first_empty = None
+    rate_limited = None
     for hours_back in (0, 6, 12, 18):
         cycle = base - dt.timedelta(hours=hours_back)
-        empty = None
         for origin in ORIGINS:
             attempt, payload = _read_product(f'{origin}/{product_path(cycle, stream)}', cycle, stream)
             attempts.append(attempt)
             if payload is not None:
                 selected, decoded = attempt, payload
                 break
-            if attempt['status'] == 'empty' and empty is None:
-                empty = attempt
             if attempt['status'] == 'decoder_unavailable':
                 selected = attempt
                 break
-        if selected is not None or empty is not None:
-            selected = selected or empty
+            if attempt['status'] == 'empty' and first_empty is None:
+                first_empty = attempt
+            if attempt['http_status'] == 429:
+                rate_limited = attempt
+            if first_empty is not None and rate_limited is not None:
+                # Do not extend an empty-response search past a provider limit.
+                selected = rate_limited
+                break
+        if selected is not None:
             break
+    if selected is None:
+        # Zero bytes are not a decoded all-clear. Prefer any validated prior
+        # cycle within the original bound, while retaining empty attempts.
+        selected = first_empty
     if selected is None:
         # A missing object cannot explain a different host/cycle failing to answer.
         priority = {'malformed': 2, 'unavailable': 1, 'unpublished': 0}
