@@ -361,12 +361,172 @@ def parse_jma_guidance(source, target, collected, station):
          and entries[(day,'high')]['value']<entries[(day,'low')]['value']}
     return [v for (day,_),v in sorted(entries.items()) if day not in bad],init.isoformat()
 
+# Weather icons are categorical summaries of issued official codes, using
+# the same open emoji assets as the model charts (not provider artwork).
+HKO_ICON = {
+    50:'☀', 51:'🌤', 52:'🌤', 53:'🌦', 54:'🌦',
+    60:'☁', 61:'☁', 62:'🌧', 63:'🌧', 64:'🌧', 65:'⛈',
+    83:'🌫', 84:'🌫', 85:'🌫',
+}
+JMA_ICON = {
+    **dict.fromkeys((100,), '☀'),
+    **dict.fromkeys((101,110,111,132), '🌤'),
+    **dict.fromkeys((102,103,112,113,114,120,121,122,126,127,128,129), '🌦'),
+    **dict.fromkeys((104,105,106,107,115,116,117,118,124,160,170,181), '❄'),
+    **dict.fromkeys((119,123,125,208,240), '⛈'),
+    **dict.fromkeys((130,131,209), '🌫'),
+    **dict.fromkeys((200,), '☁'),
+    **dict.fromkeys((201,210,211), '⛅'),
+    **dict.fromkeys((202,203,212,213,214,300,301,302,308,311,313), '🌧'),
+    **dict.fromkeys((204,205,206,207,215,216,217,218,260,270,281,303,304,309,314,315,316,317,340,361,371,400,401,402,403,406,407,409,411,413,414,420,421,422,423,425,426,427,450), '❄'),
+}
+
+def official_weather(source, target, collected, agency):
+    """Date-bound issued daily weather; JMA reliability means rain/no rain.
+    Do not infer a temperature-confidence grade from PSR or JMA A/B/C.
+    """
+    result = {}
+    if not source.get('ok'):
+        return result
+    doc = source.get('response')
+    dates = set(day_list(target))
+    if agency == 'hko' and isinstance(doc, dict):
+        try:
+            issue = timestamp(doc['updateTime'])
+        except (KeyError, TypeError, ValueError):
+            return result
+        if not good_age(issue, collected):
+            return result
+        for row in doc.get('weatherForecast', []):
+            try:
+                day = dt.datetime.strptime(row['forecastDate'],'%Y%m%d').date().isoformat()
+                code = int(row['ForecastIcon'])
+            except (KeyError, TypeError, ValueError):
+                continue
+            if day not in dates:
+                continue
+            weather = str(row.get('forecastWeather',''))
+            emoji = HKO_ICON.get(code)
+            # HKO also uses icons such as "cool", "windy" or "dry".
+            # Those do not identify sky/precipitation; use explicit issued
+            # weather text instead, never invent a sky state from temperature.
+            if not emoji:
+                s = weather.lower()
+                if 'thunder' in s: emoji = '⛈'
+                elif 'snow' in s: emoji = '❄'
+                elif 'rain' in s or 'shower' in s: emoji = '🌧'
+                elif 'sunny intervals' in s or 'sunny periods' in s or 'bright periods' in s: emoji = '🌤'
+                elif 'sunny' in s: emoji = '☀'
+                elif 'cloudy' in s or 'overcast' in s: emoji = '☁'
+                elif 'fog' in s or 'mist' in s: emoji = '🌫'
+            result[day] = {'emoji':emoji,'code':code,'text':weather,
+                'source':'HKO','issued_at_utc':issue.isoformat(),
+                'psr':row.get('PSR')}
+        return result
+    if agency != 'jma' or not isinstance(doc, list):
+        return result
+    for product in doc:
+        try:
+            issue=timestamp(product['reportDatetime'])
+        except (KeyError,TypeError,ValueError):
+            continue
+        if not good_age(issue,collected):
+            continue
+        stamp=issue.isoformat()
+        for series in product.get('timeSeries',[]):
+            for area in series.get('areas',[]):
+                if str(area.get('area',{}).get('code'))!='130010':
+                    continue
+                codes=area.get('weatherCodes',[])
+                reliabilities=area.get('reliabilities',[])
+                weathers=area.get('weathers',[])
+                for i,t in enumerate(series.get('timeDefines',[])):
+                    try:
+                        day=timestamp(t).astimezone(JST).date().isoformat()
+                    except (TypeError,ValueError):
+                        continue
+                    if day not in dates:
+                        continue
+                    cell=result.setdefault(day,{})
+                    if i<len(codes):
+                        try:
+                            code=int(codes[i])
+                        except (TypeError,ValueError):
+                            code=None
+                        emoji=JMA_ICON.get(code)
+                        if emoji and stamp>=cell.get('issued_at_utc',''):
+                            cell.update(emoji=emoji,code=code,
+                                        text=weathers[i] if i<len(weathers) else None,
+                                        source='JMA',issued_at_utc=stamp)
+                    if (i<len(reliabilities) and reliabilities[i] in ('A','B','C')
+                            and stamp>=cell.get('reliability_issued_at_utc','')):
+                        cell.update(reliability=reliabilities[i],
+                                    reliability_issued_at_utc=stamp,
+                                    reliability_basis='JMA precipitation occurrence')
+    return result
+
+
+def attach_chart_annotations(outlook, raw, calculated):
+    """Bind official weather and the separate common IFS reference to this
+    exact edition. IFS reference grades are not official forecast confidence.
+    The IFS weather fallback is visibly starred; unsupported days stay —.
+    """
+    from chart_data import EMOJI_ASSETS, SITES, daily_icon, get_hourly
+    target=outlook['target_date_jst']
+    collected=timestamp(outlook['collected_at_utc'])
+    sources=raw.get('sources',{})
+    official={
+        '香港（HKO）':official_weather(sources.get('hko/forecast',{}),target,collected,'hko'),
+        '東京（JMA）':official_weather(sources.get('jma/tokyo_forecast',{}),target,collected,'jma'),
+    }
+    # Older recovery bundles can carry the normalized records separately.
+    for label, existing in (('香港（HKO）',outlook['hko'].get('weather',{})),
+                            ('東京（JMA）',outlook['jma']['tokyo'].get('weather',{}))):
+        if not official[label]:
+            official[label]=existing
+    same_edition=(raw.get('target_date_jst')==target and
+                  raw.get('collection_utc')==outlook['collected_at_utc'] and
+                  calculated.get('target_date_jst')==target and
+                  calculated.get('collection_utc')==outlook['collected_at_utc'] and
+                  not raw.get('synthetic') and not raw.get('test_fixture'))
+    grades=calculated.get('chart_confidence',{}) if same_edition else {}
+    rows=[]
+    for station,city in (('東京（JMA）','Tokyo Minato Ward'),('香港（HKO）','Hong Kong')):
+        row=(raw.get('cities') or {}).get(city,{}) if same_edition else {}
+        # Same checked series used by the model chart, not a live later edition.
+        try:
+            get_hourly(raw,city)
+            model_ready=same_edition and bool(row)
+        except (ValueError,TypeError,KeyError):
+            model_ready=False
+        for i,day in enumerate(outlook['dates']):
+            actual=official[station].get(day,{})
+            emoji=actual.get('emoji')
+            source=actual.get('source') if emoji in EMOJI_ASSETS else None
+            if not source and model_ready:
+                emoji=daily_icon(row,dt.date.fromisoformat(day),SITES[city][1])
+                if emoji in EMOJI_ASSETS: source='IFS'
+            grade_rec=grades.get(city,{}).get(day,{})
+            grade=grade_rec.get('grade') if grade_rec.get('basis')=='ensemble_spread' else None
+            if grade not in ('高','中','低'): grade=None
+            rows.append({'station':station,'date':day,'day_index':i,
+                         'emoji':emoji if source else None,
+                         'asset':EMOJI_ASSETS.get(emoji) if source else None,
+                         'weather_source':source,'official_weather':actual,
+                         'confidence_grade':grade,
+                         'confidence_source':'IFS ensemble daily high spread (reference only)' if grade else None,
+                         'confidence_evidence':grade_rec if grade else None,
+                         'jma_reliability':actual.get('reliability') if station=='東京（JMA）' else None})
+    outlook['chart_annotations']=rows
+    return rows
+
 def normalize(sources, target, collection):
     collected=timestamp(collection)
     out={'schema':'east_asia_official_temperature_outlook_v1','target_date_jst':target,
          'collected_at_utc':collection,'dates':day_list(target),
          'hko':{'source_page':HKO_PAGE,'source_terms':HKO_TERMS,
             'station':'香港天文台','daily':parse_hko_daily(sources.get('hko/forecast',{}),target,collected),
+            'weather':official_weather(sources.get('hko/forecast',{}),target,collected,'hko'),
             'extended_graphics':{}},
          'jma':{},'limitations':[]}
     for k in ('max','min'):
@@ -397,6 +557,7 @@ def normalize(sources, target, collection):
         out['jma'][key]={'station':label,'station_code':station,'daily':daily,
                         'guidance_5day':guidance,'issued_5day':issued_tail,'plot_5day':tail,
                         'guidance_initial_date':init,'source_page':JMA_PAGE,
+                        'weather':official_weather(src,target,collected,'jma') if key=='tokyo' else {},
                         'issued_source':JMA_ISSUED.format(station=station),
                         'product_updated_at_utc':updated,
                         'guidance_page':JMA_GUIDANCE_PAGE,
@@ -435,7 +596,10 @@ def render(outlook, output):
     # Independent optional product: no effect on the two existing model charts.
     with tempfile.TemporaryDirectory(prefix='official-outlook-') as tmp:
         path=Path(tmp)/'data.json'
-        path.write_text(json.dumps({'dates':outlook['dates'],'points':data,'outlook':outlook},ensure_ascii=False,allow_nan=False),encoding='utf-8')
+        annotations=outlook.get('chart_annotations')
+        if annotations is None:
+            annotations=attach_chart_annotations(outlook,{}, {})
+        path.write_text(json.dumps({'dates':outlook['dates'],'points':data,'outlook':outlook,'annotations':annotations},ensure_ascii=False,allow_nan=False),encoding='utf-8')
         proc=subprocess.run([os.environ.get('WEATHER_RSCRIPT','Rscript'),str(Path(__file__).with_name('render_official_outlook.R')),str(path),str(output)],capture_output=True,text=True,timeout=120)
         if proc.returncode:
             raise RuntimeError('official outlook R renderer: '+(proc.stderr or proc.stdout)[-1000:])
@@ -446,6 +610,10 @@ def render(outlook, output):
         raise ValueError('missing official chart SVG')
     return {'points':len(data),'stations':sorted(set(r['station'] for r in data)),
             'hko_daily_points':len(outlook['hko']['daily']),
+            'annotation_counts':{'official_weather':sum(r['weather_source'] in ('HKO','JMA') for r in annotations),
+                                 'ifs_weather_reference':sum(r['weather_source']=='IFS' for r in annotations),
+                                 'ifs_confidence_reference':sum(r['confidence_grade'] is not None for r in annotations),
+                                 'jma_precipitation_reliability':sum(r['jma_reliability'] is not None for r in annotations)},
             'hko_extended_ready':outlook['hko']['extended_ready'],
             'jma_guidance_ready':{k:r['guidance_ready'] for k,r in outlook['jma'].items()},
             'jma_official_week2_ready':{k:r['official_week2_ready'] for k,r in outlook['jma'].items()}}

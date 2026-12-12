@@ -1,13 +1,16 @@
 #!/usr/bin/env Rscript
 # Match the IFS/AIFS single-panel temperature chart. No mixing of windows.
 suppressPackageStartupMessages({
-  library(ggplot2); library(jsonlite); library(grid); library(ragg); library(svglite)
+  library(ggplot2); library(jsonlite); library(grid); library(ragg); library(svglite); library(png)
 })
 args <- commandArgs(trailingOnly=TRUE)
 script_arg <- grep('^--file=', commandArgs(trailingOnly=FALSE), value=TRUE)
-source(file.path(dirname(sub('^--file=', '', script_arg[1])), 'chart_curve.R'))
+script_dir <- dirname(sub('^--file=', '', script_arg[1]))
+source(file.path(script_dir, 'chart_curve.R'))
+assets_dir <- file.path(script_dir,'assets','emoji')
 d <- fromJSON(args[1], simplifyDataFrame=TRUE)
 p <- as.data.frame(d$points)
+a <- as.data.frame(d$annotations)
 stations <- c("東京（JMA）", "香港（HKO）")
 colors <- setNames(c("#1F77B4", "#FF7F0E"), stations)
 FONT <- "Noto Sans CJK JP"
@@ -115,8 +118,9 @@ g <- ggplot() +
         legend.key=element_blank(),legend.text=element_text(size=10.5),
         legend.spacing.x=unit(.22,"cm"),plot.margin=margin(2,2,0,0))
 
-# The bottom rows identify the official averaging method, not invented
-# weather icons or IFS ensemble confidence. Missing values remain blank.
+# Bottom rows match the model charts. Native weather first; starred IFS
+# weather reference on missing dates. IFS grades are labelled as a reference,
+# with native JMA precipitation reliability separately in parentheses.
 W <- 20; H <- 7.2
 PANEL <- list(x=.125*W,y=.27*H,w=.845*W,h=.60*H)
 row_y <- c(.16,.105)*H
@@ -136,19 +140,33 @@ draw <- function() {
     station <- stations[i]
     txt(station,.024*W,row_y[i],12,fontface="bold",col=colors[station])
     for (j in 0:(n_days-1)) {
-      a <- p[p$station==station & p$day_index==j,,drop=FALSE]
-      if (!nrow(a)) next
-      methods <- unique(as.character(a$method))
-      label <- if(length(methods)!=1) "混在" else
-        switch(methods,daily="日別",official_5day="5日平均",guidance_5day="5日ガイダンス")
-      if(!all(c("high","low") %in% a$kind)) label <- paste0(label,"・一部")
+      cell <- a[a$station==station & a$day_index==j,,drop=FALSE]
+      if (!nrow(cell)) next
+      get <- function(name) {
+        v <- cell[[name]]
+        if (is.null(v) || !length(v) || is.na(v[1])) "" else as.character(v[1])
+      }
       cx <- PANEL$x+PANEL$w*(j-xlim[1])/diff(xlim)
-      grid.text(label,x=unit(cx,"in"),y=unit(row_y[i],"in"),
-                gp=gpar(fontfamily=FONT,fontsize=9.5,col=colors[station]))
+      asset <- get("asset")
+      weather_ref <- get("weather_source")=="IFS"
+      grade <- get("confidence_grade")
+      if (!nzchar(grade)) grade <- "―"
+      rel <- get("jma_reliability")
+      if (nzchar(asset) && file.exists(file.path(assets_dir,paste0(asset,".png")))) {
+        img <- readPNG(file.path(assets_dir,paste0(asset,".png")))
+        h_in <- 46/170
+        grid.raster(img,x=unit(cx-.145,"in"),y=unit(row_y[i],"in"),
+                    width=unit(h_in*dim(img)[2]/dim(img)[1],"in"),height=unit(h_in,"in"))
+        if (weather_ref) txt("*",cx-.015,row_y[i]+.075,8,col="#555555")
+      } else {
+        txt("―",cx-.19,row_y[i],10)
+      }
+      label <- paste0("/",grade,if(nzchar(rel)) paste0("(",rel,")") else "")
+      txt(label,cx+.03,row_y[i],10,col="#333333")
     }
   }
-  txt("出典：香港天文台9日予報・気象庁週間／2週間気温予報（東京は代表観測点、港区格子点とは異なる）。5日平均は単日の極値ではない。",PANEL$x,.045*H,9.6,col="#444444")
-  txt("香港14日確率予報は原図参照： https://www.hko.gov.hk/en/probfcst/tempfcst.htm　空白＝有効な数値なし。日別と5日平均の間は接続しない。",PANEL$x,.018*H,9.6,col="#444444")
+  txt("天気：香港天文台・気象庁（東京地方）、*＝IFS参考。高/中/低＝IFS日最高気温のアンサンブル拡散（公式予報の信頼度ではない）。(A/B/C)＝気象庁の降水信頼度。",PANEL$x,.050*H,9.1,col="#444444")
+  txt("気温：香港天文台・気象庁（東京代表地点）。5日平均は単日の極値ではない。香港14日確率原図：www.hko.gov.hk/en/probfcst/tempfcst.htm　空白/―＝未取得・未評価。",PANEL$x,.022*H,9.1,col="#444444")
 }
 agg_png(args[2],width=W,height=H,units="in",res=170,background="white")
 draw(); dev.off()
