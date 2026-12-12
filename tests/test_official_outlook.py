@@ -106,7 +106,11 @@ class OfficialOutlookTests(unittest.TestCase):
             verify_report_product('official_outlook',e,lambda _:data+b' ')
 
     def test_render_official_png_svg(self):
-        o=normalize({'jma/tokyo_twoweek_issued':issued()},DAY,NOW.isoformat())
+        o=normalize({'jma/tokyo_twoweek_issued':issued(),
+                     'jma/takamatsu_twoweek_issued':issued('47891')},DAY,NOW.isoformat())
+        self.assertTrue(o['jma']['takamatsu']['daily'])
+        self.assertTrue(o['jma']['takamatsu']['plot_5day'])
+        self.assertEqual({r['station'] for r in build_plot_data(o)},{'東京（JMA）'})
         with tempfile.TemporaryDirectory() as t:
             p=Path(t)/'chart_official.png'
             cov=render(o,p)
@@ -118,5 +122,7 @@ class OfficialOutlookTests(unittest.TestCase):
             svg=p.with_suffix('.svg').read_text(encoding='utf-8')
             self.assertIn('14日間気温予報',svg)
             self.assertIn('5日平均',svg)
+            self.assertNotIn('高松',svg)
+            self.assertEqual(cov['stations'],['東京（JMA）'])
 
 if __name__=='__main__': unittest.main()

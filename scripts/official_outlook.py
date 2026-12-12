@@ -410,8 +410,7 @@ def build_plot_data(outlook):
     result=[]
     dates=outlook['dates']
     for station,records in [('香港（HKO）',outlook['hko']['daily']),
-            ('東京（JMA）',outlook['jma']['tokyo']['daily']+outlook['jma']['tokyo']['plot_5day']),
-            ('高松（JMA）',outlook['jma']['takamatsu']['daily']+outlook['jma']['takamatsu']['plot_5day'])]:
+            ('東京（JMA）',outlook['jma']['tokyo']['daily']+outlook['jma']['tokyo']['plot_5day'])]:
         for method in ('daily','official_5day','guidance_5day'):
             for kind in ('high','low'):
                 last=-100; segment=0

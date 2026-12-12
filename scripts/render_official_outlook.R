@@ -8,8 +8,8 @@ script_arg <- grep('^--file=', commandArgs(trailingOnly=FALSE), value=TRUE)
 source(file.path(dirname(sub('^--file=', '', script_arg[1])), 'chart_curve.R'))
 d <- fromJSON(args[1], simplifyDataFrame=TRUE)
 p <- as.data.frame(d$points)
-stations <- c("東京（JMA）", "香港（HKO）", "高松（JMA）")
-colors <- setNames(c("#1F77B4", "#FF7F0E", "#2CA02C"), stations)
+stations <- c("東京（JMA）", "香港（HKO）")
+colors <- setNames(c("#1F77B4", "#FF7F0E"), stations)
 FONT <- "Noto Sans CJK JP"
 n_days <- length(d$dates)
 stopifnot(n_days == 14L, all(p$station %in% stations),
@@ -87,22 +87,22 @@ g <- ggplot() +
               alpha=.13,linewidth=0) +
   geom_linerange(data=bounds,aes(x=x,ymin=lower,ymax=upper,colour=station),
                  linewidth=.8,alpha=.25,show.legend=FALSE) +
-  geom_line(data=lines[lines$series %in% series_levels[1:3],],
+  geom_line(data=lines[lines$series %in% series_levels[1:2],],
             aes(x=x,y=y,colour=series,linetype=series,group=group),linewidth=1.05) +
-  geom_line(data=lines[lines$series %in% series_levels[4:6],],
+  geom_line(data=lines[lines$series %in% series_levels[3:4],],
             aes(x=x,y=y,colour=series,linetype=series,group=group),linewidth=.85) +
   geom_point(data=p,aes(x=x,y=value,colour=station,shape=method),
              size=1.6,alpha=.95,show.legend=FALSE) +
   scale_fill_manual(values=colors,guide="none") +
   scale_colour_manual(values=colour_map,breaks=series_levels,limits=names(colour_map),drop=FALSE) +
-  scale_linetype_manual(values=setNames(rep(c("solid","dashed"),each=3),series_levels),
+  scale_linetype_manual(values=setNames(rep(c("solid","dashed"),each=2),series_levels),
                         breaks=series_levels,limits=series_levels,drop=FALSE) +
   scale_shape_manual(values=c(daily=16,official_5day=17,guidance_5day=15)) +
   scale_x_continuous(breaks=0:(n_days-1),labels=date_labels,limits=xlim,expand=c(0,0)) +
   scale_y_continuous(breaks=seq(ceiling(y_min/5)*5,y_max,5),minor_breaks=seq(y_min,y_max,1),
                      limits=c(y_min,y_max),expand=c(0,0)) +
   labs(x=NULL,y="気温（℃）",colour=NULL,linetype=NULL) +
-  guides(colour=guide_legend(ncol=3,byrow=TRUE),linetype=guide_legend(ncol=3,byrow=TRUE)) +
+  guides(colour=guide_legend(ncol=2,byrow=TRUE),linetype=guide_legend(ncol=2,byrow=TRUE)) +
   theme_bw(base_family=FONT,base_size=11) +
   theme(panel.grid.major.x=element_blank(),panel.grid.minor.x=element_blank(),
         panel.grid.major.y=element_line(colour="#00000033",linewidth=.25),
@@ -118,8 +118,8 @@ g <- ggplot() +
 # The bottom rows identify the official averaging method, not invented
 # weather icons or IFS ensemble confidence. Missing values remain blank.
 W <- 20; H <- 7.2
-PANEL <- list(x=.125*W,y=.30*H,w=.845*W,h=.57*H)
-row_y <- c(.195,.144,.093)*H
+PANEL <- list(x=.125*W,y=.27*H,w=.845*W,h=.60*H)
+row_y <- c(.16,.105)*H
 draw <- function() {
   grid.newpage()
   pushViewport(viewport(x=unit(PANEL$x-.55,"in"),y=unit(PANEL$y-.30,"in"),
@@ -129,7 +129,7 @@ draw <- function() {
   popViewport()
   txt <- function(s,x,y,size=10.5,...) grid.text(s,x=unit(x,"in"),y=unit(y,"in"),
       just="left",gp=gpar(fontfamily=FONT,fontsize=size,...))
-  txt("香港・東京・高松｜14日間気温予報（香港天文台・気象庁）",PANEL$x,.947*H,20,fontface="bold")
+  txt("香港・東京｜14日間気温予報（香港天文台・気象庁）",PANEL$x,.947*H,20,fontface="bold")
   txt("実線：最高／破線：最低（翌日の日別最低を日付間に配置）｜淡色＝高低の連続帯｜縦線＝提供された予測範囲",PANEL$x,.908*H,10.8)
   txt("● 日別予報　▲ 発表予報・5日平均　■ 数値ガイダンス・5日平均　5日平均は中央日、最低点の半日ずらしは図示上の約束。",PANEL$x,.882*H,9.6,col="#595959")
   for (i in seq_along(stations)) {
