@@ -1,0 +1,83 @@
+{
+  "archived_streams": {
+    "enfo": {
+      "archive_payload_sha256": "15ef4ea4615fbe530b06b3d49415185dfd17c4b1cb3ed54d08dc0e8e639362d3",
+      "cycle_utc": "2026-12-11T12:00:00+00:00",
+      "decoded": 58,
+      "regional_records": [
+        {
+          "identifier": "70W",
+          "scope": "forecast-member"
+        },
+        {
+          "identifier": "71W",
+          "scope": "forecast-member"
+        },
+        {
+          "identifier": "72W",
+          "scope": "forecast-member"
+        },
+        {
+          "identifier": "73W",
+          "scope": "forecast-member"
+        },
+        {
+          "identifier": "74W",
+          "scope": "forecast-member"
+        },
+        {
+          "identifier": "71B",
+          "scope": "forecast-member"
+        },
+        {
+          "identifier": "72B",
+          "scope": "forecast-member"
+        },
+        {
+          "identifier": "73B",
+          "scope": "forecast-member"
+        }
+      ],
+      "status": "available"
+    },
+    "oper": {
+      "archive_payload_sha256": "75f4df3ecc8e761151611c140fd6839db29187f04945495a2506a5709bbb5070",
+      "cycle_utc": "2026-12-11T06:00:00+00:00",
+      "decoded": 5,
+      "regional_records": [],
+      "status": "no_regional_tracks"
+    }
+  },
+  "collected": "2026-12-11T20:06:32.455795+00:00",
+  "collector": "3b4a00bacc569a2993de7748a64482a642f64d83",
+  "edition": "2026-12-12",
+  "raw_sha256": "c3e69344eb51b359c903165681656a799c48ca33f8c7baa5bfc89f81d9c26dda",
+  "retained_archive": {
+    "bytes": 712176,
+    "parts": [
+      "collection.tar.xz.part-01",
+      "collection.tar.xz.part-02",
+      "collection.tar.xz.part-03",
+      "collection.tar.xz.part-04"
+    ],
+    "sha256": "8fe47b52a45ff4e05ca48fa0a4af7e88cacbc0ee9aa7744a0357a5538f389696"
+  },
+  "same_00z_check": {
+    "enfo-bufr": {
+      "provider_response_date": "Sat, 12 Dec 2026 01:33:55 GMT",
+      "status_line": "HTTP/2 404 "
+    },
+    "enfo-dir": {
+      "provider_response_date": "Sat, 12 Dec 2026 01:33:55 GMT",
+      "status_line": "HTTP/2 404 "
+    },
+    "oper-bufr": {
+      "provider_response_date": "Sat, 12 Dec 2026 01:33:55 GMT",
+      "status_line": "HTTP/2 404 "
+    },
+    "oper-dir": {
+      "provider_response_date": "Sat, 12 Dec 2026 01:33:56 GMT",
+      "status_line": "HTTP/2 404 "
+    }
+  }
+}
