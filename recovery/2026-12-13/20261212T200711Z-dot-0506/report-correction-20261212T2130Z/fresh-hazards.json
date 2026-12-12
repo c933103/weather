@@ -1,0 +1,97 @@
+{
+  "tokyo": {
+    "status": "caution",
+    "source": "jma_json",
+    "active": [],
+    "cancelled": [],
+    "issued_at_utc": "2026-12-11T21:41:00+00:00",
+    "area_code": "1310300",
+    "reason": "R8 JSON is per-phenomenon latest history, not a current full municipal snapshot; issue times can be old for ongoing event-driven warnings"
+  },
+  "kagawa": {
+    "status": "caution",
+    "source": "jma_json",
+    "active": [],
+    "cancelled": [
+      {
+        "code": "29",
+        "name": "29",
+        "status": "解除",
+        "issue_at_utc": "2026-10-26T06:44:00+00:00",
+        "old_issuance": true
+      },
+      {
+        "code": "48",
+        "name": "48",
+        "status": "解除",
+        "issue_at_utc": "2026-08-12T15:29:00+00:00",
+        "old_issuance": true
+      },
+      {
+        "code": "15",
+        "name": "強風注意報",
+        "status": "解除",
+        "issue_at_utc": "2026-12-08T00:16:00+00:00",
+        "old_issuance": true
+      },
+      {
+        "code": "16",
+        "name": "波浪注意報",
+        "status": "解除",
+        "issue_at_utc": "2026-12-08T00:16:00+00:00",
+        "old_issuance": true
+      },
+      {
+        "code": "14",
+        "name": "雷注意報",
+        "status": "解除",
+        "issue_at_utc": "2026-12-07T19:37:00+00:00",
+        "old_issuance": true
+      }
+    ],
+    "issued_at_utc": "2026-12-08T00:16:00+00:00",
+    "area_code": "3720100",
+    "reason": "R8 JSON is per-phenomenon latest history, not a current full municipal snapshot; issue times can be old for ongoing event-driven warnings"
+  },
+  "cwa": {
+    "status": "ready",
+    "source": "cwa/warnings",
+    "warnings": []
+  },
+  "hko": {
+    "WMSGNL": {
+      "name": "Strong Monsoon Signal",
+      "code": "WMSGNL",
+      "actionCode": "ISSUE",
+      "issueTime": "2026-12-12T22:15:00+08:00",
+      "updateTime": "2026-12-12T22:15:00+08:00"
+    }
+  },
+  "kikikuru": {
+    "schema": "jma_inundation_display_v1",
+    "source": "https://www.jma.go.jp/bosai/risk/#elements:inund",
+    "attribution": "気象庁「浸水キキクル」を加工して作成",
+    "collected_at_utc": "2026-12-12T21:30:31.784656+00:00",
+    "target_date_jst": "2026-12-13",
+    "cities": {
+      "tokyo_minato": {
+        "status": "unshaded",
+        "coordinates": [
+          35.658,
+          139.745
+        ],
+        "tile_url": "https://www.jma.go.jp/bosai/jmatile/data/risk/20261212212000/immed0/20261212212000/surf/inund/10/909/403.png"
+      },
+      "takamatsu": {
+        "status": "unshaded",
+        "coordinates": [
+          34.343,
+          134.046
+        ],
+        "tile_url": "https://www.jma.go.jp/bosai/jmatile/data/risk/20261212212000/immed0/20261212212000/surf/inund/10/893/407.png"
+      }
+    },
+    "analysis_at_utc": "2026-12-12T21:20:00+00:00"
+  },
+  "checked_utc": "2026-12-12T21:31:27.622347+00:00"
+}
