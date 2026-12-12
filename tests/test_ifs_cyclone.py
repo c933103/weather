@@ -225,6 +225,46 @@ class CollectionTests(unittest.TestCase):
                 self.assertEqual(result['model_initialized_at_utc'],
                                  now.isoformat() if status == 'no_regional_tracks' else None)
 
+    def test_empty_latest_keeps_walking_to_a_valid_dated_cycle(self):
+        previous = CYCLE + dt.timedelta(hours=6)
+        latest = previous + dt.timedelta(hours=6)
+        bodies = {s: capture(previous, s) for s in ifs.STREAMS}
+
+        for stream, body in bodies.items():
+            with self.subTest(stream=stream):
+                with patch('ifs_cyclone._fetch',
+                           side_effect=[(200, b''), (404, b''), (200, body)]) as fetch:
+                    result = ifs.collect_tracks(latest, stream)
+                self.assertEqual(fetch.call_count, 3)
+                self.assertEqual([a['status'] for a in result['attempts']][:2],
+                                 ['empty', 'unpublished'])
+                self.assertEqual(result['attempts'][0]['requested_cycle_utc'],
+                                 latest.isoformat())
+                self.assertEqual(result['model_initialized_at_utc'],
+                                 previous.isoformat())
+                self.assertEqual(result['response']['cycle_utc'], previous.isoformat())
+                self.assertEqual(result['response']['tracks'],
+                                 [t for t in ifs.decode_tracks(body, previous, stream)
+                                  if ifs._in_region(t)])
+                self.assertEqual(result['response']['sha256'], hashlib.sha256(body).hexdigest())
+
+    def test_empty_without_valid_archive_remains_undecoded_and_bounded(self):
+        with patch('ifs_cyclone._fetch', side_effect=[(200, b'')] + [(404, b'')] * 7) as fetch:
+            result = ifs.collect_tracks(CYCLE, 'oper')
+        self.assertEqual(fetch.call_count, 8)
+        self.assertEqual((result['status'], result['response']['cycle_utc']), ('empty', None))
+        self.assertEqual(ifs.stream_coverage({'oper': result})[1], 'incomplete')
+
+    def test_empty_extension_stops_on_provider_rate_limit(self):
+        # These are simulated transport outcomes; no request leaves the process.
+        with patch('ifs_cyclone._fetch', side_effect=[(200, b''), (404, b''), (429, b'')]) as fetch:
+            result = ifs.collect_tracks(CYCLE, 'oper')
+        self.assertEqual(fetch.call_count, 3)
+        self.assertEqual(result['status'], 'unavailable')
+        self.assertEqual(result['http_status'], 429)
+        self.assertEqual(result['attempts'][0]['status'], 'empty')
+        self.assertIsNone(result['response']['cycle_utc'])
+
     def test_http_length_mismatch_detects_cleanly_truncated_archive(self):
         body = capture(CYCLE, 'oper')
         first_end = int.from_bytes(body[4:7], 'big')
@@ -273,6 +313,8 @@ class CollectionTests(unittest.TestCase):
 
         def offline_product(url):
             for stream in ifs.STREAMS:
+                if url.endswith(ifs.product_path(CYCLE.replace(hour=6), stream)):
+                    return 200, b''
                 if url.endswith(ifs.product_path(CYCLE, stream)):
                     return 200, capture(CYCLE, stream)
             return 404, b''
@@ -339,6 +381,10 @@ class CollectionTests(unittest.TestCase):
             name = ifs.SOURCE_PREFIX + stream
             self.assertEqual(manifest['source_status'][name]['status'], 'available')
             self.assertEqual(official[name], raw['sources'][name])
+            self.assertEqual([a['status'] for a in official[name]['attempts'][:2]],
+                             ['empty', 'empty'])
+            self.assertEqual(official[name]['attempts'][0]['requested_cycle_utc'],
+                             CYCLE.replace(hour=6).isoformat())
             normalized = watch['ifs_cyclone_tracks'][stream]
             self.assertEqual((normalized['model'], normalized['message_count']),
                              ('ecmwf_ifs_medium_range', count))
