@@ -91,6 +91,10 @@ class OfficialOutlookTests(unittest.TestCase):
         self.assertEqual([r['x'] for r in p],[0,1,6,7,8,9,10,11])
         self.assertNotEqual(p[1]['group'],p[2]['group'])
         self.assertNotEqual(p[2]['group'],p[3]['group'])
+        lows=[r for r in build_plot_data(o) if r['kind']=='low']
+        self.assertEqual([r['plot_x'] for r in lows],[-.5,.5,5.5,6.5,7.5,8.5,9.5,10.5])
+        self.assertEqual([r['plot_x'] for r in p],[r['x'] for r in p])
+        self.assertNotEqual(lows[2]['group'],lows[3]['group'])
 
     def test_official_product_manifest_optional_and_checksum_bound(self):
         self.assertEqual(list(report_product_entries({'chart_official_ready':False})),[])
@@ -109,5 +113,10 @@ class OfficialOutlookTests(unittest.TestCase):
             self.assertEqual(cov['points'],16)
             self.assertTrue(p.is_file())
             self.assertTrue(p.with_suffix('.svg').is_file())
+            with Image.open(p) as im:
+                self.assertEqual(im.size,(3400,1224))
+            svg=p.with_suffix('.svg').read_text(encoding='utf-8')
+            self.assertIn('14日間気温予報',svg)
+            self.assertIn('5日平均',svg)
 
 if __name__=='__main__': unittest.main()
