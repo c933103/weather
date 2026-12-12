@@ -1,0 +1,35 @@
+{
+  "coverage": "matched",
+  "streams": {
+    "enfo": {
+      "cycle_utc": "2026-12-12T00:00:00+00:00",
+      "message_count": 53,
+      "regional_ids": {
+        "70B": 1,
+        "70W": 1,
+        "71B": 1,
+        "71C": 1,
+        "71W": 1,
+        "72W": 1,
+        "73B": 1,
+        "73W": 1,
+        "74U": 1,
+        "74W": 1,
+        "75P": 1,
+        "75W": 1,
+        "76U": 1
+      },
+      "sha256": "d8fe0cfa30ffbbb8710dd526d8788bb78b20dbf3fe629d2e7eaed8077815e59d",
+      "size": 1146678,
+      "status": "available"
+    },
+    "oper": {
+      "cycle_utc": "2026-12-12T00:00:00+00:00",
+      "message_count": 11,
+      "regional_ids": {},
+      "sha256": "5324b5c05387268bd24be94ddc379bcd4b857e228bf9fdb5cba71a3b9684907a",
+      "size": 31705,
+      "status": "no_regional_tracks"
+    }
+  }
+}
