@@ -1,0 +1,67 @@
+{
+  "coverage": "mixed_cycles",
+  "streams": {
+    "enfo": {
+      "attempts": [
+        [
+          "2026-12-12T06:00:00+00:00",
+          404,
+          "unpublished"
+        ],
+        [
+          "2026-12-12T06:00:00+00:00",
+          404,
+          "unpublished"
+        ],
+        [
+          "2026-12-12T00:00:00+00:00",
+          404,
+          "unpublished"
+        ],
+        [
+          "2026-12-12T00:00:00+00:00",
+          503,
+          "unavailable"
+        ],
+        [
+          "2026-12-11T18:00:00+00:00",
+          200,
+          "available"
+        ]
+      ],
+      "cycle_utc": "2026-12-11T18:00:00+00:00",
+      "message_count": 32,
+      "regional_ids": [
+        "70W",
+        "70B",
+        "72B"
+      ],
+      "sha256": "6660028723588b315f7c1951e7927d1a76b72c8e9e6fd3a63e2191ed8f1376ed",
+      "status": "available"
+    },
+    "oper": {
+      "attempts": [
+        [
+          "2026-12-12T06:00:00+00:00",
+          404,
+          "unpublished"
+        ],
+        [
+          "2026-12-12T06:00:00+00:00",
+          404,
+          "unpublished"
+        ],
+        [
+          "2026-12-12T00:00:00+00:00",
+          200,
+          "no_regional_tracks"
+        ]
+      ],
+      "cycle_utc": "2026-12-12T00:00:00+00:00",
+      "message_count": 11,
+      "regional_ids": [],
+      "sha256": "5324b5c05387268bd24be94ddc379bcd4b857e228bf9fdb5cba71a3b9684907a",
+      "status": "no_regional_tracks"
+    }
+  }
+}
