@@ -112,7 +112,8 @@ jobs:
           snapshot="$RUNNER_TEMP/jma_inundation_current.json"
           python3 scripts/jma_kikikuru.py --morning --out "$snapshot"
           if [ ! -f "$snapshot" ]; then
-            echo '::warning::JMA inundation snapshot was not published. The refresh missed its morning window.'
+            echo '::warning::JMA inundation snapshot was not published. See the collector log for the reason.'
+            echo 'Not published: outside the morning window or no usable JMA point.' >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           branch=data-kikikuru

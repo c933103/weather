@@ -175,7 +175,15 @@ def main():
     if args.morning and not dt.time(5, 45) <= now.astimezone(JST).time() < dt.time(6):
         print('Skipping the JMA inundation refresh outside the 05:45–06:00 JST window.')
         return
-    args.out.write_text(json.dumps(collect_display(now), ensure_ascii=False) + '\n',
+    record = collect_display(now)
+    if args.morning:
+        checked = fresh_snapshot(record, now.astimezone(JST).date().isoformat(), now)
+        if not any(point['status'] in ('shaded', 'unshaded')
+                   for point in checked['cities'].values()):
+            print('Skipping publication: no usable JMA inundation point.')
+            return
+        record = checked
+    args.out.write_text(json.dumps(record, ensure_ascii=False) + '\n',
                         encoding='utf-8')
 
 
