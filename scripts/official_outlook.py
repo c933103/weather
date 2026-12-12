@@ -420,7 +420,12 @@ def build_plot_data(outlook):
                     x=dates.index(r['date'])
                     if x!=last+1:segment+=1
                     last=x
-                    result.append(dict(r,station=station,x=x,group=f'{station}:{method}:{kind}:{segment}'))
+                    # Calendar-day minimum belongs to the labelled date, but is
+                    # drawn half a slot before it, as a visual convention.
+                    # The same offset is schematic for a 5-day mean.
+                    plot_x = x if kind == 'high' else x - 0.5
+                    result.append(dict(r,station=station,x=x,plot_x=plot_x,
+                                       group=f'{station}:{method}:{kind}:{segment}'))
     return result
 
 def render(outlook, output):
