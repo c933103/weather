@@ -224,7 +224,11 @@ def build_validation(raw, calculated):
             'non_blocking': True, 'cyclones': wn.get('cyclones'),
             'cities': {name: _item('caution' if val.get('coverage') in ('complete','partial') else 'missing',
                         f"{val.get('coverage')}: hourly valid-time summaries; model initialization unverified; member-based statistics unavailable")
-                       for name, val in wn.get('cities', {}).items()}}
+                       for name, val in wn.get('cities', {}).items()},
+            'wbgt_reference': {name: _item('caution' if (val.get('wbgt_approximation') or {}).get('ready') else 'missing',
+                                'Liljegren diagnostic from hourly mean inputs; not instantaneous or a member mean' if (val.get('wbgt_approximation') or {}).get('ready') else
+                                (val.get('wbgt_approximation') or {}).get('reason', 'not assessed'))
+                               for name, val in wn.get('cities', {}).items()}}
     return {**supplementary, 'schema': 'east_asia_weather_validation_v1',
             'generated_at_utc': dt.datetime.now(dt.timezone.utc).isoformat(),
             'target_date_jst': calculated.get('target_date_jst'),

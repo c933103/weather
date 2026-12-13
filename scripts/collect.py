@@ -1151,8 +1151,11 @@ def collect(day, out, *, local_commit=None):
                 kwargs['cooldown'] = cooldown
             if name.endswith('/weathernext3'):
                 # Optional comparison must not consume the core forecast retry budget.
+                from weathernext import request_with_radiation_fallback
                 kwargs.update(retries=1, timeout=8, wait_budget=4, record_completion=True)
-            job = executor.submit(fn, url, params, **kwargs)
+                job = executor.submit(request_with_radiation_fallback, request, url, params, **kwargs)
+            else:
+                job = executor.submit(fn, url, params, **kwargs)
             pending[job] = name
             if managed:
                 forecast_pending.add(job)
