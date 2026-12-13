@@ -1,6 +1,6 @@
 {
   "schema": "wnp-watch-source-index/v1",
-  "collected_at_utc": "2026-12-12T19:32:21.742520Z",
+  "collected_at_utc": "2026-12-13T18:59:50.745496Z",
   "assessment_status": "SOURCE_COLLECTION_ONLY; NO WEATHER CLEARANCE",
   "regions": [
     "prd",
@@ -11,18 +11,38 @@
   "payload": {
     "relative_path": "latest.json.gz",
     "encoding": "gzip",
-    "sha256": "e380c28fa21ce32cd9990d9990452301ac73697d50dd1efaf1b0bfb42c21717b",
-    "uncompressed_bytes": 31624943,
-    "compressed_sha256": "2c6bcfbbc62f6ff316f0cf48a401a7e550ecda7dd65161e191e745442ac9b27a",
-    "compressed_bytes": 585358
+    "sha256": "2e054c0391d330a3cfeae867c7aeaff4a9d08df0372863b8ffe485d2d191742f",
+    "uncompressed_bytes": 25452510,
+    "compressed_sha256": "15fe49bad3358fb5c6663d7da2e4d0e1592421f4f5173bd66eb477febd08a097",
+    "compressed_bytes": 455400
   },
   "jtwc": {
     "status": "advisory_timestamp_checked",
-    "issued_at_utc": "2026-12-12T06:00:00Z",
+    "issued_at_utc": "2026-12-13T06:00:00Z",
     "url": "https://www.metoc.navy.mil/jtwc/products/abpwweb.txt",
-    "sha256": "5b1e2e902b737beca0fd89204e2fb44cd3303e63bfaa13ab7b14236bcaa37581"
+    "sha256": "cb2348a099c341c10e971a04f92153f82c2f4eac15ad9d0ecb44f56c5dc60894"
   },
   "ecmwf_ifs_track_inventory": {
+    "2026-12-13T12:00:00Z": {
+      "enfo": {
+        "status": "PENDING",
+        "cycle_utc": "2026-12-13T12:00:00Z"
+      },
+      "oper": {
+        "status": "no_regional_tracks",
+        "cycle_utc": "2026-12-13T12:00:00Z"
+      }
+    },
+    "2026-12-13T00:00:00Z": {
+      "enfo": {
+        "status": "available",
+        "cycle_utc": "2026-12-13T00:00:00Z"
+      },
+      "oper": {
+        "status": "no_regional_tracks",
+        "cycle_utc": "2026-12-13T00:00:00Z"
+      }
+    },
     "2026-12-12T12:00:00Z": {
       "enfo": {
         "status": "available",
@@ -31,41 +51,21 @@
       "oper": {
         "status": "no_regional_tracks",
         "cycle_utc": "2026-12-12T12:00:00Z"
-      }
-    },
-    "2026-12-12T00:00:00Z": {
-      "enfo": {
-        "status": "available",
-        "cycle_utc": "2026-12-12T00:00:00Z"
-      },
-      "oper": {
-        "status": "no_regional_tracks",
-        "cycle_utc": "2026-12-12T00:00:00Z"
-      }
-    },
-    "2026-12-11T12:00:00Z": {
-      "enfo": {
-        "status": "available",
-        "cycle_utc": "2026-12-11T12:00:00Z"
-      },
-      "oper": {
-        "status": "no_regional_tracks",
-        "cycle_utc": "2026-12-11T12:00:00Z"
       }
     }
   },
   "ecmwf_aifs_ens_track_inventory": {
-    "2026-12-12T18:00:00Z": {
+    "2026-12-13T18:00:00Z": {
       "status": "PENDING",
-      "cycle_utc": "2026-12-12T18:00:00Z"
+      "cycle_utc": "2026-12-13T18:00:00Z"
     },
-    "2026-12-12T12:00:00Z": {
+    "2026-12-13T12:00:00Z": {
       "status": "available",
-      "cycle_utc": "2026-12-12T12:00:00Z"
+      "cycle_utc": "2026-12-13T12:00:00Z"
     },
-    "2026-12-12T06:00:00Z": {
+    "2026-12-13T06:00:00Z": {
       "status": "available",
-      "cycle_utc": "2026-12-12T06:00:00Z"
+      "cycle_utc": "2026-12-13T06:00:00Z"
     }
   },
   "publication": {
@@ -73,9 +73,9 @@
     "event": "schedule",
     "repository": "c933103/weather",
     "workflow": ".github/workflows/wnp-watch-sources.yml",
-    "run_id": "49016707522",
+    "run_id": "49150273913",
     "run_attempt": "1",
-    "collector_commit": "f17df885c9fdfc8a188e064fd12f39f0816af754",
-    "run_url": "https://github.com/c933103/weather/actions/runs/49016707522/attempts/1"
+    "collector_commit": "d44754cc5c75683fae57ef6d077bf8f4c663aa90",
+    "run_url": "https://github.com/c933103/weather/actions/runs/49150273913/attempts/1"
   }
 }
