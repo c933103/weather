@@ -182,7 +182,7 @@ def collection_job_priority(item):
 
 
 def request(url, params=None, retries=2, method='GET', *, timeout=25, cooldown=None,
-            wait_budget=MAX_PROVIDER_RETRY_WAIT):
+            wait_budget=MAX_PROVIDER_RETRY_WAIT, record_completion=False):
     if params and method == 'GET':
         url += ('&' if '?' in url else '?') + urllib.parse.urlencode(params)
     records = []
@@ -225,6 +225,8 @@ def request(url, params=None, retries=2, method='GET', *, timeout=25, cooldown=N
                     result['response'] = json.loads(text)
                 except json.JSONDecodeError:
                     result['response'] = text
+                if record_completion:
+                    result['response_completed_at_utc'] = iso_now()
                 result['ok'] = True
         except urllib.error.HTTPError as exc:
             result['http_status'] = exc.code
@@ -1065,6 +1067,8 @@ def build_jobs(day):
         jobs['cwa/forecast'] = ('https://opendata.cwa.gov.tw/api/v1/rest/datastore/F-C0032-001',
                                 {'Authorization': token, 'format': 'JSON', 'locationName': '臺北市'}, False)
     jobs.update(build_specialist_jobs(CITIES))
+    from weathernext import jobs as weathernext_jobs
+    jobs.update(weathernext_jobs(CITIES))
     return jobs
 
 
@@ -1145,6 +1149,9 @@ def collect(day, out, *, local_commit=None):
             kwargs = {} if kind is True else {'method': method}
             if managed:
                 kwargs['cooldown'] = cooldown
+            if name.endswith('/weathernext3'):
+                # Optional comparison must not consume the core forecast retry budget.
+                kwargs.update(retries=1, timeout=8, wait_budget=4, record_completion=True)
             job = executor.submit(fn, url, params, **kwargs)
             pending[job] = name
             if managed:
@@ -1189,8 +1196,15 @@ def collect(day, out, *, local_commit=None):
                     source = {'ok': False, 'http_status': None, 'response': None,
                               'url': jobs[name][0], 'fetched_at_utc': iso_now(),
                               'error': {'code': 'ADAPTER_EXCEPTION', 'message': str(exc)[:300]}}
-                root['sources'][name] = (source if jobs[name][2] == 'HKO_PNG' else
-                    source_freshness(source, now, 24*35 if '27_day' in name else 36))
+                if name.endswith('/weathernext3'):
+                    from weathernext import sanitize_source
+                    # Never feed an untrusted optional payload into another
+                    # provider's issued-time parser.
+                    root['sources'][name] = sanitize_source(source)
+                    source = root['sources'][name]
+                else:
+                    root['sources'][name] = (source if jobs[name][2] == 'HKO_PNG' else
+                        source_freshness(source, now, 24*35 if '27_day' in name else 36))
                 print(json.dumps({'source': name, 'http': source.get('http_status'),
                                   'ok': source['ok'], 'freshness': source.get('freshness'),
                                   'error_code': (source.get('error') or {}).get('code'),
@@ -1339,6 +1353,9 @@ def collect(day, out, *, local_commit=None):
         # nothing else can pick it up by accident; its check audits the
         # exact 169-stamp window the digest searches (start .. start+7d).
         monsoon_hr = forecast_result(root['sources'][f'{key}/ifs_monsoon'], 'ecmwf_ifs_9km', lat, lon)
+        from weathernext import normalize as normalize_weathernext
+        city['weathernext3'] = normalize_weathernext(
+            root['sources'].get(f'{key}/weathernext3', {}), lat, lon, start)
         city['monsoon_hourly'] = monsoon_hr
         city['checks']['monsoon_7d'] = audit_hourly(monsoon_hr, MONSOON_FIELDS, start, hours=169)
         city['coastal_forecast'] = {**{k: v for k, v in coastal.items() if k not in ('cities', 'downloads')}, **coastal.get('cities', {}).get(key, {'ready': False})}
@@ -1487,7 +1504,10 @@ def collect(day, out, *, local_commit=None):
         'Weathernews pollen numeric arrays were retrieved, but the public pages are closed for spring-season preparation; operational applicability remains unverified.',
         'Regional 3x3 sample grids provide actual 384h mean/spread guidance; official cyclone tracks and warnings must be combined with the grid at 06:00. The grid alone is not complete spatial cyclone coverage.',
     ]
+    q['weathernext3'] = {name: c['weathernext3']['status'] for name, c in root['cities'].items()}
     for name, source in root['sources'].items():
+        if name.endswith('/weathernext3'):
+            continue  # separately audited, non-blocking supplementary model
         if name.startswith(IFS_CYCLONE_PREFIX):
             if not source['ok'] and source['status'] != 'unpublished':
                 q['reasons'].append(f'{name}: {source["status"]} ({source.get("http_status")})')

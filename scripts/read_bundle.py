@@ -145,6 +145,10 @@ def validate_calculated(record, manifest):
                 'aifs_crosscheck'):
         if key in record:
             record_map(record[key], 'INVALID_CALCULATED_' + key.upper())
+    if 'weathernext3' in record:
+        wn = require_object(record['weathernext3'], 'INVALID_WEATHERNEXT3')
+        record_map(wn.get('cities', {}), 'INVALID_WEATHERNEXT3_CITIES')
+        require_object(wn.get('cyclones', {}), 'INVALID_WEATHERNEXT3_CYCLONES')
     for key in ('cyclone_watch', 'space_weather'):
         if key in record:
             require_object(record[key], 'INVALID_CALCULATED_' + key.upper())
