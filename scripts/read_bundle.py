@@ -36,14 +36,31 @@ def get_bytes(url, expected_size=None):
         return response.read(12_000_000 if expected_size is None else expected_size + 1)
 
 
+def parse_object(blob, invalid):
+    value = json.loads(blob)
+    if not isinstance(value, dict):
+        raise ValueError(invalid)
+    return value
+
+
 def validate_manifest_identity(manifest, day):
+    if not isinstance(manifest, dict):
+        raise ValueError('INVALID_MANIFEST_OBJECT')
     if manifest.get('schema') != MANIFEST_SCHEMA:
         raise ValueError('UNSUPPORTED_SCHEMA')
     if manifest.get('target_date_jst') != day:
         raise ValueError('WRONG_REPORT_DATE')
-    if not all(key in manifest.get('files', {}) for key in [*CITIES, 'official']):
+    files = manifest.get('files')
+    if not isinstance(files, dict) or not all(key in files for key in [*CITIES, 'official']):
         raise ValueError('INCOMPLETE_FILE_MANIFEST')
-    required = (manifest.get('reader') or {}).get('min_reader_version', 1)
+    reader = manifest.get('reader')
+    if reader is None:
+        reader = {}
+    if not isinstance(reader, dict):
+        raise ValueError('INVALID_READER_REQUIREMENT')
+    required = reader.get('min_reader_version', 1)
+    if type(required) is not int or required < 1:
+        raise ValueError('INVALID_READER_REQUIREMENT')
     if required > READER_VERSION:
         raise ValueError(f'READER_TOO_OLD: bundle requires reader {required}, this is {READER_VERSION}')
 
@@ -115,9 +132,7 @@ def verify_report_product(key, entry, load):
     blob = load(entry['path'])
     verify_bytes(blob, entry)
     if key in ('validation', 'official_outlook'):
-        record = json.loads(blob)
-        if not isinstance(record, dict):
-            raise ValueError('INVALID_VALIDATION_PRODUCT')
+        record = parse_object(blob, 'INVALID_VALIDATION_PRODUCT')
         if key == 'official_outlook' and record.get('schema') != 'east_asia_official_temperature_outlook_v1':
             raise ValueError('INVALID_OFFICIAL_OUTLOOK_SCHEMA')
         return record
@@ -134,7 +149,7 @@ def read_canonical(commit, base, day, now, max_age_hours):
             raise ValueError('UNEXPECTED_DATASET_PATH')
         blob = get_bytes(base+entry['path'], expected_size=entry['bytes'])
         verify_bytes(blob, entry)
-        return key, json.loads(blob)
+        return key, parse_object(blob, f'INVALID_CANONICAL_{key.upper()}_OBJECT')
     with futures.ThreadPoolExecutor(max_workers=4) as pool:
         records = list(pool.map(lambda kv: read_entry(*kv), manifest['files'].items()))
     for key, record in records:

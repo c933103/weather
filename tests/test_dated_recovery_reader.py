@@ -109,6 +109,47 @@ class CLI(unittest.TestCase):
                 self.assertEqual(Path(report[k+'_local_path']).read_bytes(), files[n])
                 self.assertEqual(report[k+'_url'], RAW+f'recovery/{DAY}/{RUN}/{n}')
 
+    def test_valid_json_wrong_shape_in_newer_manifest_falls_through(self):
+        for malformed in ([], [1, 2], None, True, 21, 'not an object'):
+            with self.subTest(value=malformed), tempfile.TemporaryDirectory() as tmp:
+                response, files, _ = self.setup_responses()
+                response[RAW+f'recovery/{DAY}/{NEWER}/manifest.json'] = packed(malformed)
+                report, calls = self.cli(tmp, response)
+                self.assertEqual(report['recovery_run_id'], RUN)
+                self.assertEqual(report['recovery_rejections'][0],
+                                 [NEWER, 'ValueError', 'INVALID_RECOVERY_MANIFEST_OBJECT'])
+                self.assertEqual(Path(report['chart_local_path']).read_bytes(), files['chart.png'])
+
+    def test_non_object_canonical_manifest_falls_through(self):
+        response, _, _ = self.setup_responses()
+        response[RAW+'latest/manifest.json'] = b'[]'
+        with tempfile.TemporaryDirectory() as tmp:
+            report, calls = self.cli(tmp, response)
+            self.assertIn('INVALID_MANIFEST_OBJECT', report['canonical_rejection'])
+            self.assertEqual(report['recovery_run_id'], RUN)
+
+    def test_recovery_calculation_and_validation_require_object_shapes(self):
+        for file, key, expected in (
+            ('calculated.json', None, 'INVALID_RECOVERY_CALCULATED_OBJECT'),
+            ('validation.json', 'validation', 'INVALID_RECOVERY_VALIDATION_OBJECT'),
+            ('official_outlook.json', 'official_outlook', 'INVALID_RECOVERY_OFFICIAL_OUTLOOK_OBJECT'),
+        ):
+            with self.subTest(file=file), tempfile.TemporaryDirectory() as tmp:
+                response, _, _ = self.setup_responses()
+                prefix = RAW+f'recovery/{DAY}/{RUN}/'
+                manifest = json.loads(response[prefix+'manifest.json'])
+                blob = b'[]'
+                manifest['files'][file] = entry(blob)
+                if key:
+                    manifest['products'][key] = dict(entry(blob), path=f'latest/{file}')
+                if key == 'official_outlook':
+                    manifest['products']['outlook_ready'] = True
+                response[prefix+file] = blob
+                response[prefix+'manifest.json'] = packed(manifest)
+                with self.assertRaisesRegex(ValueError, expected):
+                    self.cli(tmp, response)
+                self.assertFalse(list(Path(tmp).iterdir()))
+
     def test_canonical_wins_without_discovery(self):
         response, _, base = self.setup_responses()
         canonical = dict(base, schema=reader.MANIFEST_SCHEMA,

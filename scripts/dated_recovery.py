@@ -7,7 +7,7 @@ import datetime as dt
 import json
 import re
 
-from read_bundle import report_product_entries, validate_calculated, verify_bytes
+from read_bundle import parse_object, report_product_entries, validate_calculated, verify_bytes
 
 SCHEMA = 'east_asia_weather_dot_recovery_v1'
 MAX_PRODUCT = 20 * 1024 * 1024
@@ -29,7 +29,7 @@ def load_dated(day, run, load, as_of, max_age=dt.timedelta(hours=3)):
     if not DATE.fullmatch(day) or not RUN.fullmatch(run):
         raise ValueError('RECOVERY_PATH')
     prefix = f'recovery/{day}/{run}/'
-    m = json.loads(load(prefix+'manifest.json', 2_000_000))
+    m = parse_object(load(prefix+'manifest.json', 2_000_000), 'INVALID_RECOVERY_MANIFEST_OBJECT')
     if (m.get('schema') != SCHEMA or m.get('target_date_jst') != day
             or m.get('run_id') != run):
         raise ValueError('RECOVERY_IDENTITY')
@@ -47,14 +47,21 @@ def load_dated(day, run, load, as_of, max_age=dt.timedelta(hours=3)):
             or not isinstance(m['quality'],dict)):
         raise ValueError('RECOVERY_PROVENANCE')
     products = m['products']
+    if not isinstance(products, dict):
+        raise ValueError('INVALID_RECOVERY_PRODUCTS_OBJECT')
+    files = m['files']
+    if not isinstance(files, dict):
+        raise ValueError('INVALID_RECOVERY_FILES_OBJECT')
     if not collected <= time(products['prepared_at_utc']) <= as_of:
         raise ValueError('RECOVERY_PREPARATION')
     orig = m['source_raw_original']
-    if not SHA256.fullmatch(orig['sha256']):
+    if not isinstance(orig, dict) or not SHA256.fullmatch(orig['sha256']):
         raise ValueError('RECOVERY_RAW_DIGEST')
 
     def read_file(name, advertised=None):
-        entry = m['files'][name]
+        entry = files[name]
+        if not isinstance(entry, dict):
+            raise ValueError('INVALID_RECOVERY_FILE_ENTRY')
         size = entry['bytes']
         if type(size) is not int or not 0 < size <= MAX_PRODUCT:
             raise ValueError('RECOVERY_SIZE')
@@ -66,7 +73,7 @@ def load_dated(day, run, load, as_of, max_age=dt.timedelta(hours=3)):
         verify_bytes(blob, entry)
         return blob
 
-    calculated = json.loads(read_file('calculated.json'))
+    calculated = parse_object(read_file('calculated.json'), 'INVALID_RECOVERY_CALCULATED_OBJECT')
     validate_calculated(calculated, dict(m, raw_artifact=orig))
     evidence = {}
     attachments = {}
@@ -74,7 +81,7 @@ def load_dated(day, run, load, as_of, max_age=dt.timedelta(hours=3)):
         filename = entry['path'].removeprefix('latest/')
         blob = read_file(filename, entry)
         if key in ('validation','official_outlook'):
-            product = json.loads(blob)
+            product = parse_object(blob, f'INVALID_RECOVERY_{key.upper()}_OBJECT')
             if product.get('target_date_jst') != day:
                 raise ValueError('RECOVERY_PRODUCT_DATE')
             if key == 'official_outlook' and (
