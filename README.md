@@ -49,6 +49,14 @@ python3 scripts/read_bundle.py --target-date-jst 2026-11-08 --out output/report_
 
 This pins reads to one `data` commit, rejects another report date or a collection older than three hours, checks every file's byte length and SHA-256, and reconstructs the report input including `calculated`. It checks that calculations belong to the same raw input, report window and workflow run, then downloads and verifies the chart alongside the JSON. Its success does not override `quality.ready`.
 
+The reviewed reader can be run with `--dated-recovery`. It first attempts the
+normal canonical snapshot and searches only the requested JST edition at the
+same pinned data commit if that attempt fails. Pass `--data-commit <sha>` to
+reproduce a specific retained snapshot. This fallback does not promote
+`latest/`, admit products prepared after the edition cutoff, or convert
+partial reports into complete ones. Use the explicit chart and table paths
+returned in the JSON, rather than any old files in the output directory.
+
 When direct GitHub HTTPS access is unavailable, the connected GitHub reader can retrieve the same manifest and files at a single pinned commit. The raw Actions artifact is available for detailed source investigation.
 
 

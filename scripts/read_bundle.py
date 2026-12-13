@@ -36,14 +36,31 @@ def get_bytes(url, expected_size=None):
         return response.read(12_000_000 if expected_size is None else expected_size + 1)
 
 
+def parse_object(blob, invalid):
+    value = json.loads(blob)
+    if not isinstance(value, dict):
+        raise ValueError(invalid)
+    return value
+
+
 def validate_manifest_identity(manifest, day):
+    if not isinstance(manifest, dict):
+        raise ValueError('INVALID_MANIFEST_OBJECT')
     if manifest.get('schema') != MANIFEST_SCHEMA:
         raise ValueError('UNSUPPORTED_SCHEMA')
     if manifest.get('target_date_jst') != day:
         raise ValueError('WRONG_REPORT_DATE')
-    if not all(key in manifest.get('files', {}) for key in [*CITIES, 'official']):
+    files = manifest.get('files')
+    if not isinstance(files, dict) or not all(key in files for key in [*CITIES, 'official']):
         raise ValueError('INCOMPLETE_FILE_MANIFEST')
-    required = (manifest.get('reader') or {}).get('min_reader_version', 1)
+    reader = manifest.get('reader')
+    if reader is None:
+        reader = {}
+    if not isinstance(reader, dict):
+        raise ValueError('INVALID_READER_REQUIREMENT')
+    required = reader.get('min_reader_version', 1)
+    if type(required) is not int or required < 1:
+        raise ValueError('INVALID_READER_REQUIREMENT')
     if required > READER_VERSION:
         raise ValueError(f'READER_TOO_OLD: bundle requires reader {required}, this is {READER_VERSION}')
 
@@ -115,32 +132,16 @@ def verify_report_product(key, entry, load):
     blob = load(entry['path'])
     verify_bytes(blob, entry)
     if key in ('validation', 'official_outlook'):
-        record = json.loads(blob)
-        if not isinstance(record, dict):
-            raise ValueError('INVALID_VALIDATION_PRODUCT')
+        record = parse_object(blob, 'INVALID_VALIDATION_PRODUCT')
         if key == 'official_outlook' and record.get('schema') != 'east_asia_official_temperature_outlook_v1':
             raise ValueError('INVALID_OFFICIAL_OUTLOOK_SCHEMA')
         return record
     return blob
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--repository', default='c933103/weather')
-    parser.add_argument('--target-date-jst', required=True)
-    parser.add_argument('--max-age-hours', type=float, default=DEFAULT_MAX_AGE_HOURS)
-    parser.add_argument('--out', type=Path, required=True)
-    args = parser.parse_args()
-    if not re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', args.repository):
-        raise ValueError('INVALID_REPOSITORY')
-    # Pin all reads to a single commit to avoid mixing adjacent collection runs.
-    ref = json.loads(get_bytes(f'https://api.github.com/repos/{args.repository}/git/ref/heads/data'))
-    commit = ref['object']['sha']
-    if not re.fullmatch(r'[0-9a-f]{40}', commit):
-        raise ValueError('INVALID_DATA_COMMIT')
-    base = f'https://raw.githubusercontent.com/{args.repository}/{commit}/'
+def read_canonical(commit, base, day, now, max_age_hours):
     manifest = json.loads(get_bytes(base+'latest/manifest.json'))
-    validate_manifest(manifest, args.target_date_jst, dt.datetime.now(UTC), args.max_age_hours)
+    validate_manifest(manifest, day, now, max_age_hours)
     bundle = bundle_envelope(manifest)
     bundle.update(data_commit=commit, loaded_at_utc=iso_now(), cities={}, sources={})
     def read_entry(key, entry):
@@ -148,7 +149,7 @@ def main():
             raise ValueError('UNEXPECTED_DATASET_PATH')
         blob = get_bytes(base+entry['path'], expected_size=entry['bytes'])
         verify_bytes(blob, entry)
-        return key, json.loads(blob)
+        return key, parse_object(blob, f'INVALID_CANONICAL_{key.upper()}_OBJECT')
     with futures.ThreadPoolExecutor(max_workers=4) as pool:
         records = list(pool.map(lambda kv: read_entry(*kv), manifest['files'].items()))
     for key, record in records:
@@ -164,6 +165,7 @@ def main():
                 raise ValueError('CITY_IDENTITY_MISMATCH')
             bundle['cities'][CITIES[key][0]] = record
     bundle['products'] = manifest.get('products', {})
+    outputs = []
     for key, entry, output_name in report_product_entries(bundle['products']):
         value = verify_report_product(key, entry, lambda path: get_bytes(base+path))
         if key in ('validation', 'official_outlook'):
@@ -173,12 +175,54 @@ def main():
                 raise ValueError('OFFICIAL_OUTLOOK_IDENTITY_MISMATCH')
             bundle[key] = value
             continue
-        local = (args.out.with_suffix(Path(entry['path']).suffix) if output_name is None
+        outputs.append((key, entry['path'], output_name, value))
+    return bundle, outputs
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--repository', default='c933103/weather')
+    parser.add_argument('--target-date-jst', required=True)
+    parser.add_argument('--max-age-hours', type=float, default=DEFAULT_MAX_AGE_HOURS)
+    parser.add_argument('--out', type=Path, required=True)
+    parser.add_argument('--dated-recovery', action='store_true',
+                        help='Read a verified same-edition recovery if canonical fails.')
+    parser.add_argument('--data-commit', help='Read an explicit immutable data commit.')
+    args = parser.parse_args()
+    if not re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', args.repository):
+        raise ValueError('INVALID_REPOSITORY')
+    day = dt.date.fromisoformat(args.target_date_jst)
+    if day.isoformat() != args.target_date_jst or not 0 < args.max_age_hours <= 24:
+        raise ValueError('INVALID_EDITION_OPTIONS')
+    now = dt.datetime.now(UTC)
+    if args.data_commit is None:
+        ref = json.loads(get_bytes(f'https://api.github.com/repos/{args.repository}/git/ref/heads/data'))
+        commit = ref['object']['sha']
+    else:
+        commit = args.data_commit
+    if not re.fullmatch(r'[0-9a-f]{40}', commit):
+        raise ValueError('INVALID_DATA_COMMIT')
+    base = f'https://raw.githubusercontent.com/{args.repository}/{commit}/'
+    try:
+        bundle, outputs = read_canonical(commit, base, day.isoformat(), now, args.max_age_hours)
+    except (OSError, ValueError, KeyError, TypeError) as canonical_error:
+        if not args.dated_recovery:
+            raise
+        from dated_recovery import JST, read_recovery_at_commit
+
+        cutoff = min(now, dt.datetime.combine(day, dt.time(6), JST))
+        bundle, outputs = read_recovery_at_commit(
+            args.repository, commit, day.isoformat(), cutoff, get_bytes,
+            dt.timedelta(hours=args.max_age_hours))
+        bundle['canonical_rejection'] = f'{type(canonical_error).__name__}: {canonical_error}'
+        bundle['loaded_at_utc'] = iso_now()
+    for key, path, output_name, value in outputs:
+        local = (args.out.with_suffix(Path(path).suffix) if output_name is None
                  else args.out.with_name(output_name))
         local.parent.mkdir(parents=True, exist_ok=True)
         local.write_bytes(value)
         bundle[f'{key}_local_path'] = str(local)
-        bundle[f'{key}_url'] = base+entry['path']
+        bundle[f'{key}_url'] = base+path
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(bundle, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
     print(json.dumps({'date': args.target_date_jst, 'data_commit': commit,
