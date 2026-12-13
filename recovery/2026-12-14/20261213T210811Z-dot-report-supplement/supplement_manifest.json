@@ -1,0 +1,36 @@
+{
+  "schema": "east_asia_weather_report_supplement_v1",
+  "target_date_jst": "2026-12-14",
+  "window_start_utc": "2026-12-13T21:00:00Z",
+  "window_end_utc": "2026-12-14T21:00:00Z",
+  "baseline_data_commit": "a8e8361b61f5e0524e25cdbbcdbc2d21b0022741",
+  "baseline_path": "recovery/2026-12-14/20261213T200642Z-dot-0506",
+  "collection_utc": "2026-12-13T21:08:11.968475+00:00",
+  "workflow_run_id": null,
+  "mode": "late Desktop Dot independent follow-up, immutable baseline unchanged",
+  "weathernext_adapter_commit": "f344fb9ff8da9c11d004c9eacb5223c9c8441970",
+  "jma_reader_commit": "1b21842d7cac1112c210d8678cbd81e24cd8eb8d",
+  "source_provenance": [
+    "Google DeepMind/Google Research WeatherNext 3 via Open-Meteo, source provider https://open-meteo.com/en/licence, CC BY 4.0 API data; hourly ENS-mean and limited spread, not members; actual model initialization unspecified; calculations are derived. Weather Lab cyclone source not accessed.",
+    "JMA valid display decoded at two requested geographic points; no image transfer.",
+    "HKO native probabilities private visual inspection; only metadata and qualitative description published."
+  ],
+  "files": {
+    "hko_native_graphics_evidence.json": {
+      "bytes": 1012,
+      "sha256": "39921d748abc2ec2d62b835409987e1b4e8b00775c79303d136dfb63b9fff5bb"
+    },
+    "jma_kikikuru.json": {
+      "bytes": 2072,
+      "sha256": "ea579002f964b3047aff35b7553c19ba1a3216f8cdabf7442c125bac938d8fd8"
+    },
+    "weathernext3_summary.json": {
+      "bytes": 12393,
+      "sha256": "b4960ac8afbe36dc033f9bc1fa6e785b385d2b57da6675f164f316d82d0c2318"
+    },
+    "weathernext3_raw_normalized.json.gz": {
+      "bytes": 27234,
+      "sha256": "73caf28cef000ee502a4b5968e212a3b8c95f029c2362fa43da1cc3890ec94f7"
+    }
+  }
+}

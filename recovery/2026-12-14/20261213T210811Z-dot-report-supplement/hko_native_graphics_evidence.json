@@ -1,0 +1,22 @@
+{
+  "matching_original_05_06_images": {
+    "min": {
+      "source_url": "https://www.hko.gov.hk/probfcst/ttmin_HKO_plume.png",
+      "sha256": "5fdfbc20a91fd7844808587060b170a612bb25cd8461981e652b8659a12aa69b",
+      "bytes": 308370,
+      "last_modified_utc": "2026-12-13T09:05:21+00:00",
+      "source_page": "https://www.hko.gov.hk/en/probfcst/tempfcst.htm",
+      "terms": "https://www.hko.gov.hk/en/appweb/applink.htm"
+    },
+    "max": {
+      "source_url": "https://www.hko.gov.hk/probfcst/ttmax_HKO_plume.png",
+      "sha256": "63b05a4a8e1f35f8f845b5f9408333438168419e52ba0a50e48bf99dfb91950f",
+      "bytes": 291337,
+      "last_modified_utc": "2026-12-13T09:05:02+00:00",
+      "source_page": "https://www.hko.gov.hk/en/probfcst/tempfcst.htm",
+      "terms": "https://www.hko.gov.hk/en/appweb/applink.htm"
+    }
+  },
+  "pixels_redistributed": false,
+  "visual_signal": "Both bands dip 20–21 Dec local days; high main colored band near 17 C, low near 11–12 C. No numerical probability inferred."
+}
