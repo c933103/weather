@@ -7,22 +7,28 @@ import datetime as dt
 import json
 import re
 
-from read_bundle import parse_object, report_product_entries, validate_calculated, verify_bytes
+from read_bundle import (parse_object, report_product_entries, validate_calculated,
+                         validate_envelope_shapes, validate_evidence, validate_file_entry,
+                         validate_raw_artifact, verify_bytes)
 
 SCHEMA = 'east_asia_weather_dot_recovery_v1'
 MAX_PRODUCT = 20 * 1024 * 1024
 DATE = re.compile(r'[0-9]{4}-[0-9]{2}-[0-9]{2}')
 RUN = re.compile(r'[0-9]{8}T[0-9]{6}Z-dot-0506')
-SHA256 = re.compile(r'[0-9a-f]{64}')
 JST = dt.timezone(dt.timedelta(hours=9))
 UTC = dt.timezone.utc
 
 
 def time(s):
+    if not isinstance(s, str):
+        raise ValueError('INVALID_RECOVERY_TIME')
     parsed = dt.datetime.fromisoformat(s)
     if parsed.tzinfo is None:
         raise ValueError('NAIVE_TIME')
-    return parsed.astimezone(UTC)
+    try:
+        return parsed.astimezone(UTC)
+    except OverflowError as exc:
+        raise ValueError('INVALID_RECOVERY_TIME') from exc
 
 
 def load_dated(day, run, load, as_of, max_age=dt.timedelta(hours=3)):
@@ -33,6 +39,7 @@ def load_dated(day, run, load, as_of, max_age=dt.timedelta(hours=3)):
     if (m.get('schema') != SCHEMA or m.get('target_date_jst') != day
             or m.get('run_id') != run):
         raise ValueError('RECOVERY_IDENTITY')
+    validate_envelope_shapes(m)
     start = dt.datetime.combine(dt.date.fromisoformat(day), dt.time(6), JST)
     collected = time(m['collection_utc'])
     if (time(m['window_start_utc']) != start
@@ -42,9 +49,7 @@ def load_dated(day, run, load, as_of, max_age=dt.timedelta(hours=3)):
         raise ValueError('RECOVERY_FRESHNESS')
     if run[:16] != collected.strftime('%Y%m%dT%H%M%SZ'):
         raise ValueError('RECOVERY_RUN_TIME')
-    if (not re.fullmatch(r'[0-9a-f]{40}', m['collector_commit'])
-            or 'workflow_run_id' not in m
-            or not isinstance(m['quality'],dict)):
+    if not m['collector_commit'] or not re.fullmatch(r'[0-9a-f]{40}', m['collector_commit']):
         raise ValueError('RECOVERY_PROVENANCE')
     products = m['products']
     if not isinstance(products, dict):
@@ -54,19 +59,14 @@ def load_dated(day, run, load, as_of, max_age=dt.timedelta(hours=3)):
         raise ValueError('INVALID_RECOVERY_FILES_OBJECT')
     if not collected <= time(products['prepared_at_utc']) <= as_of:
         raise ValueError('RECOVERY_PREPARATION')
-    orig = m['source_raw_original']
-    if not isinstance(orig, dict) or not SHA256.fullmatch(orig['sha256']):
-        raise ValueError('RECOVERY_RAW_DIGEST')
+    orig = validate_raw_artifact(m.get('source_raw_original'))
 
     def read_file(name, advertised=None):
         entry = files[name]
-        if not isinstance(entry, dict):
-            raise ValueError('INVALID_RECOVERY_FILE_ENTRY')
+        validate_file_entry(entry)
         size = entry['bytes']
-        if type(size) is not int or not 0 < size <= MAX_PRODUCT:
+        if size > MAX_PRODUCT:
             raise ValueError('RECOVERY_SIZE')
-        if not SHA256.fullmatch(entry['sha256']):
-            raise ValueError('RECOVERY_DIGEST')
         if advertised and any(entry[k] != advertised[k] for k in ('bytes','sha256')):
             raise ValueError('RECOVERY_DUPLICATE_METADATA')
         blob = load(prefix+name, size+1)
@@ -82,6 +82,7 @@ def load_dated(day, run, load, as_of, max_age=dt.timedelta(hours=3)):
         blob = read_file(filename, entry)
         if key in ('validation','official_outlook'):
             product = parse_object(blob, f'INVALID_RECOVERY_{key.upper()}_OBJECT')
+            validate_evidence(key, product)
             if product.get('target_date_jst') != day:
                 raise ValueError('RECOVERY_PRODUCT_DATE')
             if key == 'official_outlook' and (

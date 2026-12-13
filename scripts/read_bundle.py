@@ -36,11 +36,57 @@ def get_bytes(url, expected_size=None):
         return response.read(12_000_000 if expected_size is None else expected_size + 1)
 
 
-def parse_object(blob, invalid):
-    value = json.loads(blob)
+def require_object(value, invalid):
     if not isinstance(value, dict):
         raise ValueError(invalid)
     return value
+
+
+def parse_object(blob, invalid):
+    try:
+        return require_object(json.loads(blob), invalid)
+    except RecursionError as exc:
+        raise ValueError(invalid) from exc
+
+
+def record_map(value, invalid):
+    """Maps indexed by city, source, or product contain JSON objects."""
+    records = require_object(value, invalid)
+    for record in records.values():
+        require_object(record, invalid)
+    return records
+
+
+def validate_quality(value, error):
+    quality = require_object(value, error)
+    if not isinstance(quality.get('ready'), bool):
+        raise ValueError(error)
+
+
+def validate_envelope_shapes(manifest):
+    validate_quality(manifest.get('quality'), 'INVALID_REPORT_QUALITY')
+    record_map(manifest.get('source_status', {}), 'INVALID_SOURCE_STATUS')
+    if not all(isinstance(manifest.get(k), str) for k in ('window_start_utc', 'window_end_utc')):
+        raise ValueError('INVALID_REPORT_WINDOW')
+    # Local collections can explicitly record null for Actions metadata.
+    for key in ('collector_commit', 'workflow_run_id'):
+        if key not in manifest or (manifest[key] is not None and not isinstance(manifest[key], str)):
+            raise ValueError('INVALID_REPORT_PROVENANCE')
+
+
+def validate_raw_artifact(raw):
+    require_object(raw, 'INVALID_RAW_ARTIFACT')
+    if not isinstance(raw.get('sha256'), str) or not re.fullmatch(r'[0-9a-f]{64}', raw['sha256']):
+        raise ValueError('INVALID_RAW_DIGEST')
+    return raw
+
+
+def validate_file_entry(entry):
+    require_object(entry, 'INVALID_FILE_ENTRY')
+    size, digest = entry.get('bytes'), entry.get('sha256')
+    if (type(size) is not int or size <= 0 or not isinstance(digest, str)
+            or not re.fullmatch(r'[0-9a-f]{64}', digest)):
+        raise ValueError('INVALID_FILE_METADATA')
 
 
 def validate_manifest_identity(manifest, day):
@@ -67,7 +113,12 @@ def validate_manifest_identity(manifest, day):
 
 def validate_manifest(manifest, day, now, max_age_hours):
     validate_manifest_identity(manifest, day)
-    age = (now - parse_time(manifest['collection_utc'])).total_seconds()/3600
+    if not isinstance(manifest.get('collection_utc'), str):
+        raise ValueError('INVALID_COLLECTION_TIME')
+    try:
+        age = (now - parse_time(manifest['collection_utc'])).total_seconds()/3600
+    except OverflowError as exc:
+        raise ValueError('INVALID_COLLECTION_TIME') from exc
     if age < -0.1 or age > max_age_hours:
         raise ValueError(f'STALE_OR_FUTURE_COLLECTION: {age:.2f} hours')
 
@@ -78,14 +129,41 @@ def verify_bytes(blob, entry):
 
 
 def validate_calculated(record, manifest):
+    require_object(record, 'INVALID_CALCULATED_OBJECT')
     if record.get('schema') != 'east_asia_weather_calculated_v1':
         raise ValueError('UNSUPPORTED_CALCULATION_SCHEMA')
     for key in ('target_date_jst', 'collection_utc', 'window_start_utc', 'window_end_utc',
                 'collector_commit', 'workflow_run_id'):
-        if record.get(key) != manifest.get(key):
+        if key not in record or key not in manifest or record[key] != manifest[key]:
             raise ValueError(f'CALCULATION_IDENTITY_MISMATCH: {key}')
-    if record.get('source_raw_sha256') != manifest['raw_artifact']['sha256']:
+    raw = require_object(manifest.get('raw_artifact'), 'INVALID_RAW_ARTIFACT')
+    if not isinstance(raw.get('sha256'), str) or record.get('source_raw_sha256') != raw['sha256']:
         raise ValueError('CALCULATION_INPUT_MISMATCH')
+    # A partial product can omit sections or carry a per-city error object.
+    # Do not promote ready=False or interpret a missing assessment as "clear".
+    for key in ('cities', 'regional_digest', 'chart_confidence', 'chart_confidence_aifs',
+                'aifs_crosscheck'):
+        if key in record:
+            record_map(record[key], 'INVALID_CALCULATED_' + key.upper())
+    for key in ('cyclone_watch', 'space_weather'):
+        if key in record:
+            require_object(record[key], 'INVALID_CALCULATED_' + key.upper())
+    if 'raw_quality' in record:
+        validate_quality(record['raw_quality'], 'INVALID_REPORT_QUALITY')
+    if 'calculation_quality' in record:
+        quality = record['calculation_quality']
+        validate_quality(quality, 'INVALID_CALCULATION_QUALITY')
+        checks = require_object(quality.get('cities', {}), 'INVALID_CALCULATION_QUALITY')
+        if not all(isinstance(flag, bool) for flag in checks.values()):
+            raise ValueError('INVALID_CALCULATION_QUALITY')
+    hazards = require_object(record.get('official_hazards', {}), 'INVALID_OFFICIAL_HAZARDS')
+    for section in ('cities', 'regional'):
+        rows = record_map(hazards.get(section, {}), 'INVALID_HAZARD_RECORD')
+        for row in rows.values():
+            if not isinstance(row.get('status'), str):
+                raise ValueError('INVALID_HAZARD_STATUS')
+    if 'status' in hazards and not isinstance(hazards['status'], str):
+        raise ValueError('INVALID_HAZARD_STATUS')
 
 
 CHART_PRODUCTS = {
@@ -111,6 +189,9 @@ def chart_product_enabled(products, key):
 def report_product_entries(products):
     if not isinstance(products, dict):
         raise ValueError('INVALID_PRODUCT_MANIFEST')
+    for flag, value in products.items():
+        if flag.endswith('_ready') and not isinstance(value, bool):
+            raise ValueError(f'INVALID_PRODUCT_FLAG: {flag}')
     names = (
         *((key, *values) for key, values in CHART_PRODUCTS.items()),
         *((f'table{i}', f'table{i}.md', f'report_table{i}.md') for i in range(1, 5)),
@@ -120,12 +201,29 @@ def report_product_entries(products):
     for key, expected, output_name in names:
         if key in CHART_PRODUCTS and not chart_product_enabled(products, key):
             continue
-        entry = products.get(key)
-        if entry is None:
+        if key not in products:
             continue
+        entry = products[key]
         if not isinstance(entry, dict) or entry.get('path') != f'latest/{expected}':
             raise ValueError(f'UNEXPECTED_{key.upper()}_PATH')
+        validate_file_entry(entry)
         yield key, entry, output_name
+
+
+def validate_evidence(key, record):
+    if key == 'validation':
+        for section in ('cities', 'hazards', 'products'):
+            record_map(record.get(section, {}), 'INVALID_VALIDATION_RECORD')
+        for section in ('coverage', 'official_outlook'):
+            require_object(record.get(section, {}), 'INVALID_VALIDATION_RECORD')
+    elif key == 'official_outlook':
+        hko = require_object(record.get('hko', {}), 'INVALID_OUTLOOK_RECORD')
+        jma = record_map(record.get('jma', {}), 'INVALID_OUTLOOK_RECORD')
+        for station in (hko, *jma.values()):
+            for section in ('daily', 'guidance_5day', 'issued_5day', 'plot_5day'):
+                rows = station.get(section, [])
+                if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+                    raise ValueError('INVALID_OUTLOOK_RECORD')
 
 
 def verify_report_product(key, entry, load):
@@ -133,6 +231,7 @@ def verify_report_product(key, entry, load):
     verify_bytes(blob, entry)
     if key in ('validation', 'official_outlook'):
         record = parse_object(blob, 'INVALID_VALIDATION_PRODUCT')
+        validate_evidence(key, record)
         if key == 'official_outlook' and record.get('schema') != 'east_asia_official_temperature_outlook_v1':
             raise ValueError('INVALID_OFFICIAL_OUTLOOK_SCHEMA')
         return record
@@ -140,12 +239,17 @@ def verify_report_product(key, entry, load):
 
 
 def read_canonical(commit, base, day, now, max_age_hours):
-    manifest = json.loads(get_bytes(base+'latest/manifest.json'))
+    manifest = parse_object(get_bytes(base+'latest/manifest.json'), 'INVALID_MANIFEST_OBJECT')
     validate_manifest(manifest, day, now, max_age_hours)
+    validate_envelope_shapes(manifest)
+    if not all(isinstance(manifest.get(k), str) for k in ('long_end_utc', 'chart_end_utc')):
+        raise ValueError('INVALID_REPORT_WINDOW')
     bundle = bundle_envelope(manifest)
     bundle.update(data_commit=commit, loaded_at_utc=iso_now(), cities={}, sources={})
     def read_entry(key, entry):
-        if not re.fullmatch(r'latest/[a-z_]+\.json', entry['path']):
+        validate_file_entry(entry)
+        if (key not in (*CITIES, 'official', 'regional', 'calculated')
+                or entry.get('path') != f'latest/{key}.json'):
             raise ValueError('UNEXPECTED_DATASET_PATH')
         blob = get_bytes(base+entry['path'], expected_size=entry['bytes'])
         verify_bytes(blob, entry)
@@ -158,6 +262,7 @@ def read_canonical(commit, base, day, now, max_age_hours):
         elif key == 'regional':
             bundle['regional_forecasts'] = record
         elif key == 'calculated':
+            validate_raw_artifact(manifest.get('raw_artifact'))
             validate_calculated(record, manifest)
             bundle['calculated'] = record
         else:
@@ -196,11 +301,12 @@ def main():
         raise ValueError('INVALID_EDITION_OPTIONS')
     now = dt.datetime.now(UTC)
     if args.data_commit is None:
-        ref = json.loads(get_bytes(f'https://api.github.com/repos/{args.repository}/git/ref/heads/data'))
-        commit = ref['object']['sha']
+        url = f'https://api.github.com/repos/{args.repository}/git/ref/heads/data'
+        ref = parse_object(get_bytes(url), 'INVALID_DATA_REF')
+        commit = require_object(ref.get('object'), 'INVALID_DATA_REF').get('sha')
     else:
         commit = args.data_commit
-    if not re.fullmatch(r'[0-9a-f]{40}', commit):
+    if not isinstance(commit, str) or not re.fullmatch(r'[0-9a-f]{40}', commit):
         raise ValueError('INVALID_DATA_COMMIT')
     base = f'https://raw.githubusercontent.com/{args.repository}/{commit}/'
     try:
