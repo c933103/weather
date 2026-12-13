@@ -259,7 +259,9 @@ The city JSON carries weathernext3 with timestamps, units, grid position, field
 errors, normalized hourly arrays and attribution; the full raw artifact retains
 the provider response. calculated.json and validation.json carry a non-blocking
 weathernext3 block. Table 1 adds a separately labeled temperature comparison,
-Table 4 adds same-window mean-series cold-surge evidence. The 14-date numerical
+Table 4 adds same-window mean-series cold-surge evidence. The 24-hour comparison
+reports precipitation, mean sea-level pressure, mean wind and material IFS
+differences in both temperature extrema and accumulated precipitation. The 14-date numerical
 comparison for Tokyo/Hong Kong leaves incomplete windows blank; the existing
 three chart images are unchanged. Missing or malformed WeatherNext data cannot
 invalidate the primary IFS/AIFS forecast.
@@ -269,8 +271,9 @@ timestamp. Hourly mean-series extrema are not mean member extrema; P10/P90 are
 hour-specific, not confidence grades or daily event probabilities. No gusts,
 member-based snowfall probabilities, joint surge probabilities or nonlinear
 member-average WBGT are inferred. Accumulations use (start,end]; instantaneous
-statistics use [start,end). A late or wrong-edition response is not a morning
-forecast. No future-use claim is made based on this reference alone.
+statistics use [start,end). The morning report requires a recorded completion
+after the response body is read and parsed, strictly before the edition cutoff.
+A request start timestamp alone does not qualify the result. No future-use claim is made based on this reference alone.
 
 Licence: Open-Meteo's [published API data licence](https://open-meteo.com/en/licence)
 and [non-commercial terms](https://open-meteo.com/en/terms) offer API data as CC BY 4.0;

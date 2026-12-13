@@ -73,7 +73,7 @@ def sanitize_source(source):
     try:
         json.dumps(source, allow_nan=False)
     except (TypeError, ValueError, OverflowError):
-        return {**{k: source.get(k) for k in ('url', 'fetched_at_utc', 'http_status')},
+        return {**{k: source.get(k) for k in ('url', 'fetched_at_utc', 'response_completed_at_utc', 'http_status')},
                 'ok': False, 'response': None,
                 'error': {'code': 'INVALID_NONFINITE_PAYLOAD'},
                 'freshness': {'status': 'unverified', 'age_hours': None}}
@@ -83,12 +83,27 @@ def sanitize_source(source):
             'freshness': {'status': 'unverified', 'age_hours': None}}
 
 
+def morning_timing(record, report_start):
+    """Fail closed if a morning response lacks independent completion evidence."""
+    try:
+        started = stamp(record['fetched_at_utc'])
+        completed = stamp(record['response_completed_at_utc'])
+    except (KeyError, TypeError, ValueError, OverflowError):
+        return 'unverified_completion', None
+    if completed < started:
+        return 'unverified_completion', None
+    if started < report_start - timedelta(hours=3) or completed >= report_start:
+        return 'outside_morning_collection_window', None
+    return None, completed
+
+
 def normalize(source, lat, lon, report_start):
     """Retain only validated per-field arrays, with source timing and errors."""
     result = {
         'model': MODEL, 'provider': 'Open-Meteo', 'attribution': ATTRIBUTION,
         'licence': LICENCE, 'source_doc': DOC, 'source_url': source.get('url'),
         'fetched_at_utc': source.get('fetched_at_utc'),
+        'response_completed_at_utc': source.get('response_completed_at_utc'),
         'model_initialized_at_utc': None,
         'initialization_note': 'Model cycle not identified by API; rolling valid-time series may span cycles; generationtime_ms is not a model initialization.',
         'nominal_members': 64, 'individual_members_available': False,
@@ -99,10 +114,10 @@ def normalize(source, lat, lon, report_start):
         return {**result, 'status': 'not_collected'}
     if not source.get('ok'):
         return {**result, 'status': 'missing', 'error': source.get('error')}
+    timing, _ = morning_timing(source, report_start)
+    if timing:
+        return {**result, 'status': timing}
     try:
-        fetched = stamp(source['fetched_at_utc'])
-        if not report_start - timedelta(hours=3) <= fetched <= report_start:
-            return {**result, 'status': 'outside_morning_collection_window'}
         body = source['response']
         if (not isinstance(body, dict) or body.get('error') is True
                 or type(body.get('utc_offset_seconds')) is not int
@@ -139,13 +154,17 @@ def normalize(source, lat, lon, report_start):
 def summarize(record, city, start, day0, ifs):
     """Exactly matched windows; never use missing hours as zero."""
     base = {k: record.get(k) for k in (
-        'model', 'status', 'source_url', 'fetched_at_utc', 'model_initialized_at_utc',
+        'model', 'status', 'source_url', 'fetched_at_utc', 'response_completed_at_utc',
+        'model_initialized_at_utc',
         'initialization_note', 'attribution', 'licence', 'field_errors',
         'nominal_members', 'individual_members_available')}
     base['basis'] = 'extrema of hourly ensemble-mean series, not mean of member extrema'
     base['cycle_verified'] = False
     if record.get('status') != 'retrieved':
         return {**base, 'coverage': 'missing', 'error': record.get('error')}
+    timing, completed = morning_timing(record, start)
+    if timing:
+        return {**base, 'status': timing, 'coverage': 'missing'}
     hourly = record['hourly']
     times = [stamp(t) for t in hourly['time']]
     ix = {t: i for i, t in enumerate(times)}
@@ -214,14 +233,13 @@ def summarize(record, city, start, day0, ifs):
     # A first calendar-day window may begin before retrieval; call it unassessed.
     if city.get('key') in ('hong_kong','tokyo_minato'):
         tz = ZoneInfo(city['timezone'])
-        fetched = stamp(record['fetched_at_utc'])
         daily = []
         for i in range(14):
             d = day0+timedelta(days=i)
             midnight = datetime.combine(d,time.min,tzinfo=tz).astimezone(UTC)
             noon = midnight+timedelta(hours=12)
-            daytime = series('temperature_2m',midnight,24) if midnight >= fetched else None
-            night = series('temperature_2m',noon,24) if noon >= fetched else None
+            daytime = series('temperature_2m',midnight,24) if midnight >= completed else None
+            night = series('temperature_2m',noon,24) if noon >= completed else None
             daily.append({'date':d.isoformat(),'high_c':max(daytime) if daytime is not None else None,
                           'noon_to_noon_low_c':min(night) if night is not None else None})
         result['outlook_14day'] = daily
@@ -235,13 +253,29 @@ def table1_note(comparison, city_order):
     rows = []
     for name, label in city_order:
         v = cities.get(name, {})
-        t = v.get('temperature_c')
-        if t:
-            diff = v.get('difference_vs_ifs_high_c')
-            delta = f'（IFS最高差{diff:+.1f}℃）' if diff is not None and abs(diff)>=3 else ''
-            rows.append(f"{label}{t['minimum']:.1f}～{t['maximum']:.1f}℃{delta}")
-        else:
+        if v.get('status') != 'retrieved':
             rows.append(f'{label}未取得/未検証')
+            continue
+        t = v.get('temperature_c')
+        rain, pressure, wind = (v.get(key) for key in (
+            'precipitation_total_mm', 'pressure_mean_hpa', 'wind_mean_series_mean_ms'))
+        metrics = [
+            f"{t['minimum']:.1f}～{t['maximum']:.1f}℃" if t else '気温未評価',
+            f'降水{rain:.1f}mm' if num(rain) else '降水未評価',
+            f'平均海面気圧{pressure:.1f}hPa' if num(pressure) else '気圧未評価',
+            f'平均風速{wind:.1f}m/s' if num(wind) else '風速未評価',
+        ]
+        deviations = []
+        for tag, key, unit, threshold in (
+            ('最高', 'difference_vs_ifs_high_c', '℃', 3),
+            ('最低', 'difference_vs_ifs_low_c', '℃', 3),
+            ('降水', 'difference_vs_ifs_precip_mm', 'mm', 5),
+        ):
+            diff = v.get(key)
+            if num(diff) and abs(diff) >= threshold:
+                deviations.append(f'{tag}{diff:+.1f}{unit}')
+        suffix = f"（IFS差 {'・'.join(deviations)}）" if deviations else ''
+        rows.append(f"{label} {'／'.join(metrics)}{suffix}")
     return ('WeatherNext 3参考（時別ENS平均の極値・初期時刻未確認）：'+'、'.join(rows)
             +'。データ：Google WeatherNext / [Open-Meteo](https://open-meteo.com/)（[CC BY 4.0](https://open-meteo.com/en/licence)・集計加工）')
 

@@ -1,5 +1,7 @@
 import datetime as dt
 import os
+import json
+import urllib.error
 from pathlib import Path
 import sys
 import unittest
@@ -7,6 +9,7 @@ from unittest.mock import patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 import weathernext as wn
+import collect
 
 
 class WeatherNextTests(unittest.TestCase):
@@ -20,6 +23,7 @@ class WeatherNextTests(unittest.TestCase):
             'dew_point_2m':10,'pressure_msl':1010,'precipitation':1,
             'wind_speed_10m':3,'wind_direction_10m':90,'shortwave_radiation':100}.items()})
         self.source = {'ok':True,'fetched_at_utc':(self.start-dt.timedelta(hours=1)).isoformat(),
+                       'response_completed_at_utc':(self.start-dt.timedelta(minutes=59)).isoformat(),
                        'response':{'utc_offset_seconds':0,'latitude':22.29,'longitude':114.17,
                                    'hourly':self.hourly,
                                    'hourly_units':{k:v[0] for k,v in wn.FIELDS.items()}}}
@@ -68,8 +72,69 @@ class WeatherNextTests(unittest.TestCase):
         self.assertFalse(self.summary()['surge']['coverage_complete'])
         self.hourly['time'][1]=self.hourly['time'][0]
         self.assertEqual(self.normalized()['status'],'invalid')
-        self.source['fetched_at_utc']=(self.start+dt.timedelta(minutes=1)).isoformat()
+        self.source['response_completed_at_utc']=(self.start+dt.timedelta(minutes=1)).isoformat()
         self.assertEqual(self.normalized()['status'],'outside_morning_collection_window')
+
+    def test_request_body_finishes_at_or_after_cutoff(self):
+        initial = self.start - dt.timedelta(seconds=1)
+        body = json.dumps(self.source['response']).encode()
+
+        class Response:
+            status = 200
+            headers = {}
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+            def read(self, limit):
+                # Exercise the actual request reader, not a synthetic completed result.
+                clock[0] = finished
+                return body
+
+        for offset, expected in [(-1, 'retrieved'),
+                                 (0, 'outside_morning_collection_window'),
+                                 (1, 'outside_morning_collection_window')]:
+            finished = self.start + dt.timedelta(seconds=offset)
+            clock = [initial]
+            with self.subTest(offset=offset), patch.object(collect, 'iso_now', side_effect=lambda: clock[0].isoformat()), \
+                    patch.object(collect.urllib.request, 'urlopen', return_value=Response()):
+                source = collect.request('https://example.invalid', retries=0, record_completion=True)
+            self.assertEqual(source['response_completed_at_utc'], finished.isoformat())
+            self.assertEqual(source['fetched_at_utc'], initial.isoformat())
+            self.assertEqual(wn.normalize(wn.sanitize_source(source),22.29,114.17,self.start)['status'], expected)
+
+        clock = [initial]
+        with patch.object(collect, 'iso_now', side_effect=lambda: clock[0].isoformat()), \
+                patch.object(collect.time, 'sleep'), patch.object(collect.urllib.request, 'urlopen',
+                    side_effect=[urllib.error.URLError('temporary'), Response()]):
+            source = collect.request('https://example.invalid', retries=1, record_completion=True)
+        first, second = source['attempts']
+        self.assertNotIn('response_completed_at_utc', first)
+        self.assertEqual(second['response_completed_at_utc'], finished.isoformat())
+        self.assertEqual(wn.normalize(source,22.29,114.17,self.start)['status'],
+                         'outside_morning_collection_window')
+
+    def test_missing_bad_or_reversed_completion_and_legacy_normalized(self):
+        record = self.normalized()
+        record.pop('response_completed_at_utc')
+        self.assertEqual(wn.summarize(record,self.city,self.start,dt.date(2026,12,14),{})['status'],
+                         'unverified_completion')
+        self.source.pop('response_completed_at_utc')
+        self.assertEqual(self.normalized()['status'], 'unverified_completion')
+        for value in ('invalid', (self.start-dt.timedelta(hours=2)).isoformat()):
+            self.source['response_completed_at_utc'] = value
+            self.assertEqual(self.normalized()['status'], 'unverified_completion')
+
+    def test_table_displays_low_and_precipitation_disagreement(self):
+        record = self.summary()
+        record['difference_vs_ifs_high_c'] = 1.4
+        record['difference_vs_ifs_low_c'] = 5
+        record['difference_vs_ifs_precip_mm'] = 7.6
+        s = wn.table1_note({'cities': {'Hong Kong': record}}, [('Hong Kong', '香港'), ('Taipei','台北')])
+        for visible in ('最低+5.0℃', '降水+7.6mm', '平均海面気圧1010.0hPa',
+                        '平均風速3.0m/s', '台北未取得/未検証'):
+            self.assertIn(visible, s)
+        self.assertNotIn('最高+1.4℃', s)
 
     def test_percentile_order_and_optional_failure(self):
         self.hourly['temperature_2m_p10'][0]=25

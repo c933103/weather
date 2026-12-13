@@ -182,7 +182,7 @@ def collection_job_priority(item):
 
 
 def request(url, params=None, retries=2, method='GET', *, timeout=25, cooldown=None,
-            wait_budget=MAX_PROVIDER_RETRY_WAIT):
+            wait_budget=MAX_PROVIDER_RETRY_WAIT, record_completion=False):
     if params and method == 'GET':
         url += ('&' if '?' in url else '?') + urllib.parse.urlencode(params)
     records = []
@@ -225,6 +225,8 @@ def request(url, params=None, retries=2, method='GET', *, timeout=25, cooldown=N
                     result['response'] = json.loads(text)
                 except json.JSONDecodeError:
                     result['response'] = text
+                if record_completion:
+                    result['response_completed_at_utc'] = iso_now()
                 result['ok'] = True
         except urllib.error.HTTPError as exc:
             result['http_status'] = exc.code
@@ -1149,7 +1151,7 @@ def collect(day, out, *, local_commit=None):
                 kwargs['cooldown'] = cooldown
             if name.endswith('/weathernext3'):
                 # Optional comparison must not consume the core forecast retry budget.
-                kwargs.update(retries=1, timeout=8, wait_budget=4)
+                kwargs.update(retries=1, timeout=8, wait_budget=4, record_completion=True)
             job = executor.submit(fn, url, params, **kwargs)
             pending[job] = name
             if managed:
