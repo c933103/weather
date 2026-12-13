@@ -1,0 +1,125 @@
+{
+  "schema": "regional_centre_screen_manual_v1",
+  "cycle_utc": "2026-12-12T12:00:00Z",
+  "method": "analyst-defined enclosing rectangles; contiguous 6h segments sampled hourly, no interpolation over gaps or date-line wrap; approximate distance not coastline/wind footprint",
+  "record_groups": 17,
+  "member_track_count": 308,
+  "represented_perturbed_ids": 50,
+  "valid_position_perturbed_ids": 50,
+  "nominal_perturbed": 50,
+  "control_present": false,
+  "denominator_independently_verified": false,
+  "regions": {
+    "PRD": {
+      "boxes": [
+        [
+          20.5,
+          24,
+          111.5,
+          116
+        ]
+      ],
+      "km": 1093,
+      "id": "70W",
+      "member": 5,
+      "lat": 27.5,
+      "lon": 126.2,
+      "valid_utc": "2026-12-24T12:00:00Z",
+      "hpa": 993,
+      "wind_ms": 34.5
+    },
+    "Taiwan": {
+      "boxes": [
+        [
+          21.6,
+          25.8,
+          117.8,
+          122.6
+        ],
+        [
+          24,
+          26.5,
+          119,
+          120.5
+        ]
+      ],
+      "km": 405,
+      "id": "70W",
+      "member": 5,
+      "lat": 27.5,
+      "lon": 126.2,
+      "valid_utc": "2026-12-24T12:00:00Z",
+      "hpa": 993,
+      "wind_ms": 34.5
+    },
+    "Luzon Strait": {
+      "boxes": [
+        [
+          18,
+          22,
+          118.5,
+          124.5
+        ]
+      ],
+      "km": 635,
+      "id": "70W",
+      "member": 5,
+      "lat": 27.5,
+      "lon": 126.2,
+      "valid_utc": "2026-12-24T12:00:00Z",
+      "hpa": 993,
+      "wind_ms": 34.5
+    },
+    "Pacific Belt": {
+      "boxes": [
+        [
+          30.7,
+          34.2,
+          129,
+          134
+        ],
+        [
+          32,
+          35.7,
+          132,
+          137.5
+        ],
+        [
+          33.2,
+          36.7,
+          136,
+          141.7
+        ]
+      ],
+      "km": 256,
+      "id": "70W",
+      "member": 5,
+      "lat": 28.4,
+      "lon": 129.2,
+      "valid_utc": "2026-12-24T18:00:00Z",
+      "hpa": 986,
+      "wind_ms": 35.5
+    },
+    "Ogasawara and Volcano": {
+      "boxes": [
+        [
+          23,
+          29,
+          139.5,
+          144.5
+        ]
+      ],
+      "km": 921,
+      "id": "71W",
+      "member": 3,
+      "lat": 35.8,
+      "lon": 150.1,
+      "valid_utc": "2026-12-14T12:00:00Z",
+      "hpa": 982,
+      "wind_ms": 40.6
+    }
+  },
+  "wind_radii": "unassessed",
+  "rain": "unassessed",
+  "marine": "unassessed"
+}

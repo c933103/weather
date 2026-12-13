@@ -1,0 +1,26 @@
+{
+  "schema": "chat_manual_report_validation_v1",
+  "source_data_commit": "e85590ff8b295306e9b5de8e1bcd517859413757",
+  "target_date_jst": "2026-12-13",
+  "source_manifest_schema": "east_asia_weather_dot_recovery_v1",
+  "latest_target_date": "2026-12-09",
+  "source_collection": "2026-12-12T20:07:11.207790+00:00",
+  "source_collector_commit": "f17df885c9fdfc8a188e064fd12f39f0816af754",
+  "verified": [
+    "four table SHA-256 and byte counts",
+    "calculated.json SHA-256 and byte count",
+    "validation.json SHA-256 and byte count",
+    "IFS and AIFS original SVG/PNG hashes",
+    "corrected official SVG/PNG and official outlook JSON hashes against companion-validation.json",
+    "seven archive part hashes and concatenated archive SHA-256"
+  ],
+  "limitations": [
+    "container DNS failure to raw.githubusercontent.com",
+    "fixed reader not run; archive concatenated in connector runtime but not extracted in container",
+    "original binary transfer to attachment runtime unavailable; three local presentation PNGs rendered from verified SVG markers and symbols, not original bytes",
+    "local presentation PNGs cannot be sent from container to GitHub connector; original PNG/SVG pairs included in copied source subtree",
+    "HKO original native graphics not inspected; metadata only, direct web open rejected PNG",
+    "WNP independent handoff, wind/rain/marine footprint and full official warning verification incomplete"
+  ],
+  "source_tree": "b087b9440424b20fc3c31d06b07e2a7d5e1f7aef"
+}

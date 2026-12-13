@@ -1,0 +1,119 @@
+{
+  "schema": "weather_manual_report_recovery_v1",
+  "target_date_jst": "2026-12-13",
+  "window_start_utc": "2026-12-12T21:00:00+00:00",
+  "window_end_utc": "2026-12-13T21:00:00+00:00",
+  "source_collection_utc": "2026-12-12T20:07:11.207790+00:00",
+  "manual_request_minute_utc": "2026-12-13T05:44:00Z",
+  "collector_commit": "f17df885c9fdfc8a188e064fd12f39f0816af754",
+  "execution": "manual report recovery using existing Dot archive, not Actions or fresh collection",
+  "workflow_run_id": null,
+  "source_commit": "e85590ff8b295306e9b5de8e1bcd517859413757",
+  "source_tree": "b087b9440424b20fc3c31d06b07e2a7d5e1f7aef",
+  "source_manifest": "source/manifest.json",
+  "files": {
+    "chart_points.json": {
+      "bytes": 6175,
+      "sha256": "c6eb64858a260ddee7c0716d41d048731dff19ca5ef3f11171e24c8c4799ce9a"
+    },
+    "regional_centre_screen.json": {
+      "bytes": 2416,
+      "sha256": "2ae3fa2dd5a33545442ef5661d347b6fe05eb35d7abcf52e05c7a159497f6250"
+    },
+    "validation.json": {
+      "bytes": 1505,
+      "sha256": "bf7dff10ff82a62a4b3fb8ca1ea611a55abfd2239ca4c75ce49970e42d017d07"
+    }
+  },
+  "source_files": {
+    "calculated.json": {
+      "bytes": 4156741,
+      "sha256": "5488940fbd64529ee7770d646845b669835288995b2cd45a42f2c6630b08e2b4"
+    },
+    "chart.png": {
+      "bytes": 299115,
+      "sha256": "92b0a0360f0a99de4760cae266ce42f3c47945eba2a4dbe2fc807b66950cbcf2"
+    },
+    "chart.svg": {
+      "bytes": 313319,
+      "sha256": "f15a4fc53da77da2fb8e80f3697aa8857e159c6a1c81027db61a1eb8836602ce"
+    },
+    "chart_aifs.png": {
+      "bytes": 297886,
+      "sha256": "c8f5f89791c4200668cf8576056de994575d57323682f1ccacdf93d272fb5f06"
+    },
+    "chart_aifs.svg": {
+      "bytes": 329575,
+      "sha256": "14337be22e33993ab2a18839885d93a428ff4cf84c570fc866902e21888f6d86"
+    },
+    "chart_official.png": {
+      "bytes": 284255,
+      "sha256": "713359d2def81fa5491dce1b6d94989a92916135a7bf907acf2fbdf9a46da789"
+    },
+    "chart_official.svg": {
+      "bytes": 279862,
+      "sha256": "b1dc844d2b28d9d9b1ace5e2bb48b8b691007ff186dc6e1332ae2ddc1d4f5242"
+    },
+    "collection.tar.xz.part-01": {
+      "bytes": 180000,
+      "sha256": "0a90efe073d6f95d38a2b4bc8d01e080dd2b11080c5dbd4e8882f8f003dd4d1b"
+    },
+    "collection.tar.xz.part-02": {
+      "bytes": 180000,
+      "sha256": "891f0e9050dc72a0cf095b2e903a60d7033c955b67db510dde4ce423451000d9"
+    },
+    "collection.tar.xz.part-03": {
+      "bytes": 180000,
+      "sha256": "559f837e78d64178081f50c03d036948f04f466ffb87021d87068717cc0c96f9"
+    },
+    "collection.tar.xz.part-04": {
+      "bytes": 180000,
+      "sha256": "a6ff9b939f746a3d445e7585dc9251d7a6c03c4f1a02b412fdd484f3321a2a19"
+    },
+    "collection.tar.xz.part-05": {
+      "bytes": 180000,
+      "sha256": "da6973410dd29eca3dea8545ef05f7bf2a0acd2c6cb29c14f57a8dc897b651ad"
+    },
+    "collection.tar.xz.part-06": {
+      "bytes": 180000,
+      "sha256": "4bc1a5906b63a7a22e469c91f6bb0d22fa7ba5ff8f2d3ee1a2b755ad5979fab3"
+    },
+    "collection.tar.xz.part-07": {
+      "bytes": 6176,
+      "sha256": "25a0e52fc79cb8a71243d89f737c307340e37644c94ae95fbf5f46c6cc635ed9"
+    },
+    "official_outlook.json": {
+      "bytes": 63141,
+      "sha256": "57732573b719844049151f0eedcd54f3bb39340253813434af1eabefed4fcdbf"
+    },
+    "table1.md": {
+      "bytes": 778,
+      "sha256": "e09948240a71a8d15e7c7ea63c3505822a77dfb6011d1243e9288f91249b00a2"
+    },
+    "table2.md": {
+      "bytes": 555,
+      "sha256": "df49a387632b94c6be3d1d1e506306d73759ce1e83225bfff91482875b14ec1c"
+    },
+    "table3.md": {
+      "bytes": 86,
+      "sha256": "7fddae2f6906b6fcf05dd96fbf678ea3810c3f86293e035bc0aea724cdf7d8be"
+    },
+    "table4.md": {
+      "bytes": 3156,
+      "sha256": "db11a6eea91541e4c039aac37f6c1e04ffdecbeb33189f1c9371cc0a86beb86f"
+    },
+    "validation.json": {
+      "bytes": 16651,
+      "sha256": "1c72294bf651c27dbcbc34bb7ec5ea642d9beee411bd4fbb963a4483a7afffc2"
+    }
+  },
+  "publication_scope": "new immutable dated directory only; source subtree copied as actual Git tree, not a text pointer; latest and WNP unchanged",
+  "limitations": [
+    "container DNS failure to raw.githubusercontent.com",
+    "fixed reader not run; archive concatenated in connector runtime but not extracted in container",
+    "original binary transfer to attachment runtime unavailable; three local presentation PNGs rendered from verified SVG markers and symbols, not original bytes",
+    "local presentation PNGs cannot be sent from container to GitHub connector; original PNG/SVG pairs included in copied source subtree",
+    "HKO original native graphics not inspected; metadata only, direct web open rejected PNG",
+    "WNP independent handoff, wind/rain/marine footprint and full official warning verification incomplete"
+  ]
+}

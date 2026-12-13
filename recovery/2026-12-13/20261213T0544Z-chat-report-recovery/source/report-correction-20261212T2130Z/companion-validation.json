@@ -1,0 +1,27 @@
+{
+  "points": 42,
+  "stations": [
+    "東京（JMA）",
+    "香港（HKO）"
+  ],
+  "hko_daily_points": 18,
+  "annotation_counts": {
+    "official_weather": 16,
+    "ifs_weather_reference": 12,
+    "ifs_confidence_reference": 28,
+    "jma_precipitation_reliability": 5
+  },
+  "hko_extended_ready": true,
+  "jma_guidance_ready": {
+    "tokyo": true,
+    "takamatsu": true
+  },
+  "jma_official_week2_ready": {
+    "tokyo": true,
+    "takamatsu": true
+  },
+  "2026-12-13-weather-HKO-JMA-updated.png": "26334747c351dee06ebce4ad490af76ae2cebb6423a96202cdd73296623bb765",
+  "2026-12-13-weather-HKO-JMA-updated.svg": "1ebfd4fa3af262c90ef33564823e6738c06b01ecb6732d90da099666b8c78631",
+  "official_outlook_updated.json": "311ebbe83865baac583eac6220b65fb004cd46770d56610505cd997f87930ed1",
+  "checked": "2026-12-12T21:33:02.931299+00:00"
+}
