@@ -244,3 +244,48 @@ The existing collector also retrieves HKO's nine-day numerical daily forecasts, 
 - HKO: [Extended Outlook](https://www.hko.gov.hk/en/probfcst/tempfcst.htm). The collector verifies native PNG bytes and records retrieval URL, timestamp, image size and SHA-256, but does not publish copyrighted native pixels in the public repository or CI artifact. The daily numeric HKO open-data forecast ends at its actual horizon. The native extended probability plots are presented from their official source, not estimated from the climatological lines or invented numerical probabilities. An authorized private local run can set WEATHER_PRIVATE_HKO_DIR outside the public output directory to retain the original binary copies; this option is ignored on GitHub Actions. [HKO use conditions](https://www.hko.gov.hk/en/appweb/applink.htm).
 - JMA: [two-week issued temperature forecast](https://www.data.jma.go.jp/cpd/twoweek/), with its public station JSON under data/Latest/. Week 1 is daily maxima/minima; week 2 is the five-day average of the respective daily extrema, placed at the central date, with the issued range when available. The page's 05:00/11:00 update retains the previous afternoon's five second-week centres. The public [probability guidance](https://www.data.jma.go.jp/risk/probability/) CSV is separately collected and used only as a labelled fallback if no usable issued second-week series is available; its numerical CDF supplies the 10th–90th percentile range if resolvable. Tokyo is the official representative station, not the Minato grid point.
 - Output: optional checksum-bound latest/official_outlook.json, latest/chart_official.png and latest/chart_official.svg. Valid official forecast points are rendered on fourteen date slots with gaps and separate groups for daily values versus five-day averages. Native HKO probability graphics have their own date axes. The two existing IFS and AIFS charts and their methods are unchanged. Missing/stale official sources are reported independently and do not gate the existing required model products. Both the pinned report reader and local publication checks verify the optional product identity and checksums.
+
+
+## WeatherNext 3 comparison (2026-12-14)
+
+The existing collector optionally retrieves Google DeepMind / Google Research WeatherNext 3
+via the documented [Open-Meteo API](https://open-meteo.com/en/docs/google-weathernext3-api),
+using its ensemble-mean model ID and hourly temperature, P10/P90, dew point, pressure,
+precipitation, wind and solar radiation. It runs after the existing core jobs and uses
+the same rate-limit controller. No workflow or schedule is added. Set
+WEATHER_WEATHERNEXT3=0 to disable the supplementary requests.
+
+The city JSON carries weathernext3 with timestamps, units, grid position, field
+errors, normalized hourly arrays and attribution; the full raw artifact retains
+the provider response. calculated.json and validation.json carry a non-blocking
+weathernext3 block. Table 1 adds a separately labeled temperature comparison,
+Table 4 adds same-window mean-series cold-surge evidence. The 14-date numerical
+comparison for Tokyo/Hong Kong leaves incomplete windows blank; the existing
+three chart images are unchanged. Missing or malformed WeatherNext data cannot
+invalidate the primary IFS/AIFS forecast.
+
+The API returns rolling valid-time ensemble summaries, with no verified cycle
+timestamp. Hourly mean-series extrema are not mean member extrema; P10/P90 are
+hour-specific, not confidence grades or daily event probabilities. No gusts,
+member-based snowfall probabilities, joint surge probabilities or nonlinear
+member-average WBGT are inferred. Accumulations use (start,end]; instantaneous
+statistics use [start,end). A late or wrong-edition response is not a morning
+forecast. No future-use claim is made based on this reference alone.
+
+Licence: Open-Meteo's [published API data licence](https://open-meteo.com/en/licence)
+and [non-commercial terms](https://open-meteo.com/en/terms) offer API data as CC BY 4.0;
+the model documentation is part of that API. Attribution and modifications are
+recorded. This is reliance on the provider's advertised API licence, not
+independent confirmation of its upstream Google agreement. Review any later
+product-specific restrictions; disable the optional requests if needed.
+
+Direct Weather Lab cyclone CSV/ATCF downloads and Google Cloud WeatherNext
+datasets are separate sources under [Google's terms](https://developers.google.com/weathernext/guides/disclaimers).
+Live data cannot be assumed publicly redistributable or available to all users;
+historical status is based on valid time, not initialization time. They are not
+automatically downloaded or written to the public repository by this integration.
+The calculated cyclone status explicitly identifies the missing qualification.
+Before enabling a separate authorized route, qualify the exact endpoint, product,
+cycle, storm/member identity, basin-wide coverage including model-only genesis,
+quadrant 34kt radii, valid times, missing-data behaviour and redistribution rights.
+No named-storm-only shortcut, no zero-risk inference, and no WNP watch changes.

@@ -1310,7 +1310,18 @@ def compute_bundle(raw):
             chart_confidence_aifs[name] = chart_confidence_for_city(
                 raw['cities'][name], day0, days=14, ensemble_key='aifs_ensemble')
             aifs_crosscheck[name] = _aifs_single_crosscheck(raw['cities'][name])
-    return {'schema': 'east_asia_weather_calculated_v1',
+    from weathernext import summarize as summarize_weathernext, CYCLONE_STATUS
+    supplementary = {}
+    if any('weathernext3' in c for c in raw.get('cities', {}).values()):
+        wn_cities = {}
+        for name, city in raw['cities'].items():
+            try:
+                wn_cities[name] = summarize_weathernext(city.get('weathernext3') or {}, city, start, day0, cities.get(name) or {})
+            except Exception as exc:
+                wn_cities[name] = {'status': 'invalid', 'coverage': 'missing', 'error': f'{type(exc).__name__}: {exc}'}
+        supplementary['weathernext3'] = {'cities': wn_cities, 'cyclones': CYCLONE_STATUS,
+                                          'non_blocking': True}
+    return {**supplementary, 'schema': 'east_asia_weather_calculated_v1',
             'target_date_jst': raw['target_date_jst'], 'window_start_utc': start.isoformat(),
             'window_end_utc': end.isoformat(), 'collection_utc': raw['collection_utc'],
             'collector_commit': raw.get('collector_commit'),

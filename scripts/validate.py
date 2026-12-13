@@ -217,7 +217,15 @@ def build_validation(raw, calculated):
             'caution' if status in ('caution', 'unassessed', 'stale') else 'missing',
             f"{status}: {item.get('reason', 'exact-area alerts and issue/valid times retained')}"
             if isinstance(item, dict) else 'missing source assessment')
-    return {'schema': 'east_asia_weather_validation_v1',
+    wn = calculated.get('weathernext3') or {}
+    supplementary = {}
+    if wn:
+        supplementary['weathernext3'] = {
+            'non_blocking': True, 'cyclones': wn.get('cyclones'),
+            'cities': {name: _item('caution' if val.get('coverage') in ('complete','partial') else 'missing',
+                        f"{val.get('coverage')}: hourly valid-time summaries; model initialization unverified; member-based statistics unavailable")
+                       for name, val in wn.get('cities', {}).items()}}
+    return {**supplementary, 'schema': 'east_asia_weather_validation_v1',
             'generated_at_utc': dt.datetime.now(dt.timezone.utc).isoformat(),
             'target_date_jst': calculated.get('target_date_jst'),
             'cities': cities,

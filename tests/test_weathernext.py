@@ -1,0 +1,97 @@
+import datetime as dt
+import os
+from pathlib import Path
+import sys
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
+import weathernext as wn
+
+
+class WeatherNextTests(unittest.TestCase):
+    def setUp(self):
+        self.start = dt.datetime(2026,12,13,21,tzinfo=dt.timezone.utc)
+        self.city = {'key':'hong_kong','timezone':'Asia/Hong_Kong'}
+        n = 169
+        self.hourly = {'time':[(self.start+dt.timedelta(hours=i)).isoformat() for i in range(n)]}
+        self.hourly.update({k:[v]*n for k,v in {
+            'temperature_2m':20,'temperature_2m_p10':18,'temperature_2m_p90':22,
+            'dew_point_2m':10,'pressure_msl':1010,'precipitation':1,
+            'wind_speed_10m':3,'wind_direction_10m':90,'shortwave_radiation':100}.items()})
+        self.source = {'ok':True,'fetched_at_utc':(self.start-dt.timedelta(hours=1)).isoformat(),
+                       'response':{'utc_offset_seconds':0,'latitude':22.29,'longitude':114.17,
+                                   'hourly':self.hourly,
+                                   'hourly_units':{k:v[0] for k,v in wn.FIELDS.items()}}}
+
+    def normalized(self):
+        return wn.normalize(self.source,22.29,114.17,self.start)
+
+    def summary(self):
+        return wn.summarize(self.normalized(),self.city,self.start,dt.date(2026,12,14),
+                            {'temperature_2m':{'ready':True,'maximum':23,'minimum':18}})
+
+    def test_exact_hour_window_and_ensemble_mean(self):
+        self.hourly['precipitation'][0]=999
+        self.hourly['precipitation'][24]=4
+        s=self.summary()
+        self.assertEqual(s['coverage'],'complete')
+        self.assertEqual(s['precipitation_total_mm'],27)
+        self.assertEqual(s['temperature_c'],{'minimum':20,'maximum':20})
+        self.assertEqual(s['difference_vs_ifs_high_c'],-3)
+        self.assertEqual(s['temperature_hourly_p10_p90_mean_width_c'],4)
+        self.assertFalse(s['cycle_verified'])
+        self.assertFalse(s['individual_members_available'])
+        self.assertIsNone(s['outlook_14day'][0]['high_c'])
+        self.assertIsNone(s['outlook_14day'][-1]['high_c'])
+
+    def test_missing_final_accumulation_and_units(self):
+        self.hourly['precipitation'][24]=None
+        self.source['response']['hourly_units']['wind_speed_10m']='km/h'
+        s=self.summary()
+        self.assertEqual(s['coverage'],'partial')
+        self.assertIsNone(s['precipitation_total_mm'])
+        self.assertIsNone(s['wind_mean_series_max_ms'])
+
+    def test_same_24_hour_surge_only(self):
+        self.hourly['temperature_2m'][24]=14
+        self.hourly['pressure_msl'][48]=1016
+        self.assertIsNone(self.summary()['surge']['event'])
+        self.hourly['pressure_msl'][24]=1016
+        e=self.summary()['surge']['event']
+        self.assertEqual(e['temperature_change_c'],-6)
+        self.assertEqual(e['pressure_change_hpa'],6)
+        self.assertEqual(e['end_utc'],(self.start+dt.timedelta(hours=24)).isoformat())
+
+    def test_missing_hours_duplicate_and_late_fetch(self):
+        self.hourly['temperature_2m'][100]=None
+        self.assertFalse(self.summary()['surge']['coverage_complete'])
+        self.hourly['time'][1]=self.hourly['time'][0]
+        self.assertEqual(self.normalized()['status'],'invalid')
+        self.source['fetched_at_utc']=(self.start+dt.timedelta(minutes=1)).isoformat()
+        self.assertEqual(self.normalized()['status'],'outside_morning_collection_window')
+
+    def test_percentile_order_and_optional_failure(self):
+        self.hourly['temperature_2m_p10'][0]=25
+        self.assertIsNone(self.summary()['temperature_hourly_p10_p90_mean_width_c'])
+        self.assertEqual(wn.normalize({},22.29,114.17,self.start)['status'],'not_collected')
+        self.hourly['temperature_2m'][0]=float('nan')
+        self.assertFalse(wn.sanitize_source(self.source)['ok'])
+
+    def test_jobs_and_rights(self):
+        c={'hong_kong':('Hong Kong',22.29,114.17,'Asia/Hong_Kong'),
+           'taipei':('Taipei',25.03,121.56,'Asia/Taipei')}
+        with patch.dict(os.environ,{'WEATHER_WEATHERNEXT3':'1'}):
+            jobs=wn.jobs(c)
+        self.assertEqual(len(jobs),2)
+        self.assertEqual(jobs['hong_kong/weathernext3'][1]['models'],wn.MODEL)
+        self.assertEqual(jobs['hong_kong/weathernext3'][1]['forecast_days'],15)
+        self.assertEqual(jobs['taipei/weathernext3'][1]['forecast_days'],9)
+        self.assertEqual(jobs['taipei/weathernext3'][1]['wind_speed_unit'],'ms')
+        with patch.dict(os.environ,{'WEATHER_WEATHERNEXT3':'0'}):
+            self.assertEqual(wn.jobs(c),{})
+        self.assertEqual(wn.CYCLONE_STATUS['status'],'not_enabled')
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -327,6 +327,11 @@ def render_tables(raw, calculated):
     if notes:
         t1.append('モデル差：' + '、'.join(notes) + '（値はECMWF IFS）')
 
+    from weathernext import table1_note
+    wn_note = table1_note((calculated or {}).get('weathernext3'), CITY_ORDER)
+    if wn_note:
+        t1.append(wn_note)
+
     t2 = [header, sep,
           row('AQI', lambda c, d, r, j: _aqi(c, r)),
           row('UV', lambda c, d, r, j: _uv(c)),
@@ -1152,8 +1157,10 @@ def render_outlook(raw, calculated):
     table3 += f'\n{disturbance}\n'
     digest = calculated.get('regional_digest') or {}
     sw = calculated.get('space_weather')
+    from weathernext import surge_note
+    wn_surge = surge_note(calculated.get('weathernext3'), CITY_ORDER)
     t4 = ['| 項目 | 分析 | 数値・根拠 |', '|---|---|---|',
-          f"| 季節風 | {_monsoon_analysis(cw, digest, calculated.get('cities'))} | {_monsoon_values(cw, digest, calculated.get('cities'))} |",
+          f"| 季節風 | {_monsoon_analysis(cw, digest, calculated.get('cities'))} | {_monsoon_values(cw, digest, calculated.get('cities'))}{wn_surge} |",
           f"| 温帯低気圧 | {_etc_analysis(digest)} | {_etc_values(digest)} |",
           f"| 地域災害 | {_regional_hazard(calculated)[0]} | {_regional_hazard(calculated)[1]} |",
           f"| 宇宙天気 | {_space_analysis(sw)} | {_space_values(sw)} |",
