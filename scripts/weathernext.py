@@ -77,7 +77,10 @@ def sanitize_source(source):
                 'ok': False, 'response': None,
                 'error': {'code': 'INVALID_NONFINITE_PAYLOAD'},
                 'freshness': {'status': 'unverified', 'age_hours': None}}
-    return source
+    # Open-Meteo does not identify the forecast initialization in this API.
+    # Even a well-formed provider response is not a verified single cycle.
+    return {**source, 'issued_at_utc': None, 'model_initialized_at_utc': None,
+            'freshness': {'status': 'unverified', 'age_hours': None}}
 
 
 def normalize(source, lat, lon, report_start):
@@ -101,7 +104,9 @@ def normalize(source, lat, lon, report_start):
         if not report_start - timedelta(hours=3) <= fetched <= report_start:
             return {**result, 'status': 'outside_morning_collection_window'}
         body = source['response']
-        if not isinstance(body, dict) or body.get('utc_offset_seconds') != 0:
+        if (not isinstance(body, dict) or body.get('error') is True
+                or type(body.get('utc_offset_seconds')) is not int
+                or body['utc_offset_seconds'] != 0):
             raise ValueError('invalid payload/UTC offset')
         xy = body.get('latitude'), body.get('longitude')
         if not all(num(v) for v in xy) or abs(xy[0]-lat) > .7 or abs(xy[1]-lon) > .7:

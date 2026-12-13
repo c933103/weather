@@ -78,6 +78,15 @@ class WeatherNextTests(unittest.TestCase):
         self.hourly['temperature_2m'][0]=float('nan')
         self.assertFalse(wn.sanitize_source(self.source)['ok'])
 
+    def test_malformed_optional_provider_payload(self):
+        # Valid JSON is not necessarily a valid forecast object. An optional
+        # response with mixed list entries must not reach the core freshness parser.
+        self.source['response'] = [{'reportDatetime':'bad'}, 7]
+        retained = wn.sanitize_source(self.source)
+        self.assertEqual(retained['freshness']['status'],'unverified')
+        self.assertIsNone(retained['issued_at_utc'])
+        self.assertEqual(wn.normalize(retained,22.29,114.17,self.start)['status'],'invalid')
+
     def test_jobs_and_rights(self):
         c={'hong_kong':('Hong Kong',22.29,114.17,'Asia/Hong_Kong'),
            'taipei':('Taipei',25.03,121.56,'Asia/Taipei')}

@@ -1196,9 +1196,13 @@ def collect(day, out, *, local_commit=None):
                               'error': {'code': 'ADAPTER_EXCEPTION', 'message': str(exc)[:300]}}
                 if name.endswith('/weathernext3'):
                     from weathernext import sanitize_source
-                    source = sanitize_source(source)
-                root['sources'][name] = (source if jobs[name][2] == 'HKO_PNG' else
-                    source_freshness(source, now, 24*35 if '27_day' in name else 36))
+                    # Never feed an untrusted optional payload into another
+                    # provider's issued-time parser.
+                    root['sources'][name] = sanitize_source(source)
+                    source = root['sources'][name]
+                else:
+                    root['sources'][name] = (source if jobs[name][2] == 'HKO_PNG' else
+                        source_freshness(source, now, 24*35 if '27_day' in name else 36))
                 print(json.dumps({'source': name, 'http': source.get('http_status'),
                                   'ok': source['ok'], 'freshness': source.get('freshness'),
                                   'error_code': (source.get('error') or {}).get('code'),
