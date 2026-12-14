@@ -1,0 +1,122 @@
+{
+  "complete_then_later_missing_ifs_hour": {
+    "baseline": {
+      "latest_changed": true,
+      "decision": "published"
+    },
+    "candidate": {
+      "latest_changed": false,
+      "decision": "preserve_complete_latest"
+    }
+  },
+  "complete_then_later_missing_table": {
+    "baseline": {
+      "latest_changed": true,
+      "decision": "published"
+    },
+    "candidate": {
+      "latest_changed": false,
+      "decision": "preserve_complete_latest"
+    }
+  },
+  "complete_then_later_missing_base_chart": {
+    "baseline": {
+      "latest_changed": true,
+      "decision": "published"
+    },
+    "candidate": {
+      "latest_changed": false,
+      "decision": "preserve_complete_latest"
+    }
+  },
+  "complete_then_later_local_missing_ifs_hour": {
+    "baseline": {
+      "latest_changed": true,
+      "decision": "published"
+    },
+    "candidate": {
+      "latest_changed": false,
+      "decision": "preserve_complete_latest"
+    }
+  },
+  "newer_partial_then_earlier_qualified_local": {
+    "baseline": {
+      "latest_changed": false,
+      "decision": "older_edition"
+    },
+    "candidate": {
+      "latest_changed": true,
+      "decision": "published"
+    }
+  },
+  "newer_partial_then_earlier_complete": {
+    "baseline": {
+      "latest_changed": true,
+      "decision": "published"
+    },
+    "candidate": {
+      "latest_changed": true,
+      "decision": "published"
+    }
+  },
+  "complete_then_later_complete_without_optional_companions": {
+    "baseline": {
+      "latest_changed": true,
+      "decision": "published"
+    },
+    "candidate": {
+      "latest_changed": true,
+      "decision": "published"
+    }
+  },
+  "complete_then_older_complete": {
+    "baseline": {
+      "latest_changed": true,
+      "decision": "published"
+    },
+    "candidate": {
+      "latest_changed": false,
+      "decision": "preserve_newer_or_equal_latest"
+    }
+  },
+  "complete_then_equal_complete": {
+    "baseline": {
+      "latest_changed": true,
+      "decision": "published"
+    },
+    "candidate": {
+      "latest_changed": false,
+      "decision": "preserve_newer_or_equal_latest"
+    }
+  },
+  "complete_then_new_day_partial": {
+    "baseline": {
+      "latest_changed": true,
+      "decision": "published"
+    },
+    "candidate": {
+      "latest_changed": true,
+      "decision": "published"
+    }
+  },
+  "new_day_then_previous_day": {
+    "baseline": {
+      "latest_changed": false,
+      "decision": "older_edition"
+    },
+    "candidate": {
+      "latest_changed": false,
+      "decision": "older_edition"
+    }
+  },
+  "no_latest_first_partial": {
+    "baseline": {
+      "latest_changed": true,
+      "decision": "published"
+    },
+    "candidate": {
+      "latest_changed": true,
+      "decision": "published"
+    }
+  }
+}
