@@ -292,3 +292,7 @@ Before enabling a separate authorized route, qualify the exact endpoint, product
 cycle, storm/member identity, basin-wide coverage including model-only genesis,
 quadrant 34kt radii, valid times, missing-data behaviour and redistribution rights.
 No named-storm-only shortcut, no zero-risk inference, and no WNP watch changes.
+
+### WeatherNext radiation and WBGT reference (2026-12-14)
+
+The comparison requests direct horizontal radiation in addition to global horizontal radiation. Both are preceding-hour mean W/m², not instantaneous values. It validates direct <= global, derives diffuse radiation as their difference, integrates the 24 hourly means to MJ/m², and compares to identically timed IFS radiation when units and coverage match. A rejected optional direct-radiation request falls back to the original basic WN3 request; the responses are never spliced. The primary instantaneous IFS Liljegren WBGT is unchanged. The optional WN3 Liljegren diagnostic uses 25 endpoint values of hourly ensemble-mean temperature, dew point, MSLP and wind; derives RH from mean T/dew point, estimates surface pressure from reported elevation, uses each interval's mean radiation and approximate interval solar geometry. This is a nonlinear diagnostic of mean inputs, not the mean of member WBGT, an instantaneous maximum, or a replacement for the validated IFS product. Missing direct beam, elevation, endpoints, inconsistent radiation or nonfinite solver output leave the diagnostic unassessed. All supplements remain non-blocking.

@@ -15,7 +15,7 @@ import collect
 class WeatherNextTests(unittest.TestCase):
     def setUp(self):
         self.start = dt.datetime(2026,12,13,21,tzinfo=dt.timezone.utc)
-        self.city = {'key':'hong_kong','timezone':'Asia/Hong_Kong'}
+        self.city = {'key':'hong_kong','timezone':'Asia/Hong_Kong','latitude':22.29,'longitude':114.17}
         n = 169
         self.hourly = {'time':[(self.start+dt.timedelta(hours=i)).isoformat() for i in range(n)]}
         self.hourly.update({k:[v]*n for k,v in {
@@ -25,6 +25,7 @@ class WeatherNextTests(unittest.TestCase):
         self.source = {'ok':True,'fetched_at_utc':(self.start-dt.timedelta(hours=1)).isoformat(),
                        'response_completed_at_utc':(self.start-dt.timedelta(minutes=59)).isoformat(),
                        'response':{'utc_offset_seconds':0,'latitude':22.29,'longitude':114.17,
+                                   'elevation':15,
                                    'hourly':self.hourly,
                                    'hourly_units':{k:v[0] for k,v in wn.FIELDS.items()}}}
 
@@ -151,6 +152,44 @@ class WeatherNextTests(unittest.TestCase):
         self.assertEqual(retained['freshness']['status'],'unverified')
         self.assertIsNone(retained['issued_at_utc'])
         self.assertEqual(wn.normalize(retained,22.29,114.17,self.start)['status'],'invalid')
+
+    def test_radiation_matched_interval_and_direct_fallback(self):
+        self.hourly['shortwave_radiation'][0] = 999
+        self.hourly['direct_radiation'] = [50]*169
+        s = self.summary()
+        self.assertAlmostEqual(s['solar_24h_energy_mj_m2'], 8.64)
+        self.assertAlmostEqual(s['direct_24h_energy_mj_m2'], 4.32)
+        self.assertAlmostEqual(s['diffuse_24h_energy_mj_m2'], 4.32)
+        self.hourly['direct_radiation'][24] = 150
+        s = self.summary()
+        self.assertIsNone(s['direct_24h_energy_mj_m2'])
+        self.assertFalse(s['wbgt_approximation']['ready'])
+        self.assertEqual(s['coverage'], 'complete')
+        with patch('weathernext.os.getenv',return_value='1'):
+            params = wn.jobs({'hong_kong':('Hong Kong',22.29,114.17,'Asia/Hong_Kong')})['hong_kong/weathernext3'][1]
+        calls = []
+        def request(url, p, **kwargs):
+            calls.append(p)
+            return {'http_status':400,'ok':False,'error':{'code':'HTTP_ERROR'}} if len(calls)==1 else {'http_status':200,'ok':True}
+        res = wn.request_with_radiation_fallback(request,wn.URL,params,retries=1)
+        self.assertTrue(res['ok'])
+        self.assertNotIn('direct_radiation',calls[1]['hourly'].split(','))
+        self.assertEqual(res['radiation_request_rejected']['http_status'],400)
+
+    def test_wbgt_hourly_mean_input_diagnostic(self):
+        # Complete 25 meteorological endpoints and 24 radiation intervals.
+        # Zero radiation at every hour is a synthetic shade/night control:
+        # tests solver plumbing, not a claim of real conditions.
+        self.hourly['shortwave_radiation'] = [0]*169
+        self.hourly['direct_radiation'] = [0]*169
+        s = self.summary()['wbgt_approximation']
+        self.assertTrue(s['ready'],s)
+        self.assertTrue(s['not_member_mean'])
+        self.assertTrue(s['not_instantaneous'])
+        self.assertEqual(len(s['hourly']),24)
+        self.assertTrue(0 < s['minimum'] < 20)
+        self.hourly['temperature_2m'][24] = None
+        self.assertFalse(self.summary()['wbgt_approximation']['ready'])
 
     def test_jobs_and_rights(self):
         c={'hong_kong':('Hong Kong',22.29,114.17,'Asia/Hong_Kong'),

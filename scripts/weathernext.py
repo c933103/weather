@@ -28,6 +28,7 @@ FIELDS = {
     'wind_speed_10m': ('m/s', 0, 150),
     'wind_direction_10m': ('°', 0, 360),
     'shortwave_radiation': ('W/m²', 0, 1500),
+    'direct_radiation': ('W/m²', 0, 1500),
 }
 KEY = 'weathernext3'
 CYCLONE_STATUS = {
@@ -52,6 +53,23 @@ def jobs(cities):
         }, False)  # one bounded request; never mix split responses/cycles
         for key, (_, lat, lon, _) in cities.items()
     }
+
+
+def request_with_radiation_fallback(request, url, params, **kwargs):
+    """Direct beam is additive. Preserve the already qualified basic route.
+
+    If the provider rejects direct_radiation, retry the original request
+    without it. Never splice response arrays across unknown model cycles.
+    Keep the rejected-request receipt, not an ambiguous composite source.
+    """
+    result = request(url, params, **kwargs)
+    if result.get('http_status') != 400 or 'direct_radiation' not in params['hourly'].split(','):
+        return result
+    previous = {key: value for key, value in result.items() if key != 'response'}
+    alternate = {**params, 'hourly': ','.join(
+        key for key in params['hourly'].split(',') if key != 'direct_radiation')}
+    fallback = request(url, alternate, **{**kwargs, 'retries': 0})
+    return {**fallback, 'radiation_request_rejected': previous}
 
 
 def num(v):
@@ -134,6 +152,8 @@ def normalize(source, lat, lon, report_start):
             raise ValueError('duplicate or unordered timestamps')
         result['hourly']['time'] = [t.isoformat() for t in times]
         result['returned_grid_cell'] = list(xy)
+        elevation = body.get('elevation')
+        result['returned_elevation_m'] = float(elevation) if num(elevation) and -500 <= elevation <= 9000 else None
         for key, (unit, lo, hi) in FIELDS.items():
             values = hourly.get(key)
             if units.get(key) != unit or not isinstance(values, list) or len(values) != len(times):
@@ -141,6 +161,20 @@ def normalize(source, lat, lon, report_start):
                 continue
             result['hourly'][key] = [float(v) if num(v) and lo <= v <= hi else None for v in values]
             result['units'][key] = unit
+        # Both quantities are preceding-hour averages on a horizontal plane.
+        # Allow a small 1 W/m² rounding difference, never repair larger violations.
+        ghi = result['hourly'].get('shortwave_radiation')
+        beam = result['hourly'].get('direct_radiation')
+        if ghi is not None and beam is not None:
+            rejected = 0
+            for i, (g, b) in enumerate(zip(ghi, beam)):
+                if g is None or b is None or b > g + 1:
+                    beam[i] = None
+                    rejected += 1
+                elif b > g:
+                    beam[i] = g
+            if rejected:
+                result['field_errors']['direct_radiation'] = f'{rejected} missing or exceeds global radiation'
         low, high = [result['hourly'].get(k) for k in ('temperature_2m_p10', 'temperature_2m_p90')]
         if low is not None and high is not None:
             for i, (a, b) in enumerate(zip(low, high)):
@@ -188,6 +222,7 @@ def summarize(record, city, start, day0, ifs):
     p10 = series('temperature_2m_p10', start, 24)
     p90 = series('temperature_2m_p90', start, 24)
     solar = series('shortwave_radiation', start+timedelta(hours=1), 24)
+    direct = series('direct_radiation', start+timedelta(hours=1), 24)
     result = {**base, 'coverage': 'complete' if all(v is not None for v in (temp,p,rain,wind))
               else 'partial',
               'window_start_utc': start.isoformat(),
@@ -201,6 +236,12 @@ def summarize(record, city, start, day0, ifs):
               'temperature_hourly_p10_p90_mean_width_c':
                   sum(b-a for a,b in zip(p10,p90))/24 if p10 is not None and p90 is not None else None,
               'solar_preceding_hour_mean_max_wm2': max(solar) if solar is not None else None,
+              'direct_preceding_hour_mean_max_wm2': max(direct) if direct is not None else None,
+              'solar_24h_energy_mj_m2': sum(solar)*0.0036 if solar is not None else None,
+              'direct_24h_energy_mj_m2': sum(direct)*0.0036 if direct is not None else None,
+              'diffuse_24h_energy_mj_m2': sum(g-b for g,b in zip(solar,direct))*0.0036
+                  if solar is not None and direct is not None else None,
+              'radiation_basis': 'preceding-hour horizontal mean global/direct irradiance, (start,end]; diffuse = global minus direct; not instantaneous',
               'precipitation_basis': '(start,end] total liquid-equivalent ensemble mean',
               'unavailable': ['gusts','snowfall probability','member-based extrema','joint event probability',
                               'member mean WBGT / relative humidity']}
@@ -212,6 +253,30 @@ def summarize(record, city, start, day0, ifs):
     result['difference_vs_ifs_high_c'] = delta('temperature_2m', 'maximum', max(temp) if temp is not None else None)
     result['difference_vs_ifs_low_c'] = delta('temperature_2m', 'minimum', min(temp) if temp is not None else None)
     result['difference_vs_ifs_precip_mm'] = delta('precipitation', 'total', result['precipitation_total_mm'])
+    # Compare like-for-like preceding-hour radiation, never the IFS instant peak.
+    ifs_hourly = city.get('hourly') or {}
+    try:
+        old_times = [stamp(t) for t in ifs_hourly.get('time', [])]
+        old = {t:i for i,t in enumerate(old_times)}
+        for key, wn_values, label in (
+            ('shortwave_radiation', solar, 'global'),
+            ('direct_radiation', direct, 'direct')):
+            vals = ifs_hourly.get(key)
+            if (wn_values is None or len(old) != len(old_times) or
+                    not isinstance(vals,list) or len(vals) != len(old_times) or
+                    (ifs_hourly.get('units') or {}).get(key) != 'W/m²'):
+                continue
+            times24 = [start+timedelta(hours=h) for h in range(1,25)]
+            matched = [vals[old[t]] if t in old else None for t in times24]
+            if all(num(g) and 0 <= g <= 1500 for g in matched):
+                result[f'ifs_{label}_24h_energy_mj_m2'] = sum(matched)*0.0036
+                result[f'difference_vs_ifs_{label}_energy_mj_m2'] = (sum(wn_values)-sum(matched))*0.0036
+    except (KeyError, TypeError, ValueError, OverflowError):
+        pass  # optional comparison cannot invalidate genuine WN3 inputs
+    try:
+        result['wbgt_approximation'] = wbgt_from_hourly_means(record, city, start)
+    except Exception as exc:
+        result['wbgt_approximation'] = {'ready': False, 'reason': f'{type(exc).__name__}: {exc}'}
     t7 = series('temperature_2m', start, 169)
     p7 = series('pressure_msl', start, 169)
     events = []
@@ -246,6 +311,82 @@ def summarize(record, city, start, day0, ifs):
     return result
 
 
+def wbgt_from_hourly_means(record, city, start):
+    """A separate heat-stress diagnostic, never the canonical instantaneous WBGT.
+
+    Use 24 preceding-hour mean global/direct fluxes and approximate each
+    hour's mean meteorological state from its two endpoints. Surface
+    pressure is estimated hydrostatically from MSLP and the API elevation.
+    Calculate solar geometry from twelve equally spaced interval midpoints.
+    No cross-model substitution, no synthetic direct beam and no member WBGT.
+    """
+    import numpy as np
+    from compute import cosine_zenith
+    from vendor import liljegren
+    base = {'ready': False, 'method': 'Liljegren with hourly ensemble-mean meteorology and hourly mean radiation; estimated surface pressure and interval geometry',
+            'classification': 'approximate_hourly_mean_input_diagnostic',
+            'not_member_mean': True, 'not_instantaneous': True,
+            'window_start_utc': start.isoformat(), 'window_end_utc': (start+timedelta(hours=24)).isoformat()}
+    if record.get('status') != 'retrieved':
+        return {**base, 'reason': 'source unavailable'}
+    try:
+        elev = record.get('returned_elevation_m')
+        lat, lon = city.get('latitude'), city.get('longitude')
+        if not all(num(v) for v in (lat,lon,elev)) or not -500 <= elev <= 1500:
+            return {**base, 'reason': 'missing or unsuitable elevation/coordinates for pressure estimate'}
+        h = record['hourly']
+        stamps = [stamp(t) for t in h['time']]
+        ix = {t:i for i,t in enumerate(stamps)}
+        if len(ix) != len(stamps):
+            return {**base, 'reason': 'duplicate timestamps'}
+        def get(key, when):
+            v = h[key][ix[when]]
+            if not num(v):
+                raise ValueError('incomplete ' + key)
+            return v
+        def midpoint(key, a,b):
+            return (get(key,a)+get(key,b))/2
+        temps, rh, pressures, winds, ghi, fractions, zen = [], [], [], [], [], [], []
+        times = []
+        for hour in range(24):
+            a = start+timedelta(hours=hour)
+            b = a+timedelta(hours=1)
+            temp, dew, msl, wind = [midpoint(key,a,b) for key in (
+                'temperature_2m','dew_point_2m','pressure_msl','wind_speed_10m')]
+            g, beam = get('shortwave_radiation',b), get('direct_radiation',b)
+            if dew > temp+0.5 or not 0 <= beam <= g <= 1500:
+                raise ValueError('inconsistent thermodynamic or radiation inputs')
+            # Vapour pressure ratio, with the small supersaturation rounding tolerance.
+            # The mean dew point and mean T do NOT define the mean member RH.
+            tk = temp + 273.15
+            humidity = min(100.,100.*float(liljegren.esat(dew+273.15))/float(liljegren.esat(tk)))
+            # Moist-air virtual temperature, approximate mean temperature of
+            # the short layer from sea level to the site's altitude.
+            e = float(liljegren.esat(min(temp,dew)+273.15))
+            q = .622*e/(msl-.378*e)
+            tv = (tk+.00325*elev)*(1+.61*q)
+            pressure = msl*math.exp(-9.80665*elev/(287.05*tv))
+            cz = sum(max(0.,cosine_zenith(a+timedelta(minutes=2.5+5*i),lat,lon))
+                     for i in range(12))/12
+            if cz <= 0 and g > 1:
+                raise ValueError('positive radiation throughout astronomical night')
+            temps.append(tk);rh.append(humidity);pressures.append(pressure)
+            winds.append(wind);ghi.append(g);fractions.append(beam/g if g>0 else 0.)
+            zen.append(cz);times.append((a+timedelta(minutes=30)).isoformat())
+        args = [np.asarray(seq,dtype=float) for seq in (temps,rh,pressures,winds,ghi,fractions,zen)]
+        tk,humidity,p,w,g,f,z = args
+        speed = liljegren.wind_speed_2m(np.maximum(w,liljegren.MIN_WIND_10M),z,g)
+        output = liljegren.wbgt(tk,humidity,p,speed,g,f,z)-273.15
+        if len(output) != 24 or not np.all(np.isfinite(output)):
+            return {**base, 'reason': 'nonfinite or incomplete Liljegren solution'}
+        return {**base, 'ready': True, 'minimum': round(float(np.min(output)),3),
+                'maximum':round(float(np.max(output)),3),'units':'°C',
+                'hourly': [{'interval_midpoint_utc': t, 'value':round(float(y),3)}
+                           for t,y in zip(times,output)]}
+    except (KeyError, TypeError, ValueError, AttributeError, IndexError, OverflowError, ArithmeticError) as exc:
+        return {**base, 'reason': f'{type(exc).__name__}: {exc}'}
+
+
 def table1_note(comparison, city_order):
     if not comparison:
         return ''
@@ -264,7 +405,13 @@ def table1_note(comparison, city_order):
             f'降水{rain:.1f}mm' if num(rain) else '降水未評価',
             f'平均海面気圧{pressure:.1f}hPa' if num(pressure) else '気圧未評価',
             f'平均風速{wind:.1f}m/s' if num(wind) else '風速未評価',
+            (f"全天日射{v['solar_24h_energy_mj_m2']:.1f}MJ/m²" if num(v.get('solar_24h_energy_mj_m2')) else '日射未評価'),
         ]
+        wbgt = v.get('wbgt_approximation') or {}
+        if wbgt.get('ready'):
+            metrics.append(f"WBGT参考（平均入力・推）{wbgt['minimum']:.1f}～{wbgt['maximum']:.1f}℃")
+        else:
+            metrics.append('WBGT参考未評価')
         deviations = []
         for tag, key, unit, threshold in (
             ('最高', 'difference_vs_ifs_high_c', '℃', 3),
