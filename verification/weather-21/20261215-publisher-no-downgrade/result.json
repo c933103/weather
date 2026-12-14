@@ -42,7 +42,7 @@
   "newer_partial_then_earlier_qualified_local": {
     "baseline": {
       "latest_changed": false,
-      "decision": "older_edition"
+      "decision": "older_same_edition_collection"
     },
     "candidate": {
       "latest_changed": true,
@@ -69,6 +69,16 @@
       "decision": "published"
     }
   },
+  "two_partial_hosted_preserve_legacy": {
+    "baseline": {
+      "latest_changed": true,
+      "decision": "published"
+    },
+    "candidate": {
+      "latest_changed": true,
+      "decision": "published"
+    }
+  },
   "complete_then_older_complete": {
     "baseline": {
       "latest_changed": true,
@@ -76,17 +86,17 @@
     },
     "candidate": {
       "latest_changed": false,
-      "decision": "preserve_newer_or_equal_latest"
+      "decision": "older_same_edition_collection"
     }
   },
-  "complete_then_equal_complete": {
+  "complete_then_same_collection_correction": {
     "baseline": {
       "latest_changed": true,
       "decision": "published"
     },
     "candidate": {
-      "latest_changed": false,
-      "decision": "preserve_newer_or_equal_latest"
+      "latest_changed": true,
+      "decision": "published"
     }
   },
   "complete_then_new_day_partial": {
@@ -118,5 +128,10 @@
       "latest_changed": true,
       "decision": "published"
     }
+  },
+  "concurrent_ref_advance": {
+    "candidate_push_rejected": true,
+    "competing_commit_preserved": true,
+    "temporary_worktree_cleaned": true
   }
 }

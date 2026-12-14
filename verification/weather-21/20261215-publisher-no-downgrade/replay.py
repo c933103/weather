@@ -71,8 +71,9 @@ cases = {
  'newer_partial_then_earlier_qualified_local': ({'minutes':8,'weak':'table'},{'hosted':False},False,True),
  'newer_partial_then_earlier_complete': ({'minutes':8,'weak':'hour'},{},True,True),
  'complete_then_later_complete_without_optional_companions': ({},{'minutes':8,'weak':'companions'},True,True),
+ 'two_partial_hosted_preserve_legacy': ({'minutes':8,'weak':'table'},{'weak':'hour'},True,True),
  'complete_then_older_complete': ({'minutes':8},{},True,False),
- 'complete_then_equal_complete': ({},{},True,False),
+ 'complete_then_same_collection_correction': ({},{},True,True),
  'complete_then_new_day_partial': ({},{'day_delta':1,'weak':'table'},True,True),
  'new_day_then_previous_day': ({'day_delta':1},{},False,False),
  'no_latest_first_partial': (None,{'weak':'hour'},True,True),
@@ -112,5 +113,37 @@ with tempfile.TemporaryDirectory(dir=here) as tmp:
         else:
             assert before==after
         rows[name][arm]={'latest_changed':actual,'decision':(
-            json.loads(outcome).get('decision','published') if outcome.startswith('{') else 'older_edition')}
+            json.loads(outcome).get('decision','published') if outcome.startswith('{') else (
+            'older_edition' if 'latest is already dated' in outcome else 'older_same_edition_collection'))}
+ # Change the bare remote ref just after Git advertises its old value.
+ root=Path(tmp)/'race'; root.mkdir()
+ wk=root/'wk'; wk.mkdir(); bare=root/'remote.git'
+ def git(*args):
+     return call(['git',*args],wk)
+ git('init','-q','-b','main')
+ git('config','user.name','Race fixture')
+ git('config','user.email','fixture@example.invalid')
+ git('commit','-qm','seed','--allow-empty')
+ call(['git','init','-q','--bare',bare])
+ git('remote','add','origin',str(bare))
+ def candidate(output):
+     return [sys.executable,here/'candidate.py','--output',output]
+ prepare(root/'prior'); call(candidate(root/'prior'),wk)
+ old=git('ls-remote','origin','refs/heads/data').split()[0]
+ git('fetch','--quiet','origin','refs/heads/data')
+ git('checkout','-q','--detach',old)
+ git('commit','-qm','Simultaneous remote writer','--allow-empty')
+ competitor=git('rev-parse','HEAD')
+ git('push','-q','origin','HEAD:refs/heads/race-fixture')
+ hook=wk/'.git/hooks/pre-push'
+ hook.write_text("#!/bin/sh\n" + f"git --git-dir='{bare}' update-ref refs/heads/data '{competitor}' '{old}'\n")
+ hook.chmod(0o700)
+ prepare(root/'incoming',minutes=8)
+ rejected=subprocess.run([str(x) for x in candidate(root/'incoming')], cwd=wk,
+                         env=env,text=True,capture_output=True)
+ after=git('ls-remote','origin','refs/heads/data').split()[0]
+ assert rejected.returncode and "CalledProcessError" in rejected.stderr and after==competitor
+ assert len(git('worktree','list','--porcelain').split('worktree '))==2
+ rows['concurrent_ref_advance']={'candidate_push_rejected':True,
+    'competing_commit_preserved':True,'temporary_worktree_cleaned':True}
 print(json.dumps(rows,indent=2))
