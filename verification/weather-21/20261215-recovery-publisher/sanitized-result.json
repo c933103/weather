@@ -1,0 +1,53 @@
+{
+  "baseline": "2a1173700d6bb8263f359141f62f7c2fc135ef48",
+  "baseline_canonical_edition": "2026-12-09",
+  "local_replay_commit": "96f775ba5f20ca35b75fd694f13fa9681af902eb",
+  "collection": "2026-12-14T20:07:04.268474+00:00",
+  "core_values": 4512,
+  "files_verified": 20,
+  "attached_products": 10,
+  "raw_attempt_elapsed_seconds": {
+    "hong_kong": {
+      "ifs": 5.903,
+      "gfs": 1.432,
+      "air": 4.124
+    },
+    "taipei": {
+      "ifs": 2.324,
+      "gfs": 2.618,
+      "air": 6.688
+    },
+    "tokyo_minato": {
+      "ifs": 3.408,
+      "gfs": 3.784,
+      "air": 2.887
+    },
+    "takamatsu": {
+      "ifs": 1.888,
+      "gfs": 3.214,
+      "air": 2.736
+    }
+  },
+  "hashes": {
+    "latest/manifest.json": "e0c97c6b7e43b34d202c5ca74c4724832224f2e981b27e5fe63b1afcc3a6a9b7",
+    "latest/hong_kong.json": "9acc11d8997aa53cbf69d4aefe28d41e5534458975634ce32d514522256fd9b2",
+    "latest/taipei.json": "dc299a1a75b6c456f76a1a8b4d9157f7b19c9da7657d21f3796a09a5b4d25419",
+    "latest/takamatsu.json": "06a31e5ac0eea9f43df75cf2dbdff3849d14fc52e8117b48eb4a789b1017007c",
+    "latest/official.json": "c2b262e2233c678acbbad673ced942e710e4dc8d7801374e47f7064cca406040",
+    "latest/tokyo_minato.json": "0b72cf5d087c537e17d7429c2712aa1e5c96874a825c6556d5e7360478786c7d",
+    "latest/regional.json": "9d4825944e101d229b74117935ca128c999c8eff9789fa557c04b7ca8de430a5",
+    "latest/calculated.json": "e46c8f76fe7f1da59e896441daa584d02db701424888315a8b3867a5b2222561",
+    "latest/chart.png": "3a165bfdf969a99e936b952d877c0e1a01c42fb37ed33f7485230dea037310a0",
+    "latest/chart.svg": "c4b332e7c5435f4a2637b2348e4ebf58cc22c6cd80f055642ea114c9da0ca1ca",
+    "latest/chart_aifs.png": "a39217fe737be574c7d6126d0501cb1c2f3a05c39a16d6627449c3a874d1c8a3",
+    "latest/chart_aifs.svg": "6e44efec9ca6bf0a89ed98e564b183df18aef9736bfec30b06470bbe2f098923",
+    "latest/chart_official.png": "7578985b664b957218a2c31763c06e3c334cf9cf74da0722c6d7f4b4b44703a8",
+    "latest/chart_official.svg": "5603184a1705c13386915c2d9f64dcd12c2122157d6a9acafe9ae5d325f183a2",
+    "latest/table1.md": "9c6beed45ecab22ff5369cc47d1f4687b47089f268bdf2d3b77732f8cfcc30b2",
+    "latest/table2.md": "1b053409ee32822190dcae28071afdc17f9084c2cdfb9a0c1b5b2a6446800840",
+    "latest/table3.md": "7fddae2f6906b6fcf05dd96fbf678ea3810c3f86293e035bc0aea724cdf7d8be",
+    "latest/table4.md": "cc64caa46b7d8f917e8673d0995d7bd09c6a0d24415408a55bf1123268280d26",
+    "latest/validation.json": "de727b222a0fee216f79e0d16b08eeb765230b0371239ea5d7c8cf8995d705dc",
+    "latest/official_outlook.json": "f81ed04ce00e8e20af6d9560e99c0712dd79d748148c672649c033c62d31aab0"
+  }
+}
