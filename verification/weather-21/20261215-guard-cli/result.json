@@ -1,0 +1,76 @@
+{
+  "edition": "2026-12-15",
+  "synthetic_run_binding": "2026-12-14T20:05:01Z",
+  "tests": {
+    "usable_actual": {
+      "baseline": {
+        "proceed": false,
+        "reason": null
+      },
+      "candidate": {
+        "proceed": false,
+        "reason": null
+      }
+    },
+    "cyclic_lack_of_if_components": {
+      "baseline": {
+        "proceed": false,
+        "reason": null
+      },
+      "candidate": {
+        "proceed": true,
+        "reason": "(INCOMPLETE_REPORT_CORE: hong_kong.hourly, metadata)"
+      }
+    },
+    "metadata_true_data_missing": {
+      "baseline": {
+        "proceed": false,
+        "reason": null
+      },
+      "candidate": {
+        "proceed": true,
+        "reason": "(INCOMPLETE_REPORT_CORE: hong_kong.hourly)"
+      }
+    },
+    "png_unadvertised": {
+      "baseline": {
+        "proceed": false,
+        "reason": null
+      },
+      "candidate": {
+        "proceed": true,
+        "reason": "(INCOMPLETE_REPORT_CORE: chart)"
+      }
+    },
+    "table4_unadvertised": {
+      "baseline": {
+        "proceed": false,
+        "reason": null
+      },
+      "candidate": {
+        "proceed": true,
+        "reason": "(INCOMPLETE_REPORT_CORE: table4)"
+      }
+    },
+    "companions_unavailable": {
+      "baseline": {
+        "proceed": false,
+        "reason": null
+      },
+      "candidate": {
+        "proceed": false,
+        "reason": null
+      }
+    },
+    "checksum_broken": {
+      "baseline": {
+        "proceed": true,
+        "reason": "(DATASET_CHECKSUM_MISMATCH)"
+      },
+      "candidate": {
+        "proceed": true,
+        "reason": "(DATASET_CHECKSUM_MISMATCH)"
+      }
+    }
+  }
+}

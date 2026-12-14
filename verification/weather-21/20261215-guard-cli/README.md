@@ -1,0 +1,10 @@
+# Weather #21: validate a guard-only integration at the actual CLI boundary
+
+This evidence does not change Weather main or the data branch. It uses Git repositories restricted to the local file protocol. No live dispatch, publisher or providers.
+
+1. Restore exact collector source `366fe88e146486d736932ff45f2b1b307ca4a2e9`. Copy its `scripts/backup_guard.py` into `baseline/backup_guard.py` and `candidate/backup_guard.py` in the evidence directory before running the patch tool, replacing the saved candidate copy for reproduction only. Verify the baseline Git blob `6c7fd1a5bda8df1a13bd3ac72a66c44c5ef92717`.
+2. Prepare the prior publicly reconstructed sanitized recovery fixture from data commit `2a1173700d6bb8263f359141f62f7c2fc135ef48`: run the reconstruction from `../20261215-recovery-publisher`. This replay verifies its canonical-format manifest hash.
+3. Run `python3 patch-guard.py .`, then `PYTHONPATH=/path/to/exact-collector/scripts python3 run-replay.py /path/to/sanitized/latest /path/to/exact-collector/scripts > replay.json` and compare to `result.json`. The wrapper is pinned to a synthetic backup run timestamp that binds to the Dec 15 JST edition; nobody should treat the synthetic branch heads as hosted workflow receipts.
+4. Baseline and candidate make the same date decision in every case. The candidate changes only four false skips: one missing Hong Kong numerical hour with honest or falsely green metadata, absence of the main chart entry, and absence of Table 4. Both versions still skip a second collection for usable data with optional omissions and still collect if integrity fails. Seven baseline/candidate pairs.
+
+Scope: executable candidate for the guard, not a production fix. It validates existing date, freshness and data-product checks first, then inspects actual core data. Review legacy omissions, genuine optional products and output semantics (not just presence) before production suitability; existing synthetic repository unit fixtures still need updating for a stricter gate, and production publisher no-downgrade/dated-retention integration, exact-head CI and recurring dispatcher repair are separate.

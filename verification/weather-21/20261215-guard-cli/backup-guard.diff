@@ -1,0 +1,46 @@
+--- /workspace/scratch/bbca2890f602/wx-21-guard-2300.6T733q/baseline/backup_guard.py	2026-12-15 08:01:10.985858043 +0900
++++ /workspace/scratch/bbca2890f602/wx-21-guard-2300.6T733q/candidate/backup_guard.py	2026-12-15 08:01:11.024765825 +0900
+@@ -9,6 +9,7 @@
+ 
+ from collect import CITIES, JST, UTC, parse_time
+ from publish_data import data_manifest, fetch_data_head, git
++from report_core import check_report_core
+ from read_bundle import (DEFAULT_MAX_AGE_HOURS, bundle_envelope, report_product_entries,
+                          validate_calculated, validate_manifest_identity, verify_bytes,
+                          verify_report_product)
+@@ -53,6 +54,7 @@
+     if not isinstance(manifest['quality']['ready'], bool):
+         raise ValueError('INVALID_REPORT_QUALITY')
+ 
++    core_blobs = {}
+     for key in (*CITIES, 'official', 'regional', 'calculated'):
+         entry = manifest['files'][key]
+         path = f'latest/{key}.json'
+@@ -60,6 +62,8 @@
+             raise ValueError(f'UNEXPECTED_DATASET_PATH: {key}')
+         blob = git('cat-file', 'blob', f'{commit}:{path}', text=False).stdout
+         verify_bytes(blob, entry)
++        if key in CITIES or key == 'calculated':
++            core_blobs[f'{key}.json'] = blob
+         record = json.loads(blob)
+         if not isinstance(record, dict):
+             raise ValueError(f'INVALID_DATASET: {key}')
+@@ -68,9 +72,16 @@
+         if key == 'calculated':
+             validate_calculated(record, manifest)
+ 
++    def read_product(path):
++        body = git('cat-file', 'blob', f'{commit}:{path}', text=False).stdout
++        if path in {'latest/chart.png', *(f'latest/table{i}.md' for i in range(1, 5))}:
++            core_blobs[Path(path).name] = body
++        return body
+     for key, entry, _ in report_product_entries(manifest.get('products', {})):
+-        verify_report_product(key, entry, lambda path: git(
+-            'cat-file', 'blob', f'{commit}:{path}', text=False).stdout)
++        verify_report_product(key, entry, read_product)
++    failed = check_report_core(manifest, core_blobs)
++    if failed:
++        raise ValueError('INCOMPLETE_REPORT_CORE: ' + ', '.join(failed))
+ 
+ 
+ def should_collect(day):
