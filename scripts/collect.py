@@ -914,6 +914,109 @@ def cwa_tides(source, start, end):
             'hourly_ready': False, 'note': 'Public CWA product provides exact high/low events; no hourly astronomical series has been validated.'}
 
 
+CWA_TIDE_NAMESPACE = '{urn:cwa:gov:tw:cwacommon:0.1}'
+CWA_TAMSUI_LOCATION_ID = '65000100'
+CWA_TIDE_DATUM_FIELDS = {
+    'height_twvd': 'AboveTWVD',
+    'height_local_msl': 'AboveLocalMSL',
+    'height_chart_datum': 'AboveChartDatum',
+}
+
+
+def cwa_tide_datastore(source, start, end):
+    """Normalize only the official town-level product, never hourly station 1102.
+
+    Missing dates, conflicting entries, an incorrect unit/datum or an
+    unrecognized upstream response leave the fallback unqualified.
+    """
+    if not isinstance(source, dict) or source.get('ok') is not True:
+        return None
+    body = source.get('response')
+    if not isinstance(body, str) or '<!DOCTYPE' in body or '<!ENTITY' in body:
+        return None
+    ns = CWA_TIDE_NAMESPACE
+
+    def stamp(value):
+        result = dt.datetime.fromisoformat(value.replace('Z', '+00:00'))
+        if result.utcoffset() is None:
+            raise ValueError('CWA date is missing timezone')
+        return result.astimezone(UTC)
+
+    taipei = ZoneInfo('Asia/Taipei')
+    day = start.astimezone(taipei).date()
+    days = set()
+    while day <= (end - dt.timedelta(microseconds=1)).astimezone(taipei).date():
+        days.add(day)
+        day += dt.timedelta(days=1)
+
+    try:
+        root = ET.fromstring(body)
+        if (root.tag != ns + 'cwaopendata' or root.findtext(ns + 'Dataid') != 'F-A0021-001'
+                or stamp(root.findtext(ns + 'Sent', '')) > start):
+            return None
+        path = lambda *tags: '/'.join(ns + tag for tag in tags)
+        eligible = []
+        for resource in root.findall(path('Resources', 'Resource')):
+            temporal = resource.find(path('Metadata', 'Temporal'))
+            if temporal is None:
+                continue
+            if not (stamp(temporal.findtext(ns + 'StartTime', '')) <= start
+                    and stamp(temporal.findtext(ns + 'EndTime', '')) >= end):
+                continue
+            units = [e.findtext(ns + 'Units') for e in resource.findall(path('Metadata', 'WeatherElements', 'WeatherElement'))
+                     if e.findtext(ns + 'TagName') == 'TideHeights']
+            if units != ['cm']:
+                continue
+            eligible.extend(x for x in resource.findall(path('Data', 'TideForecasts', 'Location'))
+                            if x.findtext(ns + 'LocationId') == CWA_TAMSUI_LOCATION_ID)
+        if len(eligible) != 1:
+            return None
+        seen_days = set()
+        by_time = {}
+        for row in eligible[0].findall(path('TimePeriods', 'Daily')):
+            date = dt.date.fromisoformat(row.findtext(ns + 'Date', ''))
+            if date not in days:
+                continue
+            times = row.findall(ns + 'Time')
+            if date in seen_days or not times:
+                return None
+            seen_days.add(date)
+            for event in times:
+                when = stamp(event.findtext(ns + 'DateTime', ''))
+                if when.astimezone(taipei).date() != date:
+                    return None
+                if not start <= when < end:
+                    continue
+                kind = {'滿潮': 'high', '乾潮': 'low'}.get(event.findtext(ns + 'Tide'))
+                if kind is None:
+                    return None
+                values = {key: int(event.findtext(path('TideHeights', field), ''))
+                          for key, field in CWA_TIDE_DATUM_FIELDS.items()}
+                item = {'time': when.isoformat(), 'kind': kind, **values}
+                if when in by_time and by_time[when] != item:
+                    return None
+                by_time[when] = item
+        ordered = [by_time[k] for k in sorted(by_time)]
+        if seen_days != days or {row['kind'] for row in ordered} != {'high', 'low'}:
+            return None
+        if any(a['kind'] == b['kind'] for a, b in zip(ordered, ordered[1:])):
+            return None
+        return ordered
+    except (ValueError, ET.ParseError, AttributeError, OverflowError):
+        return None
+
+
+def tamsui_extrema(sources, start, end):
+    result = cwa_tides(sources.get('cwa/tamsui_tides') or {'ok': False}, start, end)
+    result['event_source'] = 'cwa/tamsui_tides' if result['ready'] else None
+    if not result['ready']:
+        events = cwa_tide_datastore(sources.get('cwa/tide_api'), start, end)
+        if events is not None:
+            result.update(events=events, ready=True, event_source='cwa/tide_api',
+                          note='CWA Tamsui town forecast provides high/low events; hourly station 1102 remains reference only.')
+    return result
+
+
 def all_city_hourly_tides_ready(cities):
     """Hourly-tide completeness for the collection's hard gate.
 
@@ -1057,7 +1160,7 @@ def build_jobs(day):
     if token:
         # This URL is redacted before serialization, including failed attempts.
         jobs['cwa/tide_api'] = ('https://opendata.cwa.gov.tw/api/v1/rest/datastore/F-A0021-001',
-                                {'Authorization': token, 'format': 'JSON', 'LocationName': '新北市淡水區'}, False)
+                                {'Authorization': token, 'format': 'XML', 'LocationName': '新北市淡水區'}, False)
         # Official municipality warning product: W-C0033-001.  Keep the
         # existing public JS as an independent fallback when the API fails.
         jobs['cwa/official_warning_api'] = (
@@ -1444,7 +1547,7 @@ def collect(day, out, *, local_commit=None):
             city['astronomical_tide']['ready'] = len(city['astronomical_tide']['time']) == 24
             city['astronomical_tide']['official_extrema_rows'] = [root['sources'][f'hko/tide_extremes_{offset}'].get('response') for offset in (0, 1)]
         else:
-            city['astronomical_tide'] = cwa_tides(root['sources']['cwa/tamsui_tides'], start, end)
+            city['astronomical_tide'] = tamsui_extrema(root['sources'], start, end)
             station = root['sources']['cwa/tamsui_hourly_tide'].get('response')
             rows = station.get('chart_data', []) if isinstance(station, dict) else []
             hourly = []
