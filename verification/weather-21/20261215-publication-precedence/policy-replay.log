@@ -1,0 +1,17 @@
+test_bad_candidate_attachment_cannot_replace_intact_prior (test_publication_precedence.Evidence.test_bad_candidate_attachment_cannot_replace_intact_prior) ... ok
+test_checksums_do_not_license_dropping_a_known_chart_in_exchange_for_another (test_publication_precedence.Evidence.test_checksums_do_not_license_dropping_a_known_chart_in_exchange_for_another) ... ok
+test_correct_hash_does_not_make_wrong_chart_type_usable (test_publication_precedence.Evidence.test_correct_hash_does_not_make_wrong_chart_type_usable) ... ok
+test_known_latest_good_vs_four_byte_bound_but_partial_rows (test_publication_precedence.Evidence.test_known_latest_good_vs_four_byte_bound_but_partial_rows) ... ok
+test_late_actual_observation_does_not_suppress_even_if_prepared_earlier (test_publication_precedence.Evidence.test_late_actual_observation_does_not_suppress_even_if_prepared_earlier) ... ok
+test_nested_warning_status_can_retain_gap_free_snapshot_even_with_fresh_core (test_publication_precedence.Evidence.test_nested_warning_status_can_retain_gap_free_snapshot_even_with_fresh_core) ... ok
+test_older_core_preserved_with_corruption_only_after_readback (test_publication_precedence.Evidence.test_older_core_preserved_with_corruption_only_after_readback) ... ok
+test_race_with_richer_concurrent_writer_rechecks_old_input_before_retry (test_publication_precedence.Evidence.test_race_with_richer_concurrent_writer_rechecks_old_input_before_retry) ... ok
+test_ready_partial_remains_eligible_to_be_saved_but_not_to_suppress_collection (test_publication_precedence.Evidence.test_ready_partial_remains_eligible_to_be_saved_but_not_to_suppress_collection) ... ok
+test_richer_and_fresher_replacement_can_advance (test_publication_precedence.Evidence.test_richer_and_fresher_replacement_can_advance) ... ok
+test_same_manifest_core_claim_does_not_hide_incomplete_preparation (test_publication_precedence.Evidence.test_same_manifest_core_claim_does_not_hide_incomplete_preparation) ... ok
+test_stale_or_wrong_window_cannot_eclipse_prior (test_publication_precedence.Evidence.test_stale_or_wrong_window_cannot_eclipse_prior) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests
+
+OK
