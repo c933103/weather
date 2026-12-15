@@ -1,0 +1,265 @@
+{
+  "usable_full_precedes_partial": {
+    "publisher-exact": {
+      "ref_changed": true,
+      "guard_before": [
+        "skip",
+        null
+      ],
+      "guard_after": [
+        "skip",
+        null
+      ]
+    },
+    "publisher-previous": {
+      "ref_changed": false,
+      "guard_before": [
+        "skip",
+        null
+      ],
+      "guard_after": [
+        "skip",
+        null
+      ]
+    },
+    "publisher-refined": {
+      "ref_changed": false,
+      "guard_before": [
+        "skip",
+        null
+      ],
+      "guard_after": [
+        "skip",
+        null
+      ]
+    }
+  },
+  "usable_partial_repaired_by_full": {
+    "publisher-exact": {
+      "ref_changed": true,
+      "guard_before": [
+        "skip",
+        null
+      ],
+      "guard_after": [
+        "skip",
+        null
+      ]
+    },
+    "publisher-previous": {
+      "ref_changed": true,
+      "guard_before": [
+        "collect",
+        "INCOMPLETE_REPORT_CORE"
+      ],
+      "guard_after": [
+        "skip",
+        null
+      ]
+    },
+    "publisher-refined": {
+      "ref_changed": true,
+      "guard_before": [
+        "collect",
+        "INCOMPLETE_REPORT_CORE"
+      ],
+      "guard_after": [
+        "skip",
+        null
+      ]
+    }
+  },
+  "stale_complete_precedes_fresh_partial": {
+    "publisher-exact": {
+      "ref_changed": true,
+      "guard_before": [
+        "collect",
+        "COLLECTION_TOO_EARLY_FOR_REPORT"
+      ],
+      "guard_after": [
+        "skip",
+        null
+      ]
+    },
+    "publisher-previous": {
+      "ref_changed": false,
+      "guard_before": [
+        "collect",
+        "COLLECTION_TOO_EARLY_FOR_REPORT"
+      ],
+      "guard_after": [
+        "collect",
+        "COLLECTION_TOO_EARLY_FOR_REPORT"
+      ]
+    },
+    "publisher-refined": {
+      "ref_changed": true,
+      "guard_before": [
+        "collect",
+        "COLLECTION_TOO_EARLY_FOR_REPORT"
+      ],
+      "guard_after": [
+        "collect",
+        "INCOMPLETE_REPORT_CORE"
+      ]
+    }
+  },
+  "inclusive_age_boundary_still_protected": {
+    "publisher-exact": {
+      "ref_changed": true,
+      "guard_before": [
+        "skip",
+        null
+      ],
+      "guard_after": [
+        "skip",
+        null
+      ]
+    },
+    "publisher-previous": {
+      "ref_changed": false,
+      "guard_before": [
+        "skip",
+        null
+      ],
+      "guard_after": [
+        "skip",
+        null
+      ]
+    },
+    "publisher-refined": {
+      "ref_changed": false,
+      "guard_before": [
+        "skip",
+        null
+      ],
+      "guard_after": [
+        "skip",
+        null
+      ]
+    }
+  },
+  "next_second_too_early_not_protected": {
+    "publisher-exact": {
+      "ref_changed": true,
+      "guard_before": [
+        "collect",
+        "COLLECTION_TOO_EARLY_FOR_REPORT"
+      ],
+      "guard_after": [
+        "skip",
+        null
+      ]
+    },
+    "publisher-previous": {
+      "ref_changed": false,
+      "guard_before": [
+        "collect",
+        "COLLECTION_TOO_EARLY_FOR_REPORT"
+      ],
+      "guard_after": [
+        "collect",
+        "COLLECTION_TOO_EARLY_FOR_REPORT"
+      ]
+    },
+    "publisher-refined": {
+      "ref_changed": true,
+      "guard_before": [
+        "collect",
+        "COLLECTION_TOO_EARLY_FOR_REPORT"
+      ],
+      "guard_after": [
+        "collect",
+        "INCOMPLETE_REPORT_CORE"
+      ]
+    }
+  },
+  "followup_after_cutoff": {
+    "publisher-exact": {
+      "ref_changed": true,
+      "guard_before": [
+        "skip",
+        null
+      ],
+      "guard_after": [
+        "skip",
+        null
+      ],
+      "reader_before": "accepted:10",
+      "reader_after": "STALE_OR_FUTURE_COLLECTION",
+      "reader_at_retained_previous_commit": "accepted:10"
+    },
+    "publisher-previous": {
+      "ref_changed": true,
+      "guard_before": [
+        "skip",
+        null
+      ],
+      "guard_after": [
+        "skip",
+        null
+      ],
+      "reader_before": "accepted:10",
+      "reader_after": "STALE_OR_FUTURE_COLLECTION",
+      "reader_at_retained_previous_commit": "accepted:10"
+    },
+    "publisher-refined": {
+      "ref_changed": true,
+      "guard_before": [
+        "skip",
+        null
+      ],
+      "guard_after": [
+        "skip",
+        null
+      ],
+      "reader_before": "accepted:10",
+      "reader_after": "STALE_OR_FUTURE_COLLECTION",
+      "reader_at_retained_previous_commit": "accepted:10"
+    }
+  },
+  "collection_in_window_but_prepared_late": {
+    "publisher-exact": {
+      "ref_changed": true,
+      "guard_before": [
+        "skip",
+        null
+      ],
+      "guard_after": [
+        "skip",
+        null
+      ],
+      "reader_before": "accepted:10",
+      "reader_after": "accepted:10",
+      "reader_at_retained_previous_commit": "accepted:10"
+    },
+    "publisher-previous": {
+      "ref_changed": true,
+      "guard_before": [
+        "skip",
+        null
+      ],
+      "guard_after": [
+        "skip",
+        null
+      ],
+      "reader_before": "accepted:10",
+      "reader_after": "accepted:10",
+      "reader_at_retained_previous_commit": "accepted:10"
+    },
+    "publisher-refined": {
+      "ref_changed": true,
+      "guard_before": [
+        "skip",
+        null
+      ],
+      "guard_after": [
+        "skip",
+        null
+      ],
+      "reader_before": "accepted:10",
+      "reader_after": "accepted:10",
+      "reader_at_retained_previous_commit": "accepted:10"
+    }
+  }
+}

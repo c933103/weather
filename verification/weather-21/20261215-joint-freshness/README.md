@@ -1,0 +1,16 @@
+# Weather #21: combined promotion and report-reader replay
+
+This is evidence only. The main workflow still uses the original scripts. Scheduled dispatch, Actions artifacts and production data were not changed or exercised.
+
+## Reproduce
+
+1. Restore exact collector tree `366fe88e146486d736932ff45f2b1b307ca4a2e9` and file-only synthetic fixtures using the sanitized Dec 15 recovery recipe in the sibling `20261215-recovery-publisher` directory. Copy exact `scripts/publish_data.py` to `publisher-exact.py` (blob `30ac721c6ce57ea92bb70ba5bf23d3f2ca96910f`) and `scripts/backup_guard.py` to `guard-exact.py` (blob `6c7fd1a5bda8df1a13bd3ac72a66c44c5ef92717`).
+2. Copy `candidate.py` from sibling `20261215-publisher-no-downgrade` to `publisher-previous.py` (blob `50637aa5b25080add81a018371ec87e3cbf54ed2`). Copy the guard and core module from the sibling guard CLI candidate (or use the identical copies retained here). Run `python3 refine-publisher.py` to generate the limited freshness refinement.
+3. Run `python3 joint-replay.py /path/to/sanitized/latest /path/to/collector/scripts`. The 06:00 JST canonical reader receives only file-backed Git bytes at explicit historical as-of. The guard uses its original operation-time clock for the future check; reproduction requires execution after the synthetic December 14 21:20 UTC timestamp. Collection and preparation timestamp changes, the workflow-run ID, and provenance updates in the derived manifests are synthetic. No provider requests are made.
+4. For unchanged publisher compatibility checks, copy main Python scripts and the existing `tests/test_backup_publication.py` into a clean directory, use only the refined publisher and the added report-core module, leaving the original guard. Run `GIT_ALLOW_PROTOCOL=file python3 -m unittest discover -s tests -p test_backup_publication.py`.
+
+## What the controls mean
+
+An internally complete report collected too early for this edition is not the same as a usable report. The previous no-downgrade publisher wrongly blocks a timely partial when the canonical predecessor is stale; the guard asks to recover and remains stuck looking at an out-of-window canonical snapshot. The refined publisher shares the lower age floor and report window, including the inclusive 03:00 JST boundary. It allows a current partial to remain visible as partial, not to suppress backup. A comparable update cannot replace a timely complete report with a partial. This candidate deliberately does not change the reader or add retention.
+
+For seven transitions, the earlier real guard, the prior publisher/guard candidates, and the refined publisher/guard were evaluated on fresh disposable origins. The canonical reader controls compare actual different data commits after a synthetic time change. With post-cutoff collection, the moving head fails the simulated 06:00 reader while an explicitly pinned prior commit remains valid. Separately, the same reader accepts a file carrying a later preparation timestamp if declared collection time is in range. These are selection and time-provenance issues; the previous commit remains in Git history and the file-only fixture does not model when a hosted commit was visible to the original scheduled report. Do not replace independently verified warning/fallback or publication receipts with these synthetic fixtures.
