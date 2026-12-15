@@ -358,7 +358,8 @@ class DataBranchTests(unittest.TestCase):
         self.publish_product_snapshot({'chart_svg': self.product_entry('chart.svg', blob)})
         self.assertNotEqual(self.data_head(), prior)
 
-    def prepared_core(self, *, raw_ready=True, incomplete=None, revision=1, newer=False, local=False):
+    def prepared_core(self, *, raw_ready=True, incomplete=None, revision=1, newer=False, local=False,
+                      optional_air_missing=False, absent_calculated_cities=False):
         collected = '2026-11-21T20:20:00+00:00' if newer else '2026-11-21T20:04:00+00:00'
         self.write_bundle(revision=revision, collection=collected, local=local)
         manifest_path = self.latest / 'manifest.json'
@@ -372,9 +373,25 @@ class DataBranchTests(unittest.TestCase):
         calc['collector_commit'] = manifest['collector_commit']
         calc['source_raw_sha256'] = manifest['raw_artifact']['sha256']
         calc['calculation_quality'] = {
-            'ready': incomplete is None,
-            'cities': {city[0]: city[0] != incomplete for city in CITIES.values()},
+            'ready': incomplete is None and not optional_air_missing,
+            'cities': {city[0]: city[0] != incomplete and not optional_air_missing
+                       for city in CITIES.values()},
         }
+        if not absent_calculated_cities:
+            range_fields = ('temperature_2m', 'apparent_temperature', 'relative_humidity_2m',
+                            'pressure_msl', 'pressure_change_24h', 'wind_speed_10m',
+                            'wind_gusts_10m', 'precipitation_probability', 'visibility',
+                            'surface_temperature', 'snow_depth')
+            calc['cities'] = {
+                city[0]: {
+                    **{key: {'ready': True, 'minimum': 0.0, 'maximum': 1.0} for key in range_fields},
+                    **{key: {'ready': True, 'total': 0.0} for key in ('precipitation', 'rain', 'snowfall')},
+                    'aqi': {'ready': not optional_air_missing},
+                }
+                for city in CITIES.values()
+            }
+            if incomplete:
+                calc['cities'][incomplete]['pressure_change_24h'] = {'ready': False, 'valid_slots': 23}
         blob = json.dumps(calc).encode()
         path.write_bytes(blob)
         manifest['files']['calculated'] = self.product_entry(path.name, blob)
@@ -392,6 +409,22 @@ class DataBranchTests(unittest.TestCase):
         manifest = json.loads((self.latest / 'manifest.json').read_bytes())
         self.assertEqual(manifest['workflow_run_id'], '2')
         self.assertFalse(manifest['quality']['core_24h_ready'])
+
+    def test_missing_air_quality_does_not_remove_prior_ifs_core_protection(self):
+        self.prepared_core(optional_air_missing=True)
+        self.publish()
+        prior = self.data_head()
+        self.prepared_core(raw_ready=False, revision=2, newer=True)
+        self.publish()
+        self.assertEqual(self.data_head(), prior)
+
+    def test_success_flags_without_calculated_city_payload_cannot_replace_ifs_core(self):
+        self.prepared_core()
+        self.publish()
+        prior = self.data_head()
+        self.prepared_core(absent_calculated_cities=True, revision=2, newer=True)
+        self.publish()
+        self.assertEqual(self.data_head(), prior)
 
     def test_local_raw_ready_but_incomplete_calculation_cannot_replace_complete_core(self):
         self.prepared_core()

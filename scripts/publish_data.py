@@ -9,7 +9,7 @@ import shutil
 import subprocess
 import tempfile
 
-from collect import CITIES, JST, MANIFEST_SCHEMA
+from collect import CITIES, JST, MANIFEST_SCHEMA, numeric
 from read_bundle import (CHART_PRODUCTS, DEFAULT_MAX_AGE_HOURS, bundle_envelope, chart_product_enabled,
                          report_product_entries, validate_calculated,
                          validate_manifest_identity, verify_bytes, verify_report_product)
@@ -99,9 +99,25 @@ def complete_prepared_core(calculated, manifest, report_date):
     """An input quality flag is not a complete, prepared numerical edition."""
     if manifest['quality'].get('core_24h_ready') is not True:
         return False
-    checks = (calculated.get('calculation_quality') or {}).get('cities', {})
-    if not all(checks.get(city[0]) is True for city in CITIES.values()):
-        return False
+    # Aggregate calculation readiness also includes separately sourced air
+    # and ensemble fields. Test the retained IFS values themselves: optional
+    # omissions must not unprotect them, and flags alone prove no payload.
+    cities = calculated.get('cities') or {}
+    ranges = ('temperature_2m', 'apparent_temperature', 'relative_humidity_2m',
+              'pressure_msl', 'pressure_change_24h', 'wind_speed_10m', 'wind_gusts_10m',
+              'precipitation_probability', 'visibility', 'surface_temperature', 'snow_depth')
+    totals = ('precipitation', 'rain', 'snowfall')
+    for name, *_ in CITIES.values():
+        city = cities.get(name)
+        if not isinstance(city, dict) or city.get('error'):
+            return False
+        for key in (*ranges, *totals):
+            record = city.get(key)
+            if not isinstance(record, dict) or record.get('ready') is not True:
+                return False
+            fields = ('minimum', 'maximum') if key in ranges else ('total',)
+            if not all(numeric(record.get(field)) for field in fields):
+                return False
     prepared = datetime.fromisoformat(manifest['products']['prepared_at_utc'])
     cutoff = datetime.combine(report_date, time(6), JST)
     collected = collection_time(manifest)
