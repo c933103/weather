@@ -137,11 +137,25 @@ def has_protectable_core(commit, manifest, report_date, repository):
                               cwd=repository, text=False).stdout
                 if not listing:
                     raise ValueError('MISSING_ADVERTISED_PRIOR_OBJECT')
-                info, actual = listing.rstrip(b'\x00').split(b'\t', 1)
-                _, kind, oid, size = info.split()
-                if actual != path.encode() or kind != b'blob' or int(size) > 100 * 1024 * 1024:
+                try:
+                    info, actual = listing.rstrip(b'\x00').split(b'\t', 1)
+                    _, kind, oid, size = info.split()
+                except ValueError as exc:
+                    raise OSError(f'Unexpected Git metadata for {path}') from exc
+                if actual != path.encode():
+                    raise OSError(f'Git returned an unexpected path while reading {path}')
+                if kind != b'blob':
+                    raise ValueError('INVALID_PRIOR_OBJECT')
+                # ls-tree can return BAD with a zero exit status when the
+                # object is temporarily unavailable. That is not bad bundle data.
+                if not size.isdigit():
+                    raise OSError(f'Git could not determine the prior blob size for {path}')
+                byte_count = int(size)
+                if byte_count > 100 * 1024 * 1024:
                     raise ValueError('INVALID_PRIOR_OBJECT')
                 blob = git('cat-file', 'blob', oid.decode('ascii'), cwd=repository, text=False).stdout
+                if len(blob) != byte_count:
+                    raise OSError(f'Git read a different byte count for {path}')
                 (latest / name).write_bytes(blob)
             return verified_prepared_core(latest, manifest, report_date)
     except (ValueError, KeyError, TypeError, OverflowError):

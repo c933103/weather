@@ -1,4 +1,6 @@
+from contextlib import chdir, redirect_stderr
 from datetime import date
+from io import StringIO
 import hashlib
 import json
 import os
@@ -13,6 +15,7 @@ sys.path.insert(0, str(SCRIPTS))
 from backup_guard import BACKUP_CRON, scheduled_report_date
 from collect import CITIES, MANIFEST_SCHEMA, collector_identity
 from read_bundle import report_product_entries
+import publish_data
 from unittest.mock import patch
 
 
@@ -427,6 +430,57 @@ class DataBranchTests(unittest.TestCase):
         self.prepared_core(revision=2, newer=True)
         self.publish()
         self.assertNotEqual(self.data_head(), before)
+
+    def test_unreadable_prior_git_size_cannot_authorize_overwrite(self):
+        self.assert_prior_git_read_failure_retains_data('unknown size')
+
+    def test_malformed_prior_git_metadata_cannot_authorize_overwrite(self):
+        self.assert_prior_git_read_failure_retains_data('malformed metadata')
+
+    def test_prior_blob_size_mismatch_cannot_authorize_overwrite(self):
+        self.assert_prior_git_read_failure_retains_data('short read')
+
+    def assert_prior_git_read_failure_retains_data(self, failure):
+        self.prepared_core()
+        self.publish()
+        prior = self.data_head()
+        self.prepared_core(raw_ready=False, revision=2, newer=True)
+        original_git = publish_data.git
+        observed = []
+
+        def transient_git(*args, **kwargs):
+            observed.append(args[0])
+            result = original_git(*args, **kwargs)
+            if args[0] == 'ls-tree' and args[-1] == 'latest/calculated.json':
+                metadata, path = result.stdout.split(b'\t', 1)
+                fields = metadata.split()
+                if failure == 'unknown size':
+                    fields[-1] = b'BAD'
+                elif failure == 'malformed metadata':
+                    fields.pop()
+                else:
+                    fields[-1] = str(int(fields[-1]) + 1).encode()
+                result.stdout = b' '.join(fields) + b'\t' + path
+            return result
+
+        error = StringIO()
+        try:
+            with (patch.object(publish_data, 'git', side_effect=transient_git),
+                  patch.object(sys, 'argv', ['publish_data.py', '--output', str(self.output)]),
+                  chdir(self.repo), redirect_stderr(error), self.assertRaises(SystemExit) as exit):
+                publish_data.main()
+        finally:
+            self.assertEqual(self.data_head(), prior)
+        self.assertEqual(exit.exception.code, 1)
+        self.assertIn('Cannot verify prior data', error.getvalue())
+        self.assertIn('latest/calculated.json', error.getvalue())
+        self.assertNotIn('worktree', observed)
+        self.assertNotIn('push', observed)
+
+        # Once Git reads are healthy again, a complete correction can publish.
+        self.prepared_core(revision=3, newer=True)
+        self.publish()
+        self.assertNotEqual(self.data_head(), prior)
 
     def test_prepared_core_gate_does_not_replace_western_pacific_snapshot(self):
         self.prepared_core()
