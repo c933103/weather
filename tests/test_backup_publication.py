@@ -355,6 +355,100 @@ class DataBranchTests(unittest.TestCase):
         self.publish_product_snapshot({'chart_svg': self.product_entry('chart.svg', blob)})
         self.assertNotEqual(self.data_head(), prior)
 
+    def prepared_core(self, *, raw_ready=True, incomplete=None, revision=1, newer=False, local=False):
+        collected = '2026-11-21T20:20:00+00:00' if newer else '2026-11-21T20:04:00+00:00'
+        self.write_bundle(revision=revision, collection=collected, local=local)
+        manifest_path = self.latest / 'manifest.json'
+        manifest = json.loads(manifest_path.read_bytes())
+        manifest['collector_commit'] = 'c' * 40
+        manifest['quality']['core_24h_ready'] = raw_ready
+        manifest['raw_artifact'] = {'sha256': '0' * 64}
+        manifest['products'] = {'prepared_at_utc': '2026-11-21T20:30:00+00:00'}
+        path = self.latest / 'calculated.json'
+        calc = json.loads(path.read_bytes())
+        calc['collector_commit'] = manifest['collector_commit']
+        calc['source_raw_sha256'] = manifest['raw_artifact']['sha256']
+        calc['calculation_quality'] = {
+            'ready': incomplete is None,
+            'cities': {city[0]: city[0] != incomplete for city in CITIES.values()},
+        }
+        blob = json.dumps(calc).encode()
+        path.write_bytes(blob)
+        manifest['files']['calculated'] = self.product_entry(path.name, blob)
+        manifest_path.write_text(json.dumps(manifest), encoding='utf-8')
+
+    def test_hosted_partial_retry_does_not_replace_verified_prepared_snapshot(self):
+        self.prepared_core()
+        self.publish()
+        before = self.data_head()
+        self.prepared_core(raw_ready=False, revision=2, newer=True)
+        result = self.publish()
+        self.assertEqual(self.data_head(), before)
+        self.assertIn('Retained complete prepared core', result.stdout)
+        # Publication does not consume the unpublished bundle or its manifest.
+        manifest = json.loads((self.latest / 'manifest.json').read_bytes())
+        self.assertEqual(manifest['workflow_run_id'], '2')
+        self.assertFalse(manifest['quality']['core_24h_ready'])
+
+    def test_local_raw_ready_but_incomplete_calculation_cannot_replace_complete_core(self):
+        self.prepared_core()
+        self.publish()
+        before = self.data_head()
+        self.prepared_core(incomplete='Takamatsu', local=True, newer=True)
+        self.assertIn('Retained complete prepared core', self.publish().stdout)
+        self.assertEqual(self.data_head(), before)
+
+    def test_byte_invalid_replacement_cannot_overwrite_complete_core(self):
+        self.prepared_core()
+        self.publish()
+        before = self.data_head()
+        self.prepared_core(revision=2, newer=True)
+        (self.latest / 'takamatsu.json').write_bytes(b'{ }')
+        self.assertIn('Retained complete prepared core', self.publish().stdout)
+        self.assertEqual(self.data_head(), before)
+
+    def test_verified_later_core_can_replace_partial_and_then_accept_correction(self):
+        self.prepared_core(raw_ready=False)
+        self.publish()
+        old = self.data_head()
+        self.prepared_core(revision=2, newer=True)
+        self.publish()
+        complete = self.data_head()
+        self.assertNotEqual(old, complete)
+        self.prepared_core(revision=3, newer=True)
+        self.publish()
+        self.assertNotEqual(self.data_head(), complete)
+
+    def test_damaged_claimed_complete_prior_does_not_block_verified_repair(self):
+        self.prepared_core()
+        (self.latest / 'takamatsu.json').write_bytes(b'{ }')
+        self.publish()
+        before = self.data_head()
+        self.prepared_core(revision=2, newer=True)
+        self.publish()
+        self.assertNotEqual(self.data_head(), before)
+
+    def test_prepared_core_gate_does_not_replace_western_pacific_snapshot(self):
+        self.prepared_core()
+        self.publish()
+        self.git('fetch','origin','data')
+        self.git('switch','--detach','FETCH_HEAD')
+        (self.repo / 'wnp-watch').mkdir()
+        (self.repo / 'wnp-watch' / 'receipt.txt').write_text('independent track data')
+        self.git('add','wnp-watch')
+        self.git('commit','-m','Independent branch content')
+        self.git('push','origin','HEAD:refs/heads/data')
+        prior = self.data_head()
+        self.prepared_core(raw_ready=False, revision=2, newer=True)
+        self.publish()
+        self.assertEqual(self.data_head(), prior)
+        self.prepared_core(revision=3, newer=True)
+        self.publish()
+        current = self.data_head()
+        self.assertNotEqual(current, prior)
+        self.assertEqual(self.git('--git-dir', str(self.remote), 'show',
+                         f'{current}:wnp-watch/receipt.txt'),'independent track data')
+
     def test_same_date_local_recovery_does_not_guess_published_timestamp(self):
         self.write_bundle(collection='2026-11-21T20:20:00')
         self.publish()
