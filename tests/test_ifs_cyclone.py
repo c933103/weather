@@ -334,7 +334,13 @@ class CollectionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory)
             with (patch.object(collect, 'dt', wraps=dt) as clock,
+                  patch('urllib.request.urlopen',
+                        side_effect=AssertionError('collector fixture attempted live HTTP')) as network,
                   patch('collect.request', side_effect=offline_source),
+                  patch('official_outlook.collect_hko_graphic', return_value={
+                      'ok': False, 'http_status': None, 'response': None,
+                      'error': {'code': 'OFFLINE_FIXTURE_NO_HKO_GRAPHIC'},
+                  }) as hko_graphic,
                   patch('ifs_cyclone._fetch', side_effect=offline_product),
                   patch('coastal.collect_coastal', return_value={'ready': False}),
                   patch('collect.parse_warning_track', return_value=[{'test': True}]),
@@ -343,6 +349,11 @@ class CollectionTests(unittest.TestCase):
                   contextlib.redirect_stdout(io.StringIO())):
                 clock.datetime = CollectionClock
                 collect.collect(CYCLE.date(), out)
+            # Source adapters can normalize HTTP exceptions instead of
+            # propagating them, so assert on calls as well as raising.
+            network.assert_not_called()
+            self.assertCountEqual([call.args[0] for call in hko_graphic.call_args_list],
+                                  ['max', 'min'])
             fallback.assert_called_once()
             with contextlib.redirect_stdout(io.StringIO()):
                 prepare(out)
