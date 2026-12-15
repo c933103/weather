@@ -1,0 +1,27 @@
+test_corruption_after_observation_tries_prior_verified_candidate (test_edition_visibility.Visibility.test_corruption_after_observation_tries_prior_verified_candidate) ... ok
+test_cutoff_exact_is_allowed (test_edition_visibility.Visibility.test_cutoff_exact_is_allowed) ... ok
+test_existing_reader_accepts_late_preparation_but_observer_rejects (test_edition_visibility.Visibility.test_existing_reader_accepts_late_preparation_but_observer_rejects) ... ok
+test_last_product_read_crosses_cutoff (test_edition_visibility.Visibility.test_last_product_read_crosses_cutoff) ... ok
+test_late_head_does_not_eclipse_prior_receipt (test_edition_visibility.Visibility.test_late_head_does_not_eclipse_prior_receipt) ... ok
+test_later_partial_and_missing_receipt_fields_do_not_eclipse (test_edition_visibility.Visibility.test_later_partial_and_missing_receipt_fields_do_not_eclipse) ... ok
+test_missing_or_corrupt_leaf_fails_before_observation (test_edition_visibility.Visibility.test_missing_or_corrupt_leaf_fails_before_observation) ... ok
+test_newer_good_time_wins_independent_of_receipt_order (test_edition_visibility.Visibility.test_newer_good_time_wins_independent_of_receipt_order) ... ok
+test_no_receipts_no_guess_from_moving_tip (test_edition_visibility.Visibility.test_no_receipts_no_guess_from_moving_tip) ... ok
+test_old_git_timestamp_does_not_qualify_late_visibility (test_edition_visibility.Visibility.test_old_git_timestamp_does_not_qualify_late_visibility) ... ok
+test_receipts_pin_digest_and_ignore_conflicting_edit (test_edition_visibility.Visibility.test_receipts_pin_digest_and_ignore_conflicting_edit) ... ok
+test_three_hour_lower_boundary_is_inclusive (test_edition_visibility.Visibility.test_three_hour_lower_boundary_is_inclusive) ... ok
+test_unrelated_head_change_does_not_replace_original (test_edition_visibility.Visibility.test_unrelated_head_change_does_not_replace_original) ... ok
+test_wrong_date_rejected (test_edition_visibility.Visibility.test_wrong_date_rejected) ... ok
+test_wrong_digest_rejected_even_when_source_reachable (test_edition_visibility.Visibility.test_wrong_digest_rejected_even_when_source_reachable) ... ok
+test_candidate_must_equal_captured_authorized_tip (test_receipt_ledger.ReceiptLedger.test_candidate_must_equal_captured_authorized_tip) ... ok
+test_initial_write_and_repeat_are_idempotent (test_receipt_ledger.ReceiptLedger.test_initial_write_and_repeat_are_idempotent) ... ok
+test_interleaved_first_writers_preserve_both_and_pinned_history (test_receipt_ledger.ReceiptLedger.test_interleaved_first_writers_preserve_both_and_pinned_history) ... ok
+test_late_observation_rejected_before_any_commit (test_receipt_ledger.ReceiptLedger.test_late_observation_rejected_before_any_commit) ... ok
+test_later_incomplete_data_does_not_replace_qualified_receipt (test_receipt_ledger.ReceiptLedger.test_later_incomplete_data_does_not_replace_qualified_receipt) ... ok
+test_leaves_are_day_scoped (test_receipt_ledger.ReceiptLedger.test_leaves_are_day_scoped) ... ok
+test_race_with_same_row_does_not_duplicate (test_receipt_ledger.ReceiptLedger.test_race_with_same_row_does_not_duplicate) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests
+
+OK
