@@ -93,7 +93,7 @@ class DataBranchTests(unittest.TestCase):
         self.assertEqual(self.outputs.read_text().splitlines(),
                          ['target_date_jst=2026-11-22', f'proceed={expected_proceed}'])
 
-    def write_bundle(self, day='2026-11-22', revision=1, collection='2026-11-21T20:01:36+00:00', omit=None, local=False):
+    def write_bundle(self, day='2026-11-22', revision=1, collection='2026-11-21T20:01:36+00:00', omit=None, local=False, complete=False):
         manifest = {'schema': MANIFEST_SCHEMA, 'target_date_jst': day, 'quality': {'ready': False},
                     'collection_utc': collection, 'collector_commit': '1' * 40 if local else 'collector',
                     'workflow_run_id': None if local else str(revision), 'window_start_utc': '2026-11-21T21:00:00+00:00',
@@ -114,9 +114,11 @@ class DataBranchTests(unittest.TestCase):
         if omit:
             del manifest[omit]
         (self.latest / 'manifest.json').write_text(json.dumps(manifest), encoding='utf-8')
+        if complete:
+            self.add_calculated_core(collected=collection)
 
     def test_local_recovery_can_publish_without_an_actions_run_id(self):
-        self.write_bundle(local=True)
+        self.write_bundle(local=True, complete=True)
         self.publish()
         self.guard('false')
         manifest = json.loads(self.git('--git-dir', str(self.remote), 'show',
@@ -160,7 +162,7 @@ class DataBranchTests(unittest.TestCase):
         self.write_bundle('2026-11-21')
         self.publish()
         self.guard('true')
-        self.write_bundle()
+        self.write_bundle(complete=True)
         self.publish()
         self.guard('false')
 
@@ -179,7 +181,7 @@ class DataBranchTests(unittest.TestCase):
     def publish_product_snapshot(self, products):
         path = self.latest / 'manifest.json'
         manifest = json.loads(path.read_bytes())
-        manifest['products'] = products
+        manifest['products'] = {**manifest.get('products', {}), **products}
         path.write_text(json.dumps(manifest), encoding='utf-8')
         self.publish()
 
@@ -197,21 +199,28 @@ class DataBranchTests(unittest.TestCase):
             ('validation', 'validation.json', b'{"ready": false}'),
         ):
             with self.subTest(product=key):
-                self.write_bundle()
+                self.write_bundle(complete=True)
                 product = self.latest / name
                 product.write_bytes(blob)
                 products = {key: self.product_entry(name, blob), 'chart_aifs_ready': True}
                 self.publish_product_snapshot(products)
                 self.guard('false')
-                product.write_bytes(b'x' * len(blob))
-                self.publish_product_snapshot(products)
+                # Seed these separate published failures directly on the
+                # disposable remote, without bypassing the real publisher.
+                self.git('fetch', 'origin', 'data')
+                self.git('switch', '--detach', 'FETCH_HEAD')
+                published_product = self.repo / 'latest' / name
+                published_product.write_bytes(b'x' * len(blob))
+                self.git('commit', '-am', 'Damage a published fixture product')
+                self.git('push', 'origin', 'HEAD:refs/heads/data')
                 self.guard('true')
-                product.unlink()
-                self.publish_product_snapshot(products)
+                published_product.unlink()
+                self.git('commit', '-am', 'Remove a published fixture product')
+                self.git('push', 'origin', 'HEAD:refs/heads/data')
                 self.guard('true')
 
     def test_product_paths_and_validation_json_must_be_reader_compatible(self):
-        self.write_bundle()
+        self.write_bundle(complete=True)
         (self.latest / 'alternate.png').write_bytes(b'wrong path')
         self.publish_product_snapshot({'chart': self.product_entry('alternate.png', b'wrong path')})
         self.guard('true')
@@ -221,7 +230,7 @@ class DataBranchTests(unittest.TestCase):
         self.guard('true')
 
     def test_explicit_product_unavailability_does_not_discard_partial_report(self):
-        self.write_bundle()
+        self.write_bundle(complete=True)
         self.publish_product_snapshot({'chart_ready': False, 'chart_aifs_ready': False,
                                        'tables_ready': False, 'outlook_ready': False})
         self.guard('false')
@@ -254,7 +263,7 @@ class DataBranchTests(unittest.TestCase):
     def test_explicitly_unavailable_charts_are_ignored_even_with_old_entries(self):
         for local in (True, False):
             with self.subTest(local=local):
-                self.write_bundle(local=local)
+                self.write_bundle(local=local, complete=True)
                 blob = b'prior bytes named by retained entries'
                 entries = {
                     'chart': self.product_entry('chart.png', blob),
@@ -275,9 +284,10 @@ class DataBranchTests(unittest.TestCase):
                 self.assertFalse(any(n.startswith('chart') for n in names), names)
                 staged = json.loads(self.git('--git-dir', str(self.remote), 'show',
                                              f'{head}:latest/manifest.json'))
-                self.assertEqual(staged['products'], {'chart_ready': False, 'chart_aifs_ready': False})
+                self.assertEqual(staged['products'], {'chart_ready': False, 'chart_aifs_ready': False,
+                                                      'prepared_at_utc': staged['collection_utc']})
                 original = json.loads((self.latest / 'manifest.json').read_bytes())
-                self.assertEqual(original['products'], entries)
+                self.assertEqual(original['products'], {**entries, 'prepared_at_utc': original['collection_utc']})
 
     def test_reader_required_envelope_fields_cannot_be_omitted(self):
         for key in ('chart_end_utc', 'long_end_utc'):
@@ -292,15 +302,15 @@ class DataBranchTests(unittest.TestCase):
         self.guard('true')
         # A suitable primary remains suitable even when the backup starts
         # hours later. Test the exact inclusive reader-age boundary.
-        self.write_bundle(collection='2026-11-21T18:00:00+00:00')
-        self.publish()
-        self.guard('false')
-        self.write_bundle(collection='2026-11-21T17:59:59+00:00')
+        self.write_bundle(collection='2026-11-21T17:59:59+00:00', complete=True)
         self.publish()
         self.guard('true')
+        self.write_bundle(collection='2026-11-21T18:00:00+00:00', complete=True)
+        self.publish()
+        self.guard('false')
 
     def test_already_published_late_backup_does_not_repeat(self):
-        self.write_bundle(collection='2026-11-22T00:15:00+00:00')
+        self.write_bundle(collection='2026-11-22T00:15:00+00:00', complete=True)
         self.publish()
         self.guard('false')
 
@@ -362,12 +372,19 @@ class DataBranchTests(unittest.TestCase):
                       optional_air_missing=False, absent_calculated_cities=False):
         collected = '2026-11-21T20:20:00+00:00' if newer else '2026-11-21T20:04:00+00:00'
         self.write_bundle(revision=revision, collection=collected, local=local)
+        self.add_calculated_core(collected=collected, raw_ready=raw_ready, incomplete=incomplete,
+                                 optional_air_missing=optional_air_missing,
+                                 absent_calculated_cities=absent_calculated_cities)
+
+    def add_calculated_core(self, *, collected, raw_ready=True, incomplete=None,
+                            optional_air_missing=False, absent_calculated_cities=False):
         manifest_path = self.latest / 'manifest.json'
         manifest = json.loads(manifest_path.read_bytes())
-        manifest['collector_commit'] = 'c' * 40
+        if manifest['workflow_run_id'] is not None:
+            manifest['collector_commit'] = 'c' * 40
         manifest['quality']['core_24h_ready'] = raw_ready
         manifest['raw_artifact'] = {'sha256': '0' * 64}
-        manifest['products'] = {'prepared_at_utc': '2026-11-21T20:30:00+00:00'}
+        manifest['products'] = {'prepared_at_utc': collected}
         path = self.latest / 'calculated.json'
         calc = json.loads(path.read_bytes())
         calc['collector_commit'] = manifest['collector_commit']
@@ -424,6 +441,34 @@ class DataBranchTests(unittest.TestCase):
         prior = self.data_head()
         self.prepared_core(absent_calculated_cities=True, revision=2, newer=True)
         self.publish()
+        self.assertEqual(self.data_head(), prior)
+
+    def test_readable_partial_report_does_not_suppress_backup(self):
+        self.prepared_core(raw_ready=False)
+        self.publish()
+        prior = self.data_head()
+        self.guard('true')
+        self.assertEqual(self.data_head(), prior)
+
+    def test_raw_ready_without_actual_four_city_calculation_does_not_suppress_backup(self):
+        self.prepared_core(absent_calculated_cities=True)
+        self.publish()
+        self.guard('true')
+
+    def test_missing_preparation_time_does_not_suppress_backup(self):
+        self.prepared_core()
+        path = self.latest / 'manifest.json'
+        manifest = json.loads(path.read_bytes())
+        manifest['products'].pop('prepared_at_utc')
+        path.write_text(json.dumps(manifest), encoding='utf-8')
+        self.publish()
+        self.guard('true')
+
+    def test_complete_ifs_without_cams_does_not_dispatch_backup_again(self):
+        self.prepared_core(optional_air_missing=True)
+        self.publish()
+        prior = self.data_head()
+        self.guard('false')
         self.assertEqual(self.data_head(), prior)
 
     def test_local_raw_ready_but_incomplete_calculation_cannot_replace_complete_core(self):
