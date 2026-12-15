@@ -3,6 +3,7 @@
 import argparse
 from datetime import date, datetime, time, timedelta
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -15,8 +16,12 @@ from read_bundle import (CHART_PRODUCTS, DEFAULT_MAX_AGE_HOURS, bundle_envelope,
                          validate_manifest_identity, verify_bytes, verify_report_product)
 
 
-def git(*args, cwd=None, check=True, text=True):
-    return subprocess.run(['git', *args], cwd=cwd, check=check,
+MAX_PUSH_ATTEMPTS = 3
+PUSH_ANCESTRY_DEPTH = 8
+
+
+def git(*args, cwd=None, check=True, text=True, env=None):
+    return subprocess.run(['git', *args], cwd=cwd, check=check, env=env,
                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=text)
 
 
@@ -208,24 +213,12 @@ def stage_snapshot(source, destination, manifest):
             json.dumps(staged, ensure_ascii=False, allow_nan=False), encoding='utf-8')
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument('--output', type=Path, default=Path('output'))
-    args = parser.parse_args()
-    source = (args.output / 'latest').resolve()
-    manifest, candidate_date = read_manifest((source / 'manifest.json').read_bytes())
-    if not manifest.get('workflow_run_id'):
-        try:
-            verify_local_snapshot(source, manifest, candidate_date)
-        except (OSError, ValueError, KeyError, TypeError) as exc:
-            parser.exit(1, f'Local snapshot not promoted; preserve only as dated recovery: {exc}\n')
-    repository = Path(git('rev-parse', '--show-toplevel').stdout.strip())
-    parent = fetch_data_head(repository)
+def _publication_allowed(source, manifest, candidate_date, repository, parent, parser):
     if parent is not None:
         published, published_date = data_manifest(parent, repository)
         if candidate_date < published_date:
             print(f'Skipping publication for {candidate_date}: latest is already dated {published_date}.')
-            return
+            return False
         if candidate_date == published_date:
             try:
                 protect = has_protectable_core(parent, published, published_date, repository)
@@ -239,7 +232,7 @@ def main():
                 if not replacement:
                     print(f'Retained complete prepared core for {candidate_date} at {parent}; '
                           'the same-edition candidate is incomplete or unverified.')
-                    return
+                    return False
         if candidate_date == published_date and not manifest.get('workflow_run_id'):
             # The local path can run long after it collected the input files.
             # Compare collections, not invocation or chart preparation times.
@@ -251,7 +244,11 @@ def main():
             if candidate_time < published_time:
                 print(f'Skipping publication for {candidate_date}: same-date snapshot was collected later '
                       f'({published_time.isoformat()} vs {candidate_time.isoformat()}).')
-                return
+                return False
+    return True
+
+
+def _push_candidate(source, manifest, repository, parent):
     with tempfile.TemporaryDirectory(prefix='weather-publish-') as temp:
         target = Path(temp) / 'tree'
         git('worktree', 'add', '--detach', str(target), parent or 'HEAD', cwd=repository)
@@ -264,11 +261,84 @@ def main():
             git('config', 'user.name', 'github-actions[bot]', cwd=target)
             git('config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com', cwd=target)
             git('add', 'latest', cwd=target)
+            staged = git('diff', '--cached', '--quiet', cwd=target, check=False)
+            if staged.returncode == 0:
+                return parent, None
+            if staged.returncode != 1:
+                staged.check_returncode()
             git('commit', '-m', f'Collect {manifest["target_date_jst"]} forecast data [skip ci]', cwd=target)
             # Normal fast-forward push. Never rewrite published data history.
-            git('push', 'origin', 'HEAD:refs/heads/data', cwd=target)
+            attempted = git('rev-parse', 'HEAD', cwd=target).stdout.strip()
+            return attempted, git('push', '--porcelain', 'origin',
+                                  'HEAD:refs/heads/data', cwd=target, check=False,
+                                  env={**os.environ, 'LC_ALL': 'C'})
         finally:
             git('worktree', 'remove', '--force', str(target), cwd=repository, check=False)
+
+
+def _nonfastforward(result):
+    return any(line.startswith('!\tHEAD:refs/heads/data\t')
+               and line.endswith(('(fetch first)', '(non-fast-forward)'))
+               for line in result.stdout.splitlines())
+
+
+def _fast_forward_observed(repository, parent, observed):
+    if parent is None:
+        return False
+    # fetch_data_head uses a depth-one fetch. Establish a bounded ancestry
+    # proof instead of assuming that any different ref is a forward update.
+    git('fetch', '--no-tags', f'--depth={PUSH_ANCESTRY_DEPTH}', 'origin', observed, cwd=repository)
+    return git('merge-base', '--is-ancestor', parent, observed, cwd=repository, check=False).returncode == 0
+
+
+def _forecast_tree(repository, head):
+    return git('rev-parse', head + ':latest', cwd=repository).stdout.strip()
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--output', type=Path, default=Path('output'))
+    args = parser.parse_args()
+    source = (args.output / 'latest').resolve()
+    manifest, candidate_date = read_manifest((source / 'manifest.json').read_bytes())
+    if not manifest.get('workflow_run_id'):
+        try:
+            verify_local_snapshot(source, manifest, candidate_date)
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            parser.exit(1, f'Local snapshot not promoted; preserve only as dated recovery: {exc}\n')
+    repository = Path(git('rev-parse', '--show-toplevel').stdout.strip())
+    parent = fetch_data_head(repository)
+    previous_forecast = None
+    for attempt in range(MAX_PUSH_ATTEMPTS):
+        if not _publication_allowed(source, manifest, candidate_date, repository, parent, parser):
+            return
+        if previous_forecast is not None and _forecast_tree(repository, parent) != previous_forecast:
+            # A competing forecast needs a separate replacement decision.
+            parser.exit(1, 'Another publisher changed the canonical forecast; no retry.\n')
+        attempted, result = _push_candidate(source, manifest, repository, parent)
+        if result is not None and result.returncode == 0:
+            break
+        try:
+            observed = fetch_data_head(repository)
+        except subprocess.CalledProcessError:
+            parser.exit(1, 'Forecast publication receipt could not be checked; no retry.\n')
+        if observed is not None and observed == attempted:
+            if result is None:
+                print('Identical forecast already published; no push needed.')
+                return
+            print('Forecast commit independently observed after missing push acknowledgement.')
+            break
+        if (result is None or attempt + 1 == MAX_PUSH_ATTEMPTS
+                or not _nonfastforward(result) or observed is None or observed == parent):
+            parser.exit(1, 'Weather publication push failed or the existing receipt changed; no safe retry.\n')
+        try:
+            if not _fast_forward_observed(repository, parent, observed):
+                parser.exit(1, 'Forecast branch advance was not verified; no retry.\n')
+            previous_forecast = _forecast_tree(repository, parent)
+        except subprocess.CalledProcessError:
+            parser.exit(1, 'Forecast branch lineage could not be checked; no retry.\n')
+        print('Remote forecast branch advanced during publication; checking the new snapshot.')
+        parent = observed
     print(json.dumps({'published_date_jst': manifest['target_date_jst'], 'quality': manifest['quality']}))
 
 
