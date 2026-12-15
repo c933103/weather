@@ -1,0 +1,11 @@
+test_independent_writer_preserved_after_forecast_retry (__main__.PushRetry.test_independent_writer_preserved_after_forecast_retry) ... ok
+test_partial_attempt_rechecks_new_complete_winner (__main__.PushRetry.test_partial_attempt_rechecks_new_complete_winner) ... ok
+test_complete_attempt_cannot_reapply_over_changed_latest (__main__.PushRetry.test_complete_attempt_cannot_reapply_over_changed_latest) ... ok
+test_unrelated_branch_replacement_is_not_a_forward_retry (__main__.PushRetry.test_unrelated_branch_replacement_is_not_a_forward_retry) ... ok
+test_lost_ack_is_recovered_without_second_push (__main__.PushRetry.test_lost_ack_is_recovered_without_second_push) ... ok
+test_rejection_with_no_observed_commit_does_not_retry (__main__.PushRetry.test_rejection_with_no_observed_commit_does_not_retry) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 2.525s
+
+OK
