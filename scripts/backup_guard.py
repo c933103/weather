@@ -8,7 +8,7 @@ from pathlib import Path
 import subprocess
 
 from collect import CITIES, JST, UTC, parse_time
-from publish_data import data_manifest, fetch_data_head, git
+from publish_data import complete_prepared_core, data_manifest, fetch_data_head, git
 from read_bundle import (DEFAULT_MAX_AGE_HOURS, bundle_envelope, report_product_entries,
                          validate_calculated, validate_manifest_identity, verify_bytes,
                          verify_report_product)
@@ -53,6 +53,7 @@ def verify_report_json(commit, manifest, day):
     if not isinstance(manifest['quality']['ready'], bool):
         raise ValueError('INVALID_REPORT_QUALITY')
 
+    calculated = None
     for key in (*CITIES, 'official', 'regional', 'calculated'):
         entry = manifest['files'][key]
         path = f'latest/{key}.json'
@@ -67,10 +68,12 @@ def verify_report_json(commit, manifest, day):
             raise ValueError(f'CITY_IDENTITY_MISMATCH: {key}')
         if key == 'calculated':
             validate_calculated(record, manifest)
+            calculated = record
 
     for key, entry, _ in report_product_entries(manifest.get('products', {})):
         verify_report_product(key, entry, lambda path: git(
             'cat-file', 'blob', f'{commit}:{path}', text=False).stdout)
+    return calculated
 
 
 def should_collect(day):
@@ -86,11 +89,20 @@ def should_collect(day):
         print(f'Latest is dated {published_date} at {commit}. Collecting {day}.')
         return True
     try:
-        verify_report_json(commit, manifest, day)
+        calculated = verify_report_json(commit, manifest, day)
     except (AttributeError, KeyError, TypeError, ValueError, subprocess.CalledProcessError) as exc:
         print(f'Published JSON for {day} at {commit} is missing or invalid ({exc}). Collecting {day}.')
         return True
-    print(f'Skipping {day}: the report JSON is published at {commit}.')
+    # A readable partial snapshot is useful to the report, but does not
+    # establish that skipping the existing scheduled backup is safe.
+    try:
+        complete = complete_prepared_core(calculated, manifest, day)
+    except (AttributeError, KeyError, TypeError, ValueError, OverflowError):
+        complete = False
+    if not complete:
+        print(f'Published JSON for {day} at {commit} has no complete prepared core. Collecting {day}.')
+        return True
+    print(f'Skipping {day}: the complete prepared core is published at {commit}.')
     return False
 
 
