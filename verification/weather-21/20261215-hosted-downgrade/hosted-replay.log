@@ -1,0 +1,9 @@
+test_exact_hosted_publisher_can_replace_usable_core_with_partial (test_hosted_publisher_downgrade.HostedPublisher.test_exact_hosted_publisher_can_replace_usable_core_with_partial) ... ok
+test_probe_allows_new_core_to_replace_partial (test_hosted_publisher_downgrade.HostedPublisher.test_probe_allows_new_core_to_replace_partial) ... ok
+test_probe_does_not_protect_checksum_failed_earlier_core (test_hosted_publisher_downgrade.HostedPublisher.test_probe_does_not_protect_checksum_failed_earlier_core) ... ok
+test_probe_preserves_intact_earlier_core (test_hosted_publisher_downgrade.HostedPublisher.test_probe_preserves_intact_earlier_core) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests
+
+OK
