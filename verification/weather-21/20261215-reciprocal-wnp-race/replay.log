@@ -1,0 +1,9 @@
+test_bounded_replay_cannot_overwrite_newer_wnp_pair (__main__.BothWriters.test_bounded_replay_cannot_overwrite_newer_wnp_pair) ... ok
+test_bounded_replay_preserves_forecast_recovery_and_both_wnp_objects (__main__.BothWriters.test_bounded_replay_preserves_forecast_recovery_and_both_wnp_objects) ... ok
+test_original_loses_to_forecast_despite_archived_evidence (__main__.BothWriters.test_original_loses_to_forecast_despite_archived_evidence) ... ok
+test_original_succeeds_without_contention (__main__.BothWriters.test_original_succeeds_without_contention) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.716s
+
+OK
