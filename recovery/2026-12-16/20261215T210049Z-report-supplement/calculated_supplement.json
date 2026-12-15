@@ -1,0 +1,28 @@
+{
+  "target_date_jst": "2026-12-16",
+  "window_start_utc": "2026-12-15T21:00:00Z",
+  "window_end_utc": "2026-12-16T21:00:00Z",
+  "tide": {
+    "station": "New Taipei Tamsui district",
+    "datum": "local MSL",
+    "units": "cm",
+    "highest_high": {
+      "time": "2026-12-16T15:35:00+08:00",
+      "value": 113
+    },
+    "lowest_low": {
+      "time": "2026-12-16T09:03:00+08:00",
+      "value": -105
+    }
+  },
+  "validation": {
+    "tide": "Four official events in exact local 05:00-to-05:00 window; distinct datums; extrema selected within window",
+    "warning": "secondary source rechecks, not official complete feed"
+  },
+  "unavailable": [
+    "Taipei WRA current warnings",
+    "JMA current inundation tile",
+    "HKO native plume bytes",
+    "complete 34kt footprint and rainfall/marine regional assessment"
+  ]
+}

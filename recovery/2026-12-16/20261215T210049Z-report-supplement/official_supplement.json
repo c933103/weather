@@ -1,0 +1,69 @@
+{
+  "target_date_jst": "2026-12-16",
+  "verified_at_utc": "2026-12-15T21:00:49Z",
+  "retrieval_time_note": "Web retrieval during report intake; verification timestamp, not provider issuance.",
+  "source": "https://www.cwa.gov.tw/V8/C/M/Fishery/tide_30day_MOD/T500010.html",
+  "station": "New Taipei Tamsui district",
+  "units": "cm",
+  "timezone": "Asia/Taipei",
+  "columns": [
+    "local_time",
+    "kind",
+    "TWVD",
+    "local_MSL",
+    "chart_datum"
+  ],
+  "events": [
+    [
+      "2026-12-16T09:03:00+08:00",
+      "low",
+      -114,
+      -105,
+      78
+    ],
+    [
+      "2026-12-16T15:35:00+08:00",
+      "high",
+      105,
+      113,
+      297
+    ],
+    [
+      "2026-12-16T21:53:00+08:00",
+      "low",
+      -81,
+      -72,
+      111
+    ],
+    [
+      "2026-12-17T03:47:00+08:00",
+      "high",
+      77,
+      85,
+      269
+    ]
+  ],
+  "additional_evidence": {
+    "takamatsu": {
+      "source": "https://tenki.jp/bousai/warn/8/40/3720100/",
+      "as_of": "2026-12-16T05:00:00+09:00",
+      "active_warnings": [],
+      "river_alert_Koto": false
+    },
+    "tokyo": {
+      "source": "https://m.a-alert.net/c/13103",
+      "as_of": "2026-12-16T02:43:31+09:00",
+      "strong_wind_and_wave_cancelled": "2026-12-15T11:45:00+09:00"
+    },
+    "hko": {
+      "source": "https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=warnsum&lang=en",
+      "warning_summary": {}
+    },
+    "kikikuru": {
+      "source": "https://www.jma.go.jp/bosai/jmatile/data/risk/targetTimes.json",
+      "newest_available_in_web": "2026-12-15T09:50:00Z",
+      "status": "stale"
+    }
+  },
+  "limitations": "Official tide data extracted as factual records, not raw HTML. Secondary warning rechecks not full official feeds. No claim of flood clearance."
+}

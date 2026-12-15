@@ -1,0 +1,31 @@
+{
+  "schema": "east_asia_weather_report_supplement_v1",
+  "target_date_jst": "2026-12-16",
+  "window_start_utc": "2026-12-15T21:00:00Z",
+  "window_end_utc": "2026-12-16T21:00:00Z",
+  "verified_at_utc": "2026-12-15T21:00:49Z",
+  "workflow_run_id": null,
+  "collector_commit": null,
+  "execution": "report-agent web recovery",
+  "base_data_commit": "124207d7aa7b5d21eebd7459c8556bfb525b0fe7",
+  "base_recovery": "recovery/2026-12-16/20261215T200632Z-dot-0506",
+  "files": {
+    "official_supplement.json": {
+      "path": "recovery/2026-12-16/20261215T210049Z-report-supplement/official_supplement.json",
+      "bytes": 1763,
+      "sha256": "525321cf075ce08388e551264665a87bd075e5d4952330af9ca7da1307e90c72"
+    },
+    "calculated_supplement.json": {
+      "path": "recovery/2026-12-16/20261215T210049Z-report-supplement/calculated_supplement.json",
+      "bytes": 825,
+      "sha256": "3cb421940f89a231d560a5ac694386bcefbd60c7126ecb30e9006ce38c9d48b8"
+    }
+  },
+  "scope": "Tide and warning supplemental factual records only; existing validated charts and base forecast unchanged.",
+  "missing_products": [
+    "Taipei WRA current warnings",
+    "JMA current inundation tile",
+    "HKO native plume bytes",
+    "complete 34kt footprint and rainfall/marine regional assessment"
+  ]
+}
