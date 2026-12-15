@@ -1,9 +1,10 @@
-from contextlib import chdir, redirect_stderr
+from contextlib import chdir, redirect_stderr, redirect_stdout
 from datetime import date
 from io import StringIO
 import hashlib
 import json
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -580,6 +581,135 @@ class DataBranchTests(unittest.TestCase):
         self.assertNotEqual(current, prior)
         self.assertEqual(self.git('--git-dir', str(self.remote), 'show',
                          f'{current}:wnp-watch/receipt.txt'),'independent track data')
+
+
+    def publish_with_competing_push(self, *, competing_latest=None, repeats=1,
+                                     suppressed_receipt=False, reject=False, divergent=False):
+        """Pause the normal push while a different Git client moves its target."""
+        actual_git = publish_data.git
+        pushes = []
+        output = StringIO()
+
+        def intercepted(*argv, **kwargs):
+            if argv[:1] == ('push',):
+                pushes.append(argv)
+                if suppressed_receipt:
+                    actual_git(*argv, **kwargs).check_returncode()
+                    return subprocess.CompletedProcess(argv, 1, '', 'fixture: acknowledgement dropped')
+                if reject:
+                    return subprocess.CompletedProcess(argv, 1, '', 'fixture: remote permission denied')
+                if divergent:
+                    actual_git('push', '--force', 'origin', 'HEAD:refs/heads/data', cwd=self.repo)
+                elif len(pushes) <= repeats:
+                    peer = self.repo.parent / f'publisher-{len(pushes)}'
+                    actual_git('clone', '-q', '-b', 'data', str(self.remote), str(peer), cwd=self.repo)
+                    if competing_latest is not None:
+                        shutil.copytree(competing_latest, peer / 'latest', dirs_exist_ok=True)
+                    receipt = peer / 'wnp-watch' / f'run-{len(pushes)}.json'
+                    receipt.parent.mkdir(exist_ok=True)
+                    receipt.write_text('independent writer receipt', encoding='utf-8')
+                    actual_git('add', '.', cwd=peer)
+                    actual_git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.test',
+                               'commit', '-m', 'Concurrent publisher', cwd=peer)
+                    actual_git('push', 'origin', 'HEAD:refs/heads/data', cwd=peer)
+            return actual_git(*argv, **kwargs)
+
+        with chdir(self.repo), patch.object(publish_data, 'git', side_effect=intercepted), \
+                patch.object(sys, 'argv', ['publish_data.py', '--output', str(self.output)]), \
+                redirect_stdout(output):
+            publish_data.main()
+        return len(pushes), output.getvalue()
+
+    def published_run(self):
+        return json.loads(self.git('--git-dir', str(self.remote), 'show',
+                                   f'{self.data_head()}:latest/manifest.json'))['workflow_run_id']
+
+    def competing_forecast(self):
+        self.prepared_core(revision=2)
+        peer = self.repo.parent / 'competing-latest'
+        shutil.copytree(self.latest, peer)
+        return peer
+
+    def test_publication_retry_preserves_two_forward_sibling_updates(self):
+        self.prepared_core(revision=1)
+        self.publish()
+        self.prepared_core(revision=3, newer=True)
+        pushes, _ = self.publish_with_competing_push(repeats=2)
+        self.assertEqual(pushes, 3)
+        self.assertEqual(self.published_run(), '3')
+        for run in (1, 2):
+            self.assertEqual(self.git('--git-dir', str(self.remote), 'show',
+                                      f'{self.data_head()}:wnp-watch/run-{run}.json'),
+                             'independent writer receipt')
+
+    def test_publication_retry_is_bounded_when_sibling_writer_keeps_advancing(self):
+        self.prepared_core(revision=1)
+        self.publish()
+        self.prepared_core(revision=3, newer=True)
+        with redirect_stderr(StringIO()) as error, self.assertRaises(SystemExit):
+            self.publish_with_competing_push(repeats=4)
+        self.assertIn('no safe retry', error.getvalue())
+        self.assertEqual(self.published_run(), '1')
+        files = self.git('--git-dir', str(self.remote), 'ls-tree', '--name-only',
+                         f'{self.data_head()}:wnp-watch').splitlines()
+        self.assertEqual(files, ['run-1.json', 'run-2.json', 'run-3.json'])
+
+    def test_publication_retry_retains_new_complete_forecast_instead_of_partial(self):
+        self.prepared_core(revision=1, raw_ready=False)
+        self.publish()
+        peer = self.competing_forecast()
+        self.prepared_core(revision=3, newer=True, raw_ready=False)
+        pushes, message = self.publish_with_competing_push(competing_latest=peer)
+        self.assertEqual(pushes, 1)
+        self.assertIn('Retained complete prepared core', message)
+        self.assertEqual(self.published_run(), '2')
+
+    def test_publication_retry_never_reapplies_over_different_complete_forecast(self):
+        self.prepared_core(revision=1)
+        self.publish()
+        peer = self.competing_forecast()
+        self.prepared_core(revision=3, newer=True)
+        with redirect_stderr(StringIO()) as error, self.assertRaises(SystemExit):
+            self.publish_with_competing_push(competing_latest=peer)
+        self.assertIn('changed the canonical forecast', error.getvalue())
+        self.assertEqual(self.published_run(), '2')
+
+    def test_publication_retry_does_not_follow_diverging_ref(self):
+        self.prepared_core(revision=1)
+        self.publish()
+        self.prepared_core(revision=3, newer=True)
+        with redirect_stderr(StringIO()) as error, self.assertRaises(SystemExit):
+            self.publish_with_competing_push(divergent=True)
+        self.assertIn('advance was not verified', error.getvalue())
+        self.assertEqual(self.data_head(), self.git('rev-parse', 'HEAD'))
+
+    def test_publication_accepts_exact_readback_after_lost_ack_without_retry(self):
+        self.prepared_core(revision=1)
+        self.publish()
+        self.prepared_core(revision=3, newer=True)
+        pushes, message = self.publish_with_competing_push(suppressed_receipt=True)
+        self.assertEqual(pushes, 1)
+        self.assertIn('independently observed', message)
+        self.assertEqual(self.published_run(), '3')
+
+    def test_publication_does_not_retry_unrecognized_remote_failure(self):
+        self.prepared_core(revision=1)
+        self.publish()
+        self.prepared_core(revision=3, newer=True)
+        before = self.data_head()
+        with redirect_stderr(StringIO()) as error, self.assertRaises(SystemExit):
+            self.publish_with_competing_push(reject=True)
+        self.assertIn('no safe retry', error.getvalue())
+        self.assertEqual(self.data_head(), before)
+
+    def test_publication_of_identical_forecast_is_an_observed_noop(self):
+        self.prepared_core(revision=1)
+        self.publish()
+        before = self.data_head()
+        pushes, message = self.publish_with_competing_push(reject=True)
+        self.assertEqual(pushes, 0)
+        self.assertIn('Identical forecast already published', message)
+        self.assertEqual(self.data_head(), before)
 
     def test_same_date_local_recovery_does_not_guess_published_timestamp(self):
         self.write_bundle(collection='2026-11-21T20:20:00')
