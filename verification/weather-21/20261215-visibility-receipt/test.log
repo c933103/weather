@@ -1,0 +1,20 @@
+test_corruption_after_observation_tries_prior_verified_candidate (__main__.Visibility.test_corruption_after_observation_tries_prior_verified_candidate) ... ok
+test_cutoff_exact_is_allowed (__main__.Visibility.test_cutoff_exact_is_allowed) ... ok
+test_existing_reader_accepts_late_preparation_but_observer_rejects (__main__.Visibility.test_existing_reader_accepts_late_preparation_but_observer_rejects) ... ok
+test_last_product_read_crosses_cutoff (__main__.Visibility.test_last_product_read_crosses_cutoff) ... ok
+test_late_head_does_not_eclipse_prior_receipt (__main__.Visibility.test_late_head_does_not_eclipse_prior_receipt) ... ok
+test_later_partial_and_missing_receipt_fields_do_not_eclipse (__main__.Visibility.test_later_partial_and_missing_receipt_fields_do_not_eclipse) ... ok
+test_missing_or_corrupt_leaf_fails_before_observation (__main__.Visibility.test_missing_or_corrupt_leaf_fails_before_observation) ... ok
+test_newer_good_time_wins_independent_of_receipt_order (__main__.Visibility.test_newer_good_time_wins_independent_of_receipt_order) ... ok
+test_no_receipts_no_guess_from_moving_tip (__main__.Visibility.test_no_receipts_no_guess_from_moving_tip) ... ok
+test_old_git_timestamp_does_not_qualify_late_visibility (__main__.Visibility.test_old_git_timestamp_does_not_qualify_late_visibility) ... ok
+test_receipts_pin_digest_and_ignore_conflicting_edit (__main__.Visibility.test_receipts_pin_digest_and_ignore_conflicting_edit) ... ok
+test_three_hour_lower_boundary_is_inclusive (__main__.Visibility.test_three_hour_lower_boundary_is_inclusive) ... ok
+test_unrelated_head_change_does_not_replace_original (__main__.Visibility.test_unrelated_head_change_does_not_replace_original) ... ok
+test_wrong_date_rejected (__main__.Visibility.test_wrong_date_rejected) ... ok
+test_wrong_digest_rejected_even_when_source_reachable (__main__.Visibility.test_wrong_digest_rejected_even_when_source_reachable) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in [elapsed omitted]
+
+OK
