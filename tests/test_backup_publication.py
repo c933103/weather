@@ -1,4 +1,6 @@
+from contextlib import chdir, redirect_stderr
 from datetime import date
+from io import StringIO
 import hashlib
 import json
 import os
@@ -13,6 +15,7 @@ sys.path.insert(0, str(SCRIPTS))
 from backup_guard import BACKUP_CRON, scheduled_report_date
 from collect import CITIES, MANIFEST_SCHEMA, collector_identity
 from read_bundle import report_product_entries
+import publish_data
 from unittest.mock import patch
 
 
@@ -354,6 +357,184 @@ class DataBranchTests(unittest.TestCase):
         (self.latest / 'chart.svg').write_bytes(blob)
         self.publish_product_snapshot({'chart_svg': self.product_entry('chart.svg', blob)})
         self.assertNotEqual(self.data_head(), prior)
+
+    def prepared_core(self, *, raw_ready=True, incomplete=None, revision=1, newer=False, local=False,
+                      optional_air_missing=False, absent_calculated_cities=False):
+        collected = '2026-11-21T20:20:00+00:00' if newer else '2026-11-21T20:04:00+00:00'
+        self.write_bundle(revision=revision, collection=collected, local=local)
+        manifest_path = self.latest / 'manifest.json'
+        manifest = json.loads(manifest_path.read_bytes())
+        manifest['collector_commit'] = 'c' * 40
+        manifest['quality']['core_24h_ready'] = raw_ready
+        manifest['raw_artifact'] = {'sha256': '0' * 64}
+        manifest['products'] = {'prepared_at_utc': '2026-11-21T20:30:00+00:00'}
+        path = self.latest / 'calculated.json'
+        calc = json.loads(path.read_bytes())
+        calc['collector_commit'] = manifest['collector_commit']
+        calc['source_raw_sha256'] = manifest['raw_artifact']['sha256']
+        calc['calculation_quality'] = {
+            'ready': incomplete is None and not optional_air_missing,
+            'cities': {city[0]: city[0] != incomplete and not optional_air_missing
+                       for city in CITIES.values()},
+        }
+        if not absent_calculated_cities:
+            range_fields = ('temperature_2m', 'apparent_temperature', 'relative_humidity_2m',
+                            'pressure_msl', 'pressure_change_24h', 'wind_speed_10m',
+                            'wind_gusts_10m', 'precipitation_probability', 'visibility',
+                            'surface_temperature', 'snow_depth')
+            calc['cities'] = {
+                city[0]: {
+                    **{key: {'ready': True, 'minimum': 0.0, 'maximum': 1.0} for key in range_fields},
+                    **{key: {'ready': True, 'total': 0.0} for key in ('precipitation', 'rain', 'snowfall')},
+                    'aqi': {'ready': not optional_air_missing},
+                }
+                for city in CITIES.values()
+            }
+            if incomplete:
+                calc['cities'][incomplete]['pressure_change_24h'] = {'ready': False, 'valid_slots': 23}
+        blob = json.dumps(calc).encode()
+        path.write_bytes(blob)
+        manifest['files']['calculated'] = self.product_entry(path.name, blob)
+        manifest_path.write_text(json.dumps(manifest), encoding='utf-8')
+
+    def test_hosted_partial_retry_does_not_replace_verified_prepared_snapshot(self):
+        self.prepared_core()
+        self.publish()
+        before = self.data_head()
+        self.prepared_core(raw_ready=False, revision=2, newer=True)
+        result = self.publish()
+        self.assertEqual(self.data_head(), before)
+        self.assertIn('Retained complete prepared core', result.stdout)
+        # Publication does not consume the unpublished bundle or its manifest.
+        manifest = json.loads((self.latest / 'manifest.json').read_bytes())
+        self.assertEqual(manifest['workflow_run_id'], '2')
+        self.assertFalse(manifest['quality']['core_24h_ready'])
+
+    def test_missing_air_quality_does_not_remove_prior_ifs_core_protection(self):
+        self.prepared_core(optional_air_missing=True)
+        self.publish()
+        prior = self.data_head()
+        self.prepared_core(raw_ready=False, revision=2, newer=True)
+        self.publish()
+        self.assertEqual(self.data_head(), prior)
+
+    def test_success_flags_without_calculated_city_payload_cannot_replace_ifs_core(self):
+        self.prepared_core()
+        self.publish()
+        prior = self.data_head()
+        self.prepared_core(absent_calculated_cities=True, revision=2, newer=True)
+        self.publish()
+        self.assertEqual(self.data_head(), prior)
+
+    def test_local_raw_ready_but_incomplete_calculation_cannot_replace_complete_core(self):
+        self.prepared_core()
+        self.publish()
+        before = self.data_head()
+        self.prepared_core(incomplete='Takamatsu', local=True, newer=True)
+        self.assertIn('Retained complete prepared core', self.publish().stdout)
+        self.assertEqual(self.data_head(), before)
+
+    def test_byte_invalid_replacement_cannot_overwrite_complete_core(self):
+        self.prepared_core()
+        self.publish()
+        before = self.data_head()
+        self.prepared_core(revision=2, newer=True)
+        (self.latest / 'takamatsu.json').write_bytes(b'{ }')
+        self.assertIn('Retained complete prepared core', self.publish().stdout)
+        self.assertEqual(self.data_head(), before)
+
+    def test_verified_later_core_can_replace_partial_and_then_accept_correction(self):
+        self.prepared_core(raw_ready=False)
+        self.publish()
+        old = self.data_head()
+        self.prepared_core(revision=2, newer=True)
+        self.publish()
+        complete = self.data_head()
+        self.assertNotEqual(old, complete)
+        self.prepared_core(revision=3, newer=True)
+        self.publish()
+        self.assertNotEqual(self.data_head(), complete)
+
+    def test_damaged_claimed_complete_prior_does_not_block_verified_repair(self):
+        self.prepared_core()
+        (self.latest / 'takamatsu.json').write_bytes(b'{ }')
+        self.publish()
+        before = self.data_head()
+        self.prepared_core(revision=2, newer=True)
+        self.publish()
+        self.assertNotEqual(self.data_head(), before)
+
+    def test_unreadable_prior_git_size_cannot_authorize_overwrite(self):
+        self.assert_prior_git_read_failure_retains_data('unknown size')
+
+    def test_malformed_prior_git_metadata_cannot_authorize_overwrite(self):
+        self.assert_prior_git_read_failure_retains_data('malformed metadata')
+
+    def test_prior_blob_size_mismatch_cannot_authorize_overwrite(self):
+        self.assert_prior_git_read_failure_retains_data('short read')
+
+    def assert_prior_git_read_failure_retains_data(self, failure):
+        self.prepared_core()
+        self.publish()
+        prior = self.data_head()
+        self.prepared_core(raw_ready=False, revision=2, newer=True)
+        original_git = publish_data.git
+        observed = []
+
+        def transient_git(*args, **kwargs):
+            observed.append(args[0])
+            result = original_git(*args, **kwargs)
+            if args[0] == 'ls-tree' and args[-1] == 'latest/calculated.json':
+                metadata, path = result.stdout.split(b'\t', 1)
+                fields = metadata.split()
+                if failure == 'unknown size':
+                    fields[-1] = b'BAD'
+                elif failure == 'malformed metadata':
+                    fields.pop()
+                else:
+                    fields[-1] = str(int(fields[-1]) + 1).encode()
+                result.stdout = b' '.join(fields) + b'\t' + path
+            return result
+
+        error = StringIO()
+        try:
+            with (patch.object(publish_data, 'git', side_effect=transient_git),
+                  patch.object(sys, 'argv', ['publish_data.py', '--output', str(self.output)]),
+                  chdir(self.repo), redirect_stderr(error), self.assertRaises(SystemExit) as exit):
+                publish_data.main()
+        finally:
+            self.assertEqual(self.data_head(), prior)
+        self.assertEqual(exit.exception.code, 1)
+        self.assertIn('Cannot verify prior data', error.getvalue())
+        self.assertIn('latest/calculated.json', error.getvalue())
+        self.assertNotIn('worktree', observed)
+        self.assertNotIn('push', observed)
+
+        # Once Git reads are healthy again, a complete correction can publish.
+        self.prepared_core(revision=3, newer=True)
+        self.publish()
+        self.assertNotEqual(self.data_head(), prior)
+
+    def test_prepared_core_gate_does_not_replace_western_pacific_snapshot(self):
+        self.prepared_core()
+        self.publish()
+        self.git('fetch','origin','data')
+        self.git('switch','--detach','FETCH_HEAD')
+        (self.repo / 'wnp-watch').mkdir()
+        (self.repo / 'wnp-watch' / 'receipt.txt').write_text('independent track data')
+        self.git('add','wnp-watch')
+        self.git('commit','-m','Independent branch content')
+        self.git('push','origin','HEAD:refs/heads/data')
+        prior = self.data_head()
+        self.prepared_core(raw_ready=False, revision=2, newer=True)
+        self.publish()
+        self.assertEqual(self.data_head(), prior)
+        self.prepared_core(revision=3, newer=True)
+        self.publish()
+        current = self.data_head()
+        self.assertNotEqual(current, prior)
+        self.assertEqual(self.git('--git-dir', str(self.remote), 'show',
+                         f'{current}:wnp-watch/receipt.txt'),'independent track data')
 
     def test_same_date_local_recovery_does_not_guess_published_timestamp(self):
         self.write_bundle(collection='2026-11-21T20:20:00')
