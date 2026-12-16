@@ -89,6 +89,21 @@ class TamsuiDatastoreTest(unittest.TestCase):
                          [(-114,-105,78),(105,113,297),(-81,-72,111),(77,85,269)])
         self.assertEqual(data, original)
 
+    def test_published_coastal_payload_keeps_datum_and_source_separate(self):
+        import compute
+        tides = select(sources())
+        payload = compute.coastal_assessment({
+            'astronomical_tide': tides,
+            'coastal_forecast': {'datum': 'STOFS model reference only', 'ready': False},
+        })
+        output = payload['official_tide']
+        self.assertEqual(output['events'], tides['events'])
+        self.assertEqual(output['datum'], ['TWVD', 'local mean sea level', 'chart datum'])
+        self.assertEqual(output['event_source'], 'cwa/tide_api')
+        self.assertFalse(output['datum_compatible_with_stofs'])
+        self.assertIsNone(payload['exceedance_over_model_tide_m'])
+        self.assertNotIn('event_source', compute.coastal_assessment({})['official_tide'])
+
     def test_existing_html_wins(self):
         data = sources()
         data['cwa/tamsui_tides'] = {'ok': True, 'response': '''<table><tr><td>12/16</td><td>乾潮</td><td>09:03</td><td>-113</td><td>-104</td><td>79</td></tr><tr><td>滿潮</td><td>15:35</td><td>105</td><td>113</td><td>297</td></tr></table>'''}

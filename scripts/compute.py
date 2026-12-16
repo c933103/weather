@@ -770,6 +770,8 @@ def coastal_assessment(raw_city):
         'events': events,
         'datum_compatible_with_stofs': False,
         'use': 'event timing and heights on the official datum only; never subtracted from STOFS levels'}
+    if official.get('ready') and official.get('event_source') in ('cwa/tamsui_tides', 'cwa/tide_api'):
+        out['official_tide']['event_source'] = official['event_source']
     return out
 
 
