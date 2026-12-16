@@ -13,6 +13,7 @@ import errno
 from email.utils import parsedate_to_datetime
 import hashlib
 import html
+import http.client
 from html.parser import HTMLParser
 import json
 import math
@@ -236,12 +237,18 @@ def request(url, params=None, retries=2, method='GET', *, timeout=25, cooldown=N
                 result['retry_after_seconds'] = retry_after
             if cooldown is not None and exc.code == 429:
                 cooldown.extend(host, retry_after if retry_after is not None else 2 ** attempt)
-            with exc:
-                text = exc.read(3000).decode('utf-8', errors='replace')
             try:
-                result['response'] = json.loads(text)
-            except json.JSONDecodeError:
-                result['response'] = text
+                with exc:
+                    text = exc.read(3000).decode('utf-8', errors='replace')
+            except (OSError, http.client.HTTPException) as body_error:
+                # Status and Retry-After are authoritative even if reading the
+                # optional response body fails. Keep the normal retry decision.
+                result['error_body_read_failed'] = type(body_error).__name__
+            else:
+                try:
+                    result['response'] = json.loads(text)
+                except json.JSONDecodeError:
+                    result['response'] = text
             result['error'] = {'code': 'HTTP_ERROR', 'message': str(exc)}
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             result['error'] = {'code': 'NETWORK_ERROR', 'message': str(exc)[:500]}
