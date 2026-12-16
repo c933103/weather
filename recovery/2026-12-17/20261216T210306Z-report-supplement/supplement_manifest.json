@@ -1,0 +1,24 @@
+{
+  "schema": "east_asia_report_supplement_v1",
+  "target_date_jst": "2026-12-17",
+  "window_start_utc": "2026-12-16T21:00:00Z",
+  "window_end_utc": "2026-12-17T21:00:00Z",
+  "collection_receipt_utc": "2026-12-16T21:03:06Z",
+  "execution": "report_agent_web_recovery",
+  "workflow_run_id": null,
+  "collector_commit": null,
+  "base_data_commit": "6b6e45ee3fe5c33a07a5ba11e66ad2e666731333",
+  "files": {
+    "tamsui_tide.json": {
+      "path": "recovery/2026-12-17/20261216T210306Z-report-supplement/tamsui_tide.json",
+      "bytes": 1439,
+      "sha256": "4bac1d14b80a2036ec3f4adf03ade8b658061d1e7fd9e04a04255d90297be039"
+    }
+  },
+  "missing": [
+    "current JMA inundation tiles",
+    "WRA exact-area warnings",
+    "HKO native graphic bytes"
+  ],
+  "publication_scope": "partial dated supplement only; leave latest and WNP intact"
+}

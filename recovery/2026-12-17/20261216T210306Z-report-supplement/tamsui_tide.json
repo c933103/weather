@@ -1,0 +1,60 @@
+{
+  "schema": "east_asia_official_tide_recovery_v1",
+  "target_date_jst": "2026-12-17",
+  "window_start_utc": "2026-12-16T21:00:00Z",
+  "window_end_utc": "2026-12-17T21:00:00Z",
+  "retrieval_time_note": "Retrieved during report run; receipt time 2026-12-16T21:03:06Z, after cutoff; exact HTTP retrieval timestamp unavailable.",
+  "provider": "Taiwan Central Weather Administration",
+  "source_url": "https://www.cwa.gov.tw/V8/C/M/Fishery/tide_30day_MOD/T500010.html",
+  "station": "Tamsui",
+  "units": "cm",
+  "timezone": "Asia/Taipei",
+  "columns": [
+    "local_time",
+    "kind",
+    "TWVD",
+    "local_MSL",
+    "chart_datum"
+  ],
+  "events": [
+    [
+      "2026-12-17T09:56:00+08:00",
+      "low",
+      -101,
+      -92,
+      91
+    ],
+    [
+      "2026-12-17T16:25:00+08:00",
+      "high",
+      102,
+      109,
+      293
+    ],
+    [
+      "2026-12-17T22:48:00+08:00",
+      "low",
+      -89,
+      -81,
+      102
+    ],
+    [
+      "2026-12-18T04:52:00+08:00",
+      "high",
+      77,
+      85,
+      269
+    ]
+  ],
+  "selected": {
+    "high": {
+      "local_time": "2026-12-17T16:25:00+08:00",
+      "local_MSL_cm": 109
+    },
+    "low": {
+      "local_time": "2026-12-17T09:56:00+08:00",
+      "local_MSL_cm": -92
+    }
+  },
+  "limitations": "Official event times and heights, no model initialization or issue timestamp supplied. Transcribed numeric facts from official table, not raw HTML. No other datasets newly recovered."
+}
