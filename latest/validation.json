@@ -45,8 +45,8 @@
     }
   },
   "schema": "east_asia_weather_validation_v1",
-  "generated_at_utc": "2026-12-17T01:25:32.133021+00:00",
-  "target_date_jst": "2026-12-17",
+  "generated_at_utc": "2026-12-17T23:35:18.661483+00:00",
+  "target_date_jst": "2026-12-18",
   "cities": {
     "Hong Kong": {
       "temperature": {
@@ -95,7 +95,7 @@
       },
       "fog": {
         "status": "ok",
-        "detail": "classification: none"
+        "detail": "classification: mist"
       },
       "frost": {
         "status": "ok",
@@ -165,7 +165,7 @@
       },
       "fog": {
         "status": "ok",
-        "detail": "classification: mist"
+        "detail": "classification: none"
       },
       "frost": {
         "status": "ok",
@@ -321,7 +321,7 @@
       },
       "fog": {
         "status": "ok",
-        "detail": "classification: mist"
+        "detail": "classification: none"
       },
       "frost": {
         "status": "ok",
@@ -345,7 +345,7 @@
       },
       "official_warning": {
         "status": "ok",
-        "detail": "2 exact-area official alerts; zero is a current warning snapshot, not a 24h safety forecast"
+        "detail": "0 exact-area official alerts; zero is a current warning snapshot, not a 24h safety forecast"
       }
     }
   },
@@ -409,6 +409,7 @@
       }
     ],
     "new_source_failures": [
+      "ncdr/wra_river_active_relay",
       "wra/inundation_public_index"
     ],
     "quality_state": "partial",
@@ -418,6 +419,7 @@
       "Weathernews pollen numeric arrays were retrieved, but the public pages are closed for spring-season preparation; operational applicability remains unverified.",
       "Regional 3x3 sample grids provide actual 384h mean/spread guidance; official cyclone tracks and warnings must be combined with the grid at 06:00. The grid alone is not complete spatial cyclone coverage.",
       "wra/inundation_public_index: request failed (None)",
+      "ncdr/wra_river_active_relay: request failed (200)",
       "ecmwf/cyclone_product: request failed (404)"
     ],
     "products_invalid": []
@@ -425,7 +427,7 @@
   "products": {
     "chart": {
       "status": "ok",
-      "detail": "PNG signature ok, 311889 bytes"
+      "detail": "PNG signature ok, 306188 bytes"
     },
     "chart_svg": {
       "status": "ok",
@@ -433,7 +435,7 @@
     },
     "chart_aifs": {
       "status": "ok",
-      "detail": "PNG signature ok, 296233 bytes"
+      "detail": "PNG signature ok, 306460 bytes"
     },
     "chart_aifs_svg": {
       "status": "ok",
@@ -441,7 +443,7 @@
     },
     "chart_official": {
       "status": "ok",
-      "detail": "PNG signature ok, 281110 bytes"
+      "detail": "PNG signature ok, 281853 bytes"
     },
     "chart_official_svg": {
       "status": "ok",
