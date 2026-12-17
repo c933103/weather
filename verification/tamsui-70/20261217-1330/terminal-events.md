@@ -281,3 +281,40 @@ if len(sys.argv)>3: Path(sys.argv[3]).write_text(patched)
   }
 }
 ```
+
+## All scheduled windows in the same archived issue
+
+Extended the exact-path test across the 30 complete 05:00 Taipei starts within this issuance. Both paths retained all 30 clean windows (four legitimate three-event windows, 26 four-event windows per path). Per path the trial rejected 116 one-event deletion scenarios and 146 adjacent-pair deletion scenarios, including overlapping windows using the same issuance. The exact draft accepted **112/116 singles and 138/146 pairs** in HTML and **60/116 singles and 138/146 pairs** in XML. Acceptance here means readiness after a deliberately incomplete forecast, not necessarily incorrect maxima/minima in every case. The larger trial confirms parser behavior in this archive, not independent weather samples. Append the block below to the reproducer to rerun the extended cases.
+
+```python
+stats = {}
+def add(k): stats[k] = stats.get(k, 0) + 1
+xmlroot=ET.fromstring(raw)
+times=[dt.datetime.fromisoformat(t.text).astimezone(TZ) for t in xmlroot.findall('.//'+n+'Time/'+n+'DateTime')]
+for i in range(30):
+    start=local('2026-12-17T05:00')+dt.timedelta(days=i)
+    stop=start+dt.timedelta(days=1)
+    clean=[when for when in times if start<=when<stop]
+    html,xml=fixtures(set())
+    for label, src in [(H,html),(X,xml)]:
+        baseline=env['tamsui_extrema']({label:src},start,stop)
+        candidate=fixed['tamsui_extrema']({label:src},start,stop)
+        assert baseline['events']==candidate['events'] and candidate['ready'], (start,label)
+        add('clean_3' if len(clean)==3 else 'clean_4')
+    for j, stamp in enumerate(times):
+        for k in (1,2):
+            segment=times[j:j+k]
+            if len(segment)!=k or not any(start<=t<stop for t in segment):continue
+            html,xml=fixtures(set(segment))
+            for label,src in [(H,html),(X,xml)]:
+                baseline=env['tamsui_extrema']({label:src},start,stop)
+                trial=fixed['tamsui_extrema']({label:src},start,stop)
+                assert not trial['ready'],(start,label,segment)
+                add('reject_'+str(k))
+                if baseline['ready']: add(('html' if label==H else 'xml')+'_old_accept_'+str(k))
+print(json.dumps(stats,sort_keys=True))
+```
+
+```json
+{"clean_3": 8, "clean_4": 52, "html_old_accept_1": 112, "html_old_accept_2": 138, "reject_1": 232, "reject_2": 292, "xml_old_accept_1": 60, "xml_old_accept_2": 138}
+```
