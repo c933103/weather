@@ -1,0 +1,32 @@
+{
+  "schema": "east_asia_weather_report_supplement_manifest_v1",
+  "target_date_jst": "2026-12-18",
+  "window_start_utc": "2026-12-17T21:00:00Z",
+  "window_end_utc": "2026-12-18T21:00:00Z",
+  "collection_interval_utc": [
+    "2026-12-17T20:55:21Z",
+    "2026-12-17T20:58:50Z"
+  ],
+  "execution": "report agent, web official-source recovery, not Actions",
+  "workflow_run_id": null,
+  "collector_commit": null,
+  "base_bundle": {
+    "commit": "b9c1a95b6124ba2fdad0fd7cde48e85c55557f6c",
+    "path": "recovery/2026-12-18/20261217T201144Z-dot-0506",
+    "collector_commit": "f6e12c7eac6a148d730d3de02b325115a99d988f"
+  },
+  "files": {
+    "supplement.json": {
+      "path": "recovery/2026-12-18/20261217T205850Z-report-supplement/supplement.json",
+      "bytes": 3509,
+      "sha256": "092d991112ba3afe5db58dbe9d2c86fb89159b371eca3eb3ad36f10ce0d03e3e"
+    }
+  },
+  "limitations": [
+    "Taipei WRA municipal warning applicability unverified",
+    "JMA risk analysis listing latest 2026-12-17T19:50Z; exceeds 60 min at 06 JST; tile requests inaccessible",
+    "HKO native graphics web fetch inaccessible; direct HTTP DNS failed; images not inspected",
+    "WNP compressed archive not independently decoded",
+    "all new products limited to supplementary records; base products retained"
+  ]
+}
