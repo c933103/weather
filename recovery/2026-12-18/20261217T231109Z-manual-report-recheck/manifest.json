@@ -1,0 +1,749 @@
+{
+  "schema": "east_asia_weather_manual_report_recheck_v1",
+  "target_date_jst": "2026-12-18",
+  "window_start_utc": "2026-12-17T21:00:00+00:00",
+  "window_end_utc": "2026-12-18T21:00:00+00:00",
+  "run_id": "20261217T231109Z-manual-report-recheck",
+  "workflow_run_id": null,
+  "collector_commit": "f6e12c7eac6a148d730d3de02b325115a99d988f",
+  "collection_utc": "2026-12-17T23:11:09Z",
+  "execution": "Manual ChatGPT post-cutoff recovery of missing report. The 06:00 JST numerical fields and charts are retained verbatim from the 05:11 JST local collection. This is not a new prerun or a replacement for latest.",
+  "base_bundle": {
+    "commit": "1a831c9076eec1ab7b2df06d5423e1e67ef133ee",
+    "path": "recovery/2026-12-18/20261217T201144Z-dot-0506",
+    "collection_utc": "2026-12-17T20:11:44.162937+00:00",
+    "prepared_at_utc": "2026-12-17T20:14:08.243978+00:00",
+    "execution": "local_dot_0506_recovery",
+    "workflow_run_id": null,
+    "manifest_original_note": "Archived latest/manifest-original.json includes one terminal LF outside the historical manifest_original_sha256. Removing that LF verifies that digest. Original raw digest and sanitized raw archive-entry digest are distinct."
+  },
+  "reader_commits": {
+    "collector": "f6e12c7eac6a148d730d3de02b325115a99d988f",
+    "dated_recovery": "d44754cc5c75683fae57ef6d077bf8f4c663aa90",
+    "kikikuru": "1b21842d7cac1112c210d8678cbd81e24cd8eb8d"
+  },
+  "initialization": {
+    "Open-Meteo-IFS-GFS-AIFS-WN3": "not established by rolling hourly API. See base source metadata.",
+    "ECMWF_Open_Data_BUFR_UTC": [
+      "2026-12-17T12:00:00Z",
+      "2026-12-17T00:00:00Z"
+    ]
+  },
+  "base_status": {
+    "ready": false,
+    "core_24h_ready": true,
+    "air_24h_ready": true,
+    "chart_320h_ready": true,
+    "reasons": [
+      "GloFAS grids have not been matched to applicable river reaches and flood thresholds.",
+      "Urban inundation warning/risk feeds still need independent city-specific validation; rainfall and GloFAS point discharge alone do not establish inundation depth.",
+      "Weathernews pollen numeric arrays were retrieved, but the public pages are closed for spring-season preparation; operational applicability remains unverified.",
+      "Regional 3x3 sample grids provide actual 384h mean/spread guidance; official cyclone tracks and warnings must be combined with the grid at 06:00. The grid alone is not complete spatial cyclone coverage.",
+      "cwa/tide_index: request failed (404)",
+      "cwa/warnings: request failed (404)",
+      "cwa/tide_page: request failed (404)",
+      "cwa/tamsui_tides: request failed (404)",
+      "wra/inundation_public_index: request failed (503)",
+      "ecmwf/cyclone_product: request failed (404)",
+      "official_tides_ready: failed"
+    ],
+    "official_outlook_inputs": {
+      "hko_daily": true,
+      "hko_extended_graphics": true,
+      "jma_guidance": {
+        "tokyo": true,
+        "takamatsu": true
+      },
+      "jma_official_week2": {
+        "tokyo": true,
+        "takamatsu": true
+      }
+    },
+    "gfs_24h_ready": true,
+    "official_tides_ready": false,
+    "all_city_hourly_tides_ready": true,
+    "taipei_hourly_reference_ready": true,
+    "solar_3day_ready": true,
+    "coastal_surge_24h_ready": true,
+    "snow_probability_inputs_ready": true,
+    "pollen_numeric_coverage_ready": false,
+    "regional_384h_sample_inputs_ready": true,
+    "chart_confidence_inputs_ready": true,
+    "jtwc_warnings_ready": true,
+    "weathernext3": {
+      "Hong Kong": "retrieved",
+      "Taipei": "retrieved",
+      "Tokyo Minato Ward": "retrieved",
+      "Takamatsu": "retrieved"
+    },
+    "state": "partial"
+  },
+  "base_archive": {
+    "bytes": 1827568,
+    "sha256": "738764cba4cac82bbc0d2c52b55a83efbd5392c13d19d81c4fa33cc4397f496e",
+    "parts": [
+      "collection.tar.xz.part-01",
+      "collection.tar.xz.part-02",
+      "collection.tar.xz.part-03",
+      "collection.tar.xz.part-04",
+      "collection.tar.xz.part-05",
+      "collection.tar.xz.part-06",
+      "collection.tar.xz.part-07",
+      "collection.tar.xz.part-08",
+      "collection.tar.xz.part-09",
+      "collection.tar.xz.part-10",
+      "collection.tar.xz.part-11"
+    ]
+  },
+  "files": {
+    "collection.tar.xz.part-04": {
+      "path": "recovery/2026-12-18/20261217T231109Z-manual-report-recheck/collection.tar.xz.part-04",
+      "bytes": 180000,
+      "sha256": "15ec4dd931c53ccef0537f2a6045820648f8d787ea9f6b80e10f161605ac50e7"
+    },
+    "table1.md": {
+      "path": "recovery/2026-12-18/20261217T231109Z-manual-report-recheck/table1.md",
+      "bytes": 1629,
+      "sha256": "2a3adddd0f2a63a508cfe28188ecddfcbb8c5c2dd77227f2e86bf1eef89e7ecd"
+    },
+    "base_manifest.json": {
+      "path": "recovery/2026-12-18/20261217T231109Z-manual-report-recheck/base_manifest.json",
+      "bytes": 33774,
+      "sha256": "f8334798fb0b71cc99faed6ca4f7923d77d7642defaf76c747f35ffad2903b2f"
+    },
+    "chart.svg": {
+      "path": "recovery/2026-12-18/20261217T231109Z-manual-report-recheck/chart.svg",
+      "bytes": 334482,
+      "sha256": "a425c7482d1f28f1a31fdb24b10110a8a528310c2941d7a5a97b289c9eb8f0b3"
+    },
+    "collection.tar.xz.part-11": {
+      "path": "recovery/2026-12-18/20261217T231109Z-manual-report-recheck/collection.tar.xz.part-11",
+      "bytes": 27568,
+      "sha256": "5f1c407f22f638af61d0aaeffa863ac2575261f8161c142b131966a651155575"
+    },
+    "collection.tar.xz.part-07": {
+      "path": "recovery/2026-12-18/20261217T231109Z-manual-report-recheck/collection.tar.xz.part-07",
+      "bytes": 180000,
+      "sha256": "f0ee2402cc0c126505b0e9dde838eae6f897cfc418b964140a59a4670a3aa753"
+    },
+    "collection.tar.xz.part-02": {
+      "path": "recovery/2026-12-18/20261217T231109Z-manual-report-recheck/collection.tar.xz.part-02",
+      "bytes": 180000,
+      "sha256": "f2dceef8e80def7e2ecd35e500def1770f169d2da1c876f09cfa9909c637e2f8"
+    },
+    "chart_aifs.png": {
+      "path": "recovery/2026-12-18/20261217T231109Z-manual-report-recheck/chart_aifs.png",
+      "bytes": 305367,
+      "sha256": "b9e7093411b1781036a2036929e1b3deea8f373fc8fab9b876c4d3c7670ac4cf"
+    },
+    "collection.tar.xz.part-05": {
+      "path": "recovery/2026-12-18/20261217T231109Z-manual-report-recheck/collection.tar.xz.part-05",
+      "bytes": 180000,
+      "sha256": "7421c1ee9362b424cece6d267a4def638b8ca120b3e3aa2d596097888185dd48"
+    },
+    "collection.tar.xz.part-01": {
+      "path": "recovery/2026-12-18/20261217T231109Z-manual-report-recheck/collection.tar.xz.part-01",
+      "bytes": 180000,
+      "sha256": "5966d10b3f713b99cc8fbf8d32abafa2954209d905f78ae935478448385c7c1d"
+    },
+    "chart_official.svg": {
+      "path": "recovery/2026-12-18/20261217T231109Z-manual-report-recheck/chart_official.svg",
+      "bytes": 290227,
+      "sha256": "ad4dfc8f473770f9c62ac2997051d41e1c4279d94e784b87e574f371994dd98f"
+    },
+    "chart_official.png": {
+      "path": "recovery/2026-12-18/20261217T231109Z-manual-report-recheck/chart_official.png",
+      "bytes": 281503,
+      "sha256": "d8d3b825b528d36784227b8284878a334547257f6d04c73c5d5bec5d2317383b"
+    },
+    "table2.md": {
+      "path": "recovery/2026-12-18/20261217T231109Z-manual-report-recheck/table2.md",
+      "bytes": 554,
+      "sha256": "9b4c0a10df06bbe11f409d175a5ffe5749a4c945a2d51c06b3521e2fd60c977b"
+    },
+    "collection.tar.xz.part-10": {
+      "path": "recovery/2026-12-18/20261217T231109Z-manual-report-recheck/collection.tar.xz.part-10",
+      "bytes": 180000,
+      "sha256": "060c2eaae11f2c623aba9e83ef92d4268966362d1aef152e6518e0c1a1364be1"
+    },
+    "official_outlook.json": {
+      "path": "recovery/2026-12-18/20261217T231109Z-manual-report-recheck/official_outlook.json",
+      "bytes": 61912,
+      "sha256": "a99e81eed14595211087152f97c3a157c78348ad066593e654f12f7aee7ba992"
+    },
+    "table3.md": {
+      "path": "recovery/2026-12-18/20261217T231109Z-manual-report-recheck/table3.md",
+      "bytes": 86,
+      "sha256": "7fddae2f6906b6fcf05dd96fbf678ea3810c3f86293e035bc0aea724cdf7d8be"
+    },
+    "chart.png": {
+      "path": "recovery/2026-12-18/20261217T231109Z-manual-report-recheck/chart.png",
+      "bytes": 302644,
+      "sha256": "f3f4619552a502eefe165a08dd478b8c9ab292bc66b93ff540fbde4b5cec1c6c"
+    },
+    "chart_aifs.svg": {
+      "path": "recovery/2026-12-18/20261217T231109Z-manual-report-recheck/chart_aifs.svg",
+      "bytes": 334643,
+      "sha256": "3024f02086a56ee6ed8a7851b3329974388e3635c6536b58e7d2b4f532d3744d"
+    },
+    "table4.md": {
+      "path": "recovery/2026-12-18/20261217T231109Z-manual-report-recheck/table4.md",
+      "bytes": 3400,
+      "sha256": "745c495bc41af1d7ce8119fe2515ad0f3760b5593bb6c2ac5249ceb95bc35378"
+    },
+    "validation.json": {
+      "path": "recovery/2026-12-18/20261217T231109Z-manual-report-recheck/validation.json",
+      "bytes": 18486,
+      "sha256": "ae27b1d4ddb654967801505bf3d933ab317ef50b9fb37be34cf7e97ca20f7d97"
+    },
+    "collection.tar.xz.part-08": {
+      "path": "recovery/2026-12-18/20261217T231109Z-manual-report-recheck/collection.tar.xz.part-08",
+      "bytes": 180000,
+      "sha256": "d6233e1568b6ab4c3fbd6c79b8257d771c3eff693ca1c6d6189448e715ff31d4"
+    },
+    "calculated.json": {
+      "path": "recovery/2026-12-18/20261217T231109Z-manual-report-recheck/calculated.json",
+      "bytes": 2963814,
+      "sha256": "8efcc2ab849ec0927cf0da224bdf5c2d26e473b8219b99f6c2b17fb49907cd9e"
+    },
+    "collection.tar.xz.part-03": {
+      "path": "recovery/2026-12-18/20261217T231109Z-manual-report-recheck/collection.tar.xz.part-03",
+      "bytes": 180000,
+      "sha256": "d48388786a182360f0dc5d1b1f1ee1bcc8b882b1bafddf3669c5d29c1abec164"
+    },
+    "collection.tar.xz.part-09": {
+      "path": "recovery/2026-12-18/20261217T231109Z-manual-report-recheck/collection.tar.xz.part-09",
+      "bytes": 180000,
+      "sha256": "56c614bf4e439e61c16caf4869a6669d607a5717ff040db778ea9607e3c0d74a"
+    },
+    "collection.tar.xz.part-06": {
+      "path": "recovery/2026-12-18/20261217T231109Z-manual-report-recheck/collection.tar.xz.part-06",
+      "bytes": 180000,
+      "sha256": "63da79c7fb58999923b9669bb5f7a6c02fb0c373a19a15b64f9fb27ac9a6132d"
+    },
+    "manual_observations.json": {
+      "path": "recovery/2026-12-18/20261217T231109Z-manual-report-recheck/manual_observations.json",
+      "bytes": 2535,
+      "sha256": "df860d542718e0456d622be3887a215e7d96d56e8fa07dce2e62115d2912d28c"
+    },
+    "kikikuru2.json": {
+      "path": "recovery/2026-12-18/20261217T231109Z-manual-report-recheck/kikikuru2.json",
+      "bytes": 1734,
+      "sha256": "4cda15f7cc64ad2b67df502fdaf229066e9fdf4135037b7ca24ed2b0c2eead91"
+    },
+    "recheck.tar.xz.part-03": {
+      "path": "recovery/2026-12-18/20261217T231109Z-manual-report-recheck/recheck.tar.xz.part-03",
+      "bytes": 175000,
+      "sha256": "79c7216f541fb3008c56178c48af476f94bc2ff5c6a38bb9be495369e85900d1"
+    },
+    "supplement.json": {
+      "path": "recovery/2026-12-18/20261217T231109Z-manual-report-recheck/supplement.json",
+      "bytes": 3509,
+      "sha256": "092d991112ba3afe5db58dbe9d2c86fb89159b371eca3eb3ad36f10ce0d03e3e"
+    },
+    "supplement_manifest.json": {
+      "path": "recovery/2026-12-18/20261217T231109Z-manual-report-recheck/supplement_manifest.json",
+      "bytes": 1291,
+      "sha256": "4d8a35c1a242229651a7973f944161e2f7c3531e691cd4ddea178d73c796c7bb"
+    },
+    "recheck.tar.xz.part-01": {
+      "path": "recovery/2026-12-18/20261217T231109Z-manual-report-recheck/recheck.tar.xz.part-01",
+      "bytes": 175000,
+      "sha256": "91d4d65146c6851bedb8425057ce9839f1416264912aaa539475c4b1666630e4"
+    },
+    "kikikuru.json": {
+      "path": "recovery/2026-12-18/20261217T231109Z-manual-report-recheck/kikikuru.json",
+      "bytes": 1730,
+      "sha256": "190bd47bf245f081c0a90faa9f8e83e4539c0bfb380d258f88ffdaea59c985e2"
+    },
+    "recheck.tar.xz.part-04": {
+      "path": "recovery/2026-12-18/20261217T231109Z-manual-report-recheck/recheck.tar.xz.part-04",
+      "bytes": 175000,
+      "sha256": "90e40a180e5ea4cade65b14ec7305951eaba13a2fc02128a90a22a7707b1a112"
+    },
+    "recheck.tar.xz.part-02": {
+      "path": "recovery/2026-12-18/20261217T231109Z-manual-report-recheck/recheck.tar.xz.part-02",
+      "bytes": 175000,
+      "sha256": "2508d4307debea75a8dac949bcc6c5ca48b2e2cd60bc85fb82a6694315a74164"
+    },
+    "recheck.tar.xz.part-05": {
+      "path": "recovery/2026-12-18/20261217T231109Z-manual-report-recheck/recheck.tar.xz.part-05",
+      "bytes": 175000,
+      "sha256": "a37408fb90bc8cb64cc970f3394682e79b036b68cb95f83cbcb87b2b7acbe121"
+    },
+    "recheck.tar.xz.part-06": {
+      "path": "recovery/2026-12-18/20261217T231109Z-manual-report-recheck/recheck.tar.xz.part-06",
+      "bytes": 132920,
+      "sha256": "0207c80433fd28722eb91cc36eaa84cbbc6d89bc250bd76dfffd556982a47ab7"
+    }
+  },
+  "recheck_sources": {
+    "jma_tokyo_warnings": {
+      "url": "https://www.jma.go.jp/bosai/warning/data/r8/130000.json",
+      "start_utc": "2026-12-17T23:13:21.426915+00:00",
+      "end_utc": "2026-12-17T23:13:28.031127+00:00",
+      "bytes": 28341,
+      "sha256": "002e0efd8911c457053fae7879124076aca5032489f86b90d935a06b19cf0e85",
+      "http_status": 200,
+      "last_modified": "Thu, 17 Dec 2026 23:05:07 GMT",
+      "entry": "source/jma_tokyo_warnings.json"
+    },
+    "jma_kagawa_warnings": {
+      "url": "https://www.jma.go.jp/bosai/warning/data/r8/370000.json",
+      "start_utc": "2026-12-17T23:13:21.427454+00:00",
+      "end_utc": "2026-12-17T23:13:27.897973+00:00",
+      "bytes": 9492,
+      "sha256": "7ca36846c1634e59d421e3c1e32453487f6f27d372abc1b78baceaf3a1d85bca",
+      "http_status": 200,
+      "last_modified": "Thu, 17 Dec 2026 14:23:58 GMT",
+      "entry": "source/jma_kagawa_warnings.json"
+    },
+    "jma_tokyo_timeline": {
+      "url": "https://www.jma.go.jp/bosai/warning_timeline/data/130000.json",
+      "start_utc": "2026-12-17T23:13:27.764098+00:00",
+      "end_utc": "2026-12-17T23:13:33.416283+00:00",
+      "bytes": 403676,
+      "sha256": "aa85fe11dcbf9f0eabff8eb16989d28d81b859d122b4effb5d2c5cc49592855b",
+      "http_status": 200,
+      "last_modified": "Thu, 17 Dec 2026 19:57:29 GMT",
+      "entry": "source/jma_tokyo_timeline.json"
+    },
+    "jma_kagawa_timeline": {
+      "url": "https://www.jma.go.jp/bosai/warning_timeline/data/370000.json",
+      "start_utc": "2026-12-17T23:13:27.769046+00:00",
+      "end_utc": "2026-12-17T23:13:33.640099+00:00",
+      "bytes": 134179,
+      "sha256": "8b101d496727938c193df92708d304c224e6b15e449179c0554973a1f2c44a22",
+      "http_status": 200,
+      "last_modified": "Thu, 17 Dec 2026 19:58:06 GMT",
+      "entry": "source/jma_kagawa_timeline.json"
+    },
+    "jma_tokyo_risk": {
+      "url": "https://www.jma.go.jp/bosai/probability/data/probability/r8/130000.json",
+      "start_utc": "2026-12-17T23:13:21.427969+00:00",
+      "end_utc": "2026-12-17T23:13:28.223338+00:00",
+      "bytes": 5833,
+      "sha256": "52751835aac574220eb753285d2a5f75a292beb308c842a81ccc8ceb23ad34d2",
+      "http_status": 200,
+      "last_modified": "Thu, 17 Dec 2026 19:37:29 GMT",
+      "entry": "source/jma_tokyo_risk.json"
+    },
+    "jma_kagawa_risk": {
+      "url": "https://www.jma.go.jp/bosai/probability/data/probability/r8/370000.json",
+      "start_utc": "2026-12-17T23:13:27.762514+00:00",
+      "end_utc": "2026-12-17T23:13:33.368946+00:00",
+      "bytes": 2515,
+      "sha256": "4c98a8919dd28900caafa35c4472867ee67471a992ef8b1561835c6e5bcde78a",
+      "http_status": 200,
+      "last_modified": "Thu, 17 Dec 2026 19:42:23 GMT",
+      "entry": "source/jma_kagawa_risk.json"
+    },
+    "jma_river_flood_warnings": {
+      "url": "https://www.jma.go.jp/bosai/flood/data/r8/flood_xml.json",
+      "start_utc": "2026-12-17T23:13:27.794523+00:00",
+      "end_utc": "2026-12-17T23:13:33.248041+00:00",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "http_status": 200,
+      "last_modified": "Sat, 12 Dec 2026 10:30:41 GMT",
+      "entry": "source/jma_river_flood_warnings.json"
+    },
+    "jma_tokyo_forecast": {
+      "url": "https://www.jma.go.jp/bosai/forecast/data/forecast/130000.json",
+      "start_utc": "2026-12-17T23:13:21.424328+00:00",
+      "end_utc": "2026-12-17T23:13:27.842913+00:00",
+      "bytes": 5925,
+      "sha256": "05cc102371d7c7dfd6125749a9cff3e29ed11486baed02d25a6623abeddf5fb4",
+      "http_status": 200,
+      "last_modified": "Thu, 17 Dec 2026 19:36:57 GMT",
+      "entry": "source/jma_tokyo_forecast.json"
+    },
+    "jma_kagawa_forecast": {
+      "url": "https://www.jma.go.jp/bosai/forecast/data/forecast/370000.json",
+      "start_utc": "2026-12-17T23:13:21.425014+00:00",
+      "end_utc": "2026-12-17T23:13:28.165129+00:00",
+      "bytes": 2271,
+      "sha256": "485dd5bc172f21249ca9b641ce74163e825e5247b6b86b056df82225e3deab63",
+      "http_status": 200,
+      "last_modified": "Thu, 17 Dec 2026 19:41:46 GMT",
+      "entry": "source/jma_kagawa_forecast.json"
+    },
+    "swpc": {
+      "url": "https://services.swpc.noaa.gov/text/discussion.txt",
+      "start_utc": "2026-12-17T23:13:38.662268+00:00",
+      "end_utc": "2026-12-17T23:13:42.167765+00:00",
+      "bytes": 2253,
+      "sha256": "59efa3127d5a30f5885996a9927e62c2669df10a2518818a0fb3ec84e3a3e913",
+      "http_status": 200,
+      "last_modified": "Thu, 17 Dec 2026 23:13:10 GMT",
+      "entry": "source/swpc.txt"
+    },
+    "noaa": {
+      "url": "https://services.swpc.noaa.gov/text/3-day-forecast.txt",
+      "start_utc": "2026-12-17T23:11:09Z",
+      "end_utc": "2026-12-17T23:11:15Z",
+      "bytes": 1847,
+      "sha256": "f9c9ba6514efbff0263e01e4713dd61e112e23d85b477dd9abb0347943f37c2e",
+      "http_status": 200,
+      "last_modified": "Thu, 17 Dec 2026 23:10:20 GMT",
+      "entry": "source/noaa.txt"
+    },
+    "alerts": {
+      "url": "https://services.swpc.noaa.gov/products/alerts.json",
+      "start_utc": "2026-12-17T23:11:09Z",
+      "end_utc": "2026-12-17T23:11:15Z",
+      "bytes": 24813,
+      "sha256": "0a823b72ba9a8d9d283cbb9bbef5fb388b10eeb8d07f79dec2af4fccaafe4e37",
+      "http_status": 200,
+      "last_modified": "Thu, 17 Dec 2026 23:10:47 GMT",
+      "entry": "source/alerts.json"
+    },
+    "noaa27": {
+      "url": "https://services.swpc.noaa.gov/text/27-day-outlook.txt",
+      "start_utc": "2026-12-17T23:11:09Z",
+      "end_utc": "2026-12-17T23:11:15Z",
+      "bytes": 1606,
+      "sha256": "8ca13b1c3556b3a287ebeddeef06fbc598af0438a9de6e78dce50ac4626c930a",
+      "http_status": 200,
+      "last_modified": "Thu, 17 Dec 2026 23:10:54 GMT",
+      "entry": "source/noaa27.txt"
+    },
+    "noaasr": {
+      "url": "https://services.swpc.noaa.gov/text/sgas.txt",
+      "start_utc": "2026-12-17T23:13:41.383441+00:00",
+      "end_utc": "2026-12-17T23:13:42.164229+00:00",
+      "bytes": 1309,
+      "sha256": "ca5b102feeb5e3d66850aa2fecacf9b9a395c5d791a64409ca5f72ea84d2e124",
+      "http_status": 200,
+      "last_modified": "Thu, 17 Dec 2026 23:13:10 GMT",
+      "entry": "source/noaasr.txt"
+    },
+    "ifsenfo12": {
+      "url": "https://data.ecmwf.int/forecasts/20261217/12z/ifs/0p25/enfo/20261217120000-360h-enfo-tf.bufr",
+      "start_utc": "2026-12-17T23:14:41.975708+00:00",
+      "end_utc": "2026-12-17T23:14:51.989219+00:00",
+      "bytes": 959958,
+      "sha256": "a092d382e31a09c9aaa27d7e7d65514a95f47877bb45386cff6d3ce390035e62",
+      "http_status": 200,
+      "last_modified": "Thu, 17 Dec 2026 19:41:00 GMT",
+      "entry": "source/ifsenfo12.bufr"
+    },
+    "ifsoper12": {
+      "url": "https://data.ecmwf.int/forecasts/20261217/12z/ifs/0p25/oper/20261217120000-360h-oper-tf.bufr",
+      "start_utc": "2026-12-17T23:14:41.975529+00:00",
+      "end_utc": "2026-12-17T23:14:47.289888+00:00",
+      "bytes": 17104,
+      "sha256": "2ac163abd02a0f41184d21bcf9d83e10a7f01acd395c8efac4a0b83e02b02ff0",
+      "http_status": 200,
+      "last_modified": "Thu, 17 Dec 2026 18:55:00 GMT",
+      "entry": "source/ifsoper12.bufr"
+    },
+    "ifsenfo00": {
+      "url": "https://data.ecmwf.int/forecasts/20261217/00z/ifs/0p25/enfo/20261217000000-360h-enfo-tf.bufr",
+      "start_utc": "2026-12-17T23:16:38.592040+00:00",
+      "end_utc": "2026-12-17T23:16:45.166519+00:00",
+      "bytes": 1013605,
+      "sha256": "36639fec954259d572cacbf8e288205fffe80eda33b13f0dbf27b497c396c6e6",
+      "http_status": 200,
+      "last_modified": "Thu, 17 Dec 2026 07:41:00 GMT",
+      "entry": "source/ifsenfo00.bufr"
+    },
+    "aifs-ensenfo12": {
+      "url": "https://data.ecmwf.int/forecasts/20261217/12z/aifs-ens/0p25/enfo/20261217120000-360h-enfo-tf.bufr",
+      "start_utc": "2026-12-17T23:15:32.177809+00:00",
+      "end_utc": "2026-12-17T23:15:39.844322+00:00",
+      "bytes": 984789,
+      "sha256": "167768c0d475aeff0ba2743f2f20bd8223587b27e2f693ed0ff80e9e3914516d",
+      "http_status": 200,
+      "last_modified": "Thu, 17 Dec 2026 19:41:00 GMT",
+      "entry": "source/aifs-ensenfo12.bufr"
+    },
+    "hkmax": {
+      "url": "https://www.hko.gov.hk/probfcst/ttmax_HKO_plume.png",
+      "start_utc": "2026-12-17T23:11:09Z",
+      "end_utc": "2026-12-17T23:11:16Z",
+      "bytes": 337574,
+      "sha256": "76acf239bc2b54e0eae8f4ba9df325d72848744549556d64488fbe756eac559d",
+      "http_status": 200,
+      "last_modified": "Thu, 17 Dec 2026 09:05:23 GMT",
+      "redistribution": "metadata and normalized observations only; no page or native plot files"
+    },
+    "hkmin": {
+      "url": "https://www.hko.gov.hk/probfcst/ttmin_HKO_plume.png",
+      "start_utc": "2026-12-17T23:11:09Z",
+      "end_utc": "2026-12-17T23:11:16Z",
+      "bytes": 356624,
+      "sha256": "563b9f3642c8a7e99f6993fc2564dc276f2c1a953f5c8b68b27f2fee31ada06d",
+      "http_status": 200,
+      "last_modified": "Thu, 17 Dec 2026 09:05:41 GMT",
+      "redistribution": "metadata and normalized observations only; no page or native plot files"
+    },
+    "jmap.png": {
+      "url": "https://www.jma.go.jp/bosai/weather_map/data/png/20261217231130_0_Z__C_010000_20261217210000_MET_CHT_JCIspas_JCP600x581_JRcolor_Tjmahp_image.png",
+      "start_utc": "2026-12-17T23:18:11.843327+00:00",
+      "end_utc": "2026-12-17T23:18:16.004817+00:00",
+      "bytes": 62588,
+      "sha256": "e161a1c5d5a0af03dd4e33c374f25a1294779d54e48aedcfa33edcccf8eb8707",
+      "redistribution": "metadata and normalized observations only; no page or native plot files"
+    },
+    "sccw": {
+      "url": "https://www.hko.gov.hk/textonly/v2/forecast/sccw.htm",
+      "start_utc": "2026-12-17T23:16:38.449292+00:00",
+      "end_utc": "2026-12-17T23:16:43.482200+00:00",
+      "bytes": 2543,
+      "sha256": "41cd4e9542ba7b3d232e0b0fe32baef4057a7df088facf0896ed24dca480693b",
+      "http_status": 200,
+      "last_modified": "Thu, 17 Dec 2026 21:30:10 GMT",
+      "redistribution": "metadata and normalized observations only; no page or native plot files"
+    },
+    "hko_warning_summary": {
+      "url": "https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=warnsum&lang=en",
+      "start_utc": "2026-12-17T23:13:21.428674+00:00",
+      "end_utc": "2026-12-17T23:13:27.763708+00:00",
+      "bytes": 2,
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "http_status": 200,
+      "redistribution": "metadata and normalized observations only; no page or native plot files"
+    },
+    "hko_local_forecast": {
+      "url": "https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=flw&lang=en",
+      "start_utc": "2026-12-17T23:13:21.426224+00:00",
+      "end_utc": "2026-12-17T23:13:27.761039+00:00",
+      "bytes": 1148,
+      "sha256": "e4b66d90c4988e25c556ec3974f2d3fde5913829a9aa12911bef4170de332668",
+      "http_status": 200,
+      "redistribution": "metadata and normalized observations only; no page or native plot files"
+    },
+    "hktide": {
+      "url": "https://data.weather.gov.hk/weatherAPI/opendata/opendata.php?dataType=HLT&station=QUB&year=2026&month=12&day=18&rformat=json",
+      "start_utc": "2026-12-17T23:16:38.450866+00:00",
+      "end_utc": "2026-12-17T23:16:43.246771+00:00",
+      "bytes": 180,
+      "sha256": "0e57c62a26e40cace5b7bce6d92298374dc3282ff07850a744f38d7cd5099ba9",
+      "http_status": 200,
+      "redistribution": "metadata and normalized observations only; no page or native plot files"
+    },
+    "tww": {
+      "url": "https://starlife.com.tw/showalarm",
+      "start_utc": "2026-12-17T23:16:38.449847+00:00",
+      "end_utc": "2026-12-17T23:16:45.165999+00:00",
+      "bytes": 160664,
+      "sha256": "5a173aef38ed4c00b298d36ca01b86eafcbb20c95c6a7549d87130f1de48b059",
+      "http_status": 200,
+      "last_modified": "Thu, 17 Dec 2026 21:54:11 GMT",
+      "redistribution": "metadata and normalized observations only; no page or native plot files"
+    },
+    "twr": {
+      "url": "https://xn--rsso55b.tw/warning",
+      "start_utc": "2026-12-17T23:16:38.450294+00:00",
+      "end_utc": "2026-12-17T23:16:43.955993+00:00",
+      "bytes": 18842,
+      "sha256": "e9c8facb6a9268eb45b38fccbec20429262ef0099b5b8691edcfca1edb4744fa",
+      "http_status": 200,
+      "redistribution": "metadata and normalized observations only; no page or native plot files"
+    },
+    "wra_river_level_warning": {
+      "url": "https://fhy.wra.gov.tw/pub_web_2011/kml/KmlShare/NewstWaterWarm.kml",
+      "start_utc": "2026-12-17T23:13:28.032590+00:00",
+      "end_utc": "2026-12-17T23:13:36.800526+00:00",
+      "bytes": 247,
+      "sha256": "61eeb2902e8071099191a9c5b911d51c88e19c0c95b4bcb7e8f16d967464f232",
+      "http_status": 200,
+      "last_modified": "Wed, 22 Sep 2021 06:00:38 GMT",
+      "redistribution": "metadata and normalized observations only; no page or native plot files"
+    },
+    "wra_inundation_warning": {
+      "url": "https://fhy.wra.gov.tw/pub_web_2011/kml/KmlShare/NewstFloodWarm.kml",
+      "start_utc": "2026-12-17T23:13:27.901551+00:00",
+      "end_utc": "2026-12-17T23:13:36.877972+00:00",
+      "bytes": 247,
+      "sha256": "8795e031ca52a377d9edd695eae4183d3167cc9fe374df34224544743c45338b",
+      "http_status": 200,
+      "last_modified": "Wed, 22 Sep 2021 06:00:38 GMT",
+      "redistribution": "metadata and normalized observations only; no page or native plot files"
+    },
+    "nict_report_latest": {
+      "url": "https://swc.nict.go.jp/data/api/report-ja-daily-latest.json",
+      "start_utc": "2026-12-17T23:13:33.640540+00:00",
+      "end_utc": "2026-12-17T23:13:39.258120+00:00",
+      "bytes": 642,
+      "sha256": "9a0e04cca5d8eb06cdfd1de375dd03ae9c19e3d038ea8d3e30747dc3c6d6ed32",
+      "http_status": 200,
+      "last_modified": "Thu, 17 Dec 2026 12:42:28 GMT",
+      "redistribution": "metadata and normalized observations only; no page or native plot files"
+    },
+    "jtwc": {
+      "url": "https://www.metoc.navy.mil/jtwc/products/abpwweb.txt",
+      "start_utc": "2026-12-17T23:11:09Z",
+      "end_utc": "2026-12-17T23:11:15Z",
+      "bytes": 1874,
+      "sha256": "25e4929e3d49cd122402cbe92e522c556ece62909060609dd070dafda2911a94",
+      "http_status": 200,
+      "last_modified": "Thu, 17 Dec 2026 17:37:12 GMT",
+      "redistribution": "metadata and normalized observations only; no page or native plot files"
+    },
+    "cwa_warnings": {
+      "url": "https://www.cwa.gov.tw/Data/js/warn/Warning_Content.js",
+      "start_utc": "2026-12-17T23:13:28.224351+00:00",
+      "end_utc": "2026-12-17T23:13:33.488341+00:00",
+      "bytes": 10,
+      "sha256": "10c306fd56bf7dc8f6737fabdfefd491d1523efeca3da15c5af35f8da55f6b9f",
+      "http_status": 404,
+      "redistribution": "metadata and normalized observations only; no page or native plot files"
+    },
+    "wra_inundation_public_index": {
+      "url": "https://opendata.wra.gov.tw/cloud/5982FloodWarningOfDisasterPreventionInformation/286-%E9%98%B2%E7%81%BD%E8%B3%87%E8%A8%8A_%E6%B7%B9%E6%B0%B4%E8%AD%A6%E6%88%92.kml",
+      "start_utc": "2026-12-17T23:13:27.847654+00:00",
+      "end_utc": "2026-12-17T23:13:38.658739+00:00",
+      "bytes": 95,
+      "sha256": "9deff96f9b5925fa5081257849ace321304b382d64cfb67d90a21a3c7cbf2925",
+      "http_status": 503,
+      "redistribution": "metadata and normalized observations only; no page or native plot files"
+    },
+    "ifsenfo18": {
+      "url": "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com/20261217/18z/ifs/0p25/enfo/20261217180000-144h-enfo-tf.bufr",
+      "start_utc": "2026-12-17T23:14:47.166245+00:00",
+      "end_utc": "2026-12-17T23:14:51.735230+00:00",
+      "bytes": 278,
+      "sha256": "dac3a8a92fb45ea03b1ad4863f93cacf7961f5ece80c7c40ef075084b064b38f",
+      "http_status": 503,
+      "redistribution": "metadata and normalized observations only; no page or native plot files"
+    },
+    "ifsoper18": {
+      "url": "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com/20261217/18z/ifs/0p25/oper/20261217180000-144h-oper-tf.bufr",
+      "start_utc": "2026-12-17T23:14:47.687887+00:00",
+      "end_utc": "2026-12-17T23:14:51.740258+00:00",
+      "bytes": 278,
+      "sha256": "238fb307bbe7fda6e6969ed64a2e528c8ccd28deac3148aa0956b19fd22371b8",
+      "http_status": 503,
+      "redistribution": "metadata and normalized observations only; no page or native plot files"
+    },
+    "aifs-ensenfo18": {
+      "url": "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com/20261217/18z/aifs-ens/0p25/enfo/20261217180000-360h-enfo-tf.bufr",
+      "start_utc": "2026-12-17T23:15:36.159842+00:00",
+      "end_utc": "2026-12-17T23:15:41.909698+00:00",
+      "bytes": 278,
+      "sha256": "92491d1be599eff29a924cd34781c60e33e1a4084ad18b03511329b15db222c5",
+      "http_status": 503,
+      "redistribution": "metadata and normalized observations only; no page or native plot files"
+    }
+  },
+  "limitations": [
+    "No assurance of chat delivery or mobile display.",
+    "No verified Taiwan WRA active municipal flood and river status. CWA rain advisory via secondary relays.",
+    "ECMWF 18Z direct/alternate IFS and AIFS track routes failed. 12Z/00Z evidence only. 18 m/s threshold available, exact 34kt footprint, cyclone rain and marine propagation unverified. No validated Weather Lab track route.",
+    "Official city and model limitations in base_manifest.json and validation.json apply, except dated Tamsui supplement and explicitly scoped rechecks. HKO graphic and page bytes omitted.",
+    "Launch and forecast timestamps of 05:11 JST edition preserved. Later rechecks cannot be treated as pre-06:00 inputs."
+  ],
+  "attribution": [
+    "ECMWF Open Data CC BY 4.0, processed track summaries, https://www.ecmwf.int/en/forecasts/datasets/open-data",
+    "Google WeatherNext and Open-Meteo, https://open-meteo.com/en/licence",
+    "Japan Meteorological Agency (processed), Hong Kong Observatory, CWA, NOAA SWPC and NICT. See original URLs."
+  ],
+  "recheck_end_utc": "2026-12-17T23:18:16.004817+00:00",
+  "source_receipt": {
+    "raw_latest": "11 original parts, names and hashes in base_manifest.json. Join in order as collection.tar.xz. Retained raw and normalized inputs, calculations, validation and 3 chart pairs.",
+    "new": "Additional raw ECMWF/JMA/NOAA records and normalized track screening in recheck.tar.xz parts. No original HKO images.",
+    "WNP_pinned_readonly": {
+      "data_commit": "1a831c9076eec1ab7b2df06d5423e1e67ef133ee",
+      "path": "wnp-watch/latest.json.gz",
+      "bytes": 469913,
+      "sha256": "8ac9ffa8f471ee83f7abb9fea7bbb561212941d796bb7beffc2e611a56a97059"
+    }
+  },
+  "recheck_archive": {
+    "parts": [
+      "recheck.tar.xz.part-01",
+      "recheck.tar.xz.part-02",
+      "recheck.tar.xz.part-03",
+      "recheck.tar.xz.part-04",
+      "recheck.tar.xz.part-05",
+      "recheck.tar.xz.part-06"
+    ],
+    "entries": {
+      "source/jma_tokyo_warnings.json": {
+        "bytes": 28341,
+        "sha256": "002e0efd8911c457053fae7879124076aca5032489f86b90d935a06b19cf0e85"
+      },
+      "source/jma_kagawa_warnings.json": {
+        "bytes": 9492,
+        "sha256": "7ca36846c1634e59d421e3c1e32453487f6f27d372abc1b78baceaf3a1d85bca"
+      },
+      "source/jma_tokyo_timeline.json": {
+        "bytes": 403676,
+        "sha256": "aa85fe11dcbf9f0eabff8eb16989d28d81b859d122b4effb5d2c5cc49592855b"
+      },
+      "source/jma_kagawa_timeline.json": {
+        "bytes": 134179,
+        "sha256": "8b101d496727938c193df92708d304c224e6b15e449179c0554973a1f2c44a22"
+      },
+      "source/jma_tokyo_risk.json": {
+        "bytes": 5833,
+        "sha256": "52751835aac574220eb753285d2a5f75a292beb308c842a81ccc8ceb23ad34d2"
+      },
+      "source/jma_kagawa_risk.json": {
+        "bytes": 2515,
+        "sha256": "4c98a8919dd28900caafa35c4472867ee67471a992ef8b1561835c6e5bcde78a"
+      },
+      "source/jma_river_flood_warnings.json": {
+        "bytes": 3,
+        "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      },
+      "source/jma_tokyo_forecast.json": {
+        "bytes": 5925,
+        "sha256": "05cc102371d7c7dfd6125749a9cff3e29ed11486baed02d25a6623abeddf5fb4"
+      },
+      "source/jma_kagawa_forecast.json": {
+        "bytes": 2271,
+        "sha256": "485dd5bc172f21249ca9b641ce74163e825e5247b6b86b056df82225e3deab63"
+      },
+      "source/swpc.txt": {
+        "bytes": 2253,
+        "sha256": "59efa3127d5a30f5885996a9927e62c2669df10a2518818a0fb3ec84e3a3e913"
+      },
+      "source/noaa.txt": {
+        "bytes": 1847,
+        "sha256": "f9c9ba6514efbff0263e01e4713dd61e112e23d85b477dd9abb0347943f37c2e"
+      },
+      "source/alerts.json": {
+        "bytes": 24813,
+        "sha256": "0a823b72ba9a8d9d283cbb9bbef5fb388b10eeb8d07f79dec2af4fccaafe4e37"
+      },
+      "source/noaa27.txt": {
+        "bytes": 1606,
+        "sha256": "8ca13b1c3556b3a287ebeddeef06fbc598af0438a9de6e78dce50ac4626c930a"
+      },
+      "source/noaasr.txt": {
+        "bytes": 1309,
+        "sha256": "ca5b102feeb5e3d66850aa2fecacf9b9a395c5d791a64409ca5f72ea84d2e124"
+      },
+      "source/ifsenfo12.bufr": {
+        "bytes": 959958,
+        "sha256": "a092d382e31a09c9aaa27d7e7d65514a95f47877bb45386cff6d3ce390035e62"
+      },
+      "source/ifsoper12.bufr": {
+        "bytes": 17104,
+        "sha256": "2ac163abd02a0f41184d21bcf9d83e10a7f01acd395c8efac4a0b83e02b02ff0"
+      },
+      "source/ifsenfo00.bufr": {
+        "bytes": 1013605,
+        "sha256": "36639fec954259d572cacbf8e288205fffe80eda33b13f0dbf27b497c396c6e6"
+      },
+      "source/aifs-ensenfo12.bufr": {
+        "bytes": 984789,
+        "sha256": "167768c0d475aeff0ba2743f2f20bd8223587b27e2f693ed0ff80e9e3914516d"
+      },
+      "analysis/tc_screen.json": {
+        "bytes": 166089,
+        "sha256": "d97b2994c6fb069d952da50c7f02c330d4b6f48c292ef608220ef58d9ab1d3d6"
+      },
+      "analysis/common.json": {
+        "bytes": 164946,
+        "sha256": "fae60395e98a5262ec498d8cf318e00da57375503bc3a471a0cdac7bedbb566f"
+      }
+    },
+    "bytes": 1007920,
+    "sha256": "d6c85de1375e4be58bd69320e5c8424d1b8a7ee6366a18df1d3e0504ee0e185c"
+  },
+  "validation_complete_utc": "2026-12-17T23:20:55.349744+00:00"
+}

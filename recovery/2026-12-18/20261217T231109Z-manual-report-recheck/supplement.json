@@ -1,0 +1,129 @@
+{
+  "schema": "east_asia_weather_report_supplement_v1",
+  "target_date_jst": "2026-12-18",
+  "window_start_utc": "2026-12-17T21:00:00Z",
+  "window_end_utc": "2026-12-18T21:00:00Z",
+  "collection_interval_utc": [
+    "2026-12-17T20:55:21Z",
+    "2026-12-17T20:58:50Z"
+  ],
+  "execution": "report agent, web official-source recovery, not Actions",
+  "workflow_run_id": null,
+  "collector_commit": null,
+  "base_bundle": {
+    "commit": "b9c1a95b6124ba2fdad0fd7cde48e85c55557f6c",
+    "path": "recovery/2026-12-18/20261217T201144Z-dot-0506",
+    "collector_commit": "f6e12c7eac6a148d730d3de02b325115a99d988f"
+  },
+  "cwa_tide": {
+    "source": "https://www.cwa.gov.tw/V8/C/M/Fishery/tide_30day_MOD/T500010.html",
+    "station": "新北市淡水",
+    "timezone": "Asia/Taipei",
+    "units": "cm",
+    "issue_time": null,
+    "rows": [
+      [
+        "2026-12-18T04:52:00+08:00",
+        "high",
+        77,
+        85,
+        269
+      ],
+      [
+        "2026-12-18T10:57:00+08:00",
+        "low",
+        -90,
+        -81,
+        102
+      ],
+      [
+        "2026-12-18T17:20:00+08:00",
+        "high",
+        99,
+        107,
+        291
+      ],
+      [
+        "2026-12-18T23:46:00+08:00",
+        "low",
+        -103,
+        -94,
+        89
+      ],
+      [
+        "2026-12-19T06:03:00+08:00",
+        "high",
+        85,
+        93,
+        277
+      ]
+    ],
+    "columns": [
+      "time",
+      "kind",
+      "TWVD",
+      "local_MSL",
+      "chart_datum"
+    ],
+    "selected_MSL": {
+      "high": {
+        "time": "2026-12-18T17:20:00+08:00",
+        "cm": 107
+      },
+      "low": {
+        "time": "2026-12-18T23:46:00+08:00",
+        "cm": -94
+      }
+    },
+    "validation": "three within-window events; boundary events excluded; direct CWA table read via web; no model datum mixing"
+  },
+  "official": {
+    "jtwc": {
+      "source": "https://www.metoc.navy.mil/jtwc/products/abpwweb.txt",
+      "issued": "2026-12-17T18:00:00Z",
+      "valid_until": "2026-12-18T06:00:00Z",
+      "wnp_cyclones": 0,
+      "wnp_disturbances": 0,
+      "wnp_subtropical": 0
+    },
+    "hko": {
+      "source": "https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=warnsum&lang=en",
+      "response": {},
+      "issue_time": null
+    },
+    "swpc": {
+      "source": "https://services.swpc.noaa.gov/text/3-day-forecast.txt",
+      "issue": "2026-12-17T12:30:00Z",
+      "max_kp": 3.67,
+      "observed_kp_max": 2,
+      "r1_r2_percent": 5,
+      "r3_plus_percent": 1,
+      "s1_plus_percent": 1,
+      "valid_dates_utc": [
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19"
+      ]
+    },
+    "cwa_heavy_rain": {
+      "source": "https://www.cna.com.tw/news/ahel/202612170252.aspx",
+      "source_type": "secondary report of official warning",
+      "published": "2026-12-17T17:12:00+08:00",
+      "updated": "2026-12-17T20:25:00+08:00",
+      "areas": [
+        "基隆市",
+        "新北市北海岸",
+        "台北市山區"
+      ],
+      "validity": "overnight into morning, exact end unknown",
+      "current_status": "unverified"
+    }
+  },
+  "gaps": [
+    "Taipei WRA municipal warning applicability unverified",
+    "JMA risk analysis listing latest 2026-12-17T19:50Z; exceeds 60 min at 06 JST; tile requests inaccessible",
+    "HKO native graphics web fetch inaccessible; direct HTTP DNS failed; images not inspected",
+    "WNP compressed archive not independently decoded",
+    "all new products limited to supplementary records; base products retained"
+  ]
+}

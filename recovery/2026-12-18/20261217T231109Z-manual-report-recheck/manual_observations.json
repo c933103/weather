@@ -1,0 +1,39 @@
+{
+  "kind": "Post-cutoff independent observations and interpretation. UTC times unless offsets are supplied.",
+  "inundation": "JMA direct 23:00Z unshaded at both points. data-kikikuru snapshot dated 7 Dec rejected. See kikikuru.json and kikikuru2.json.",
+  "HKO": {
+    "location": "Quarry Bay",
+    "datum": "chart datum",
+    "local_extremes_in_forecast_window": [
+      "2026-12-18T09:27+08:00 1.05m low",
+      "2026-12-18T17:17+08:00 1.88m high"
+    ],
+    "basis": "official timed high/low rows. Replaces earlier hourly sample extrema.",
+    "warnsum": {},
+    "local_forecast_issued": "2026-12-18T06:45:00+08:00",
+    "coast": "18 Dec 05:30 HKT, strong winds warning all areas, east to northeast and moderate to rough conditions in adjacent waters.",
+    "plumes": "Native max and min plots privately viewed and matched to both 05:11 evidence hashes. Cooler around 20–21, with the warmest colours around 15–16 C for highs and 10–11 C for lows. Widening probability bands late. No native bytes redistributed."
+  },
+  "Japan": {
+    "Tokyo_Minato": "fog advisory code 20 cancelled 2026-12-18T08:04:00+09:00",
+    "Takamatsu": "wind and wave advisories 15 and 16 cancelled 2026-12-17T23:23:00+09:00",
+    "analysis": "06 JST JMA chart: 990 hPa frontal low east of Hokkaido, 992 hPa low to the north. EC46 sample minima are not analysed centres."
+  },
+  "Taiwan": {
+    "CWA_relay": "Taipei mountain areas heavy rain advisory 2026-12-18 05:27-11:00 local, 05:25 issue per secondary relay. Direct CWA warning path 404.",
+    "WRA": "2021 Last-Modified for both legacy KML layers. Urban and river-level alert status unconfirmed. Public inundation index HTTP 503.",
+    "Tamsui": "See original dated supplement, local MSL only."
+  },
+  "space_weather": {
+    "NICT": "17 Dec 21:00 JST summary quiet.",
+    "SWPC": "17 Dec 08:37 UTC serial 1143 G1 watch 20 December UTC, potential CME. Separate from 17–19 December outlook."
+  },
+  "TC": "All four ECMWF archives match WNP index checksums. See analysis/tc_screen.json for full cycles and analysis/common.json for common-window counts. Model only. Quadrant 18 m/s is distinct from 34 kt. Missing points not interpolated. No impact probabilities.",
+  "Tokyo_25_29_Dec_local_daily_extrema_average": {
+    "method": "mean of 5 complete calendar-day hourly extrema, Minato IFS vs issued Tokyo representative station 5-day forecast centred 27 Dec. Spatial and sampling differences remain.",
+    "IFS_max_C": 6.92,
+    "IFS_min_C": 0.98,
+    "JMA_max_C": 12,
+    "JMA_min_C": 3
+  }
+}
