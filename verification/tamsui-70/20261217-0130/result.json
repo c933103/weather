@@ -1,0 +1,85 @@
+{
+  "district": {
+    "sha256": "a4ac7ef4e2dead27bf745aba4c5c246d055d602b14054e2a4d3ff6737ed6dcdc",
+    "data_id": "F-A0021-001",
+    "station": "65000100",
+    "lat": "25.19150",
+    "lon": "121.41400",
+    "sent": "2026-12-17T00:07:02+08:00",
+    "start": "2026-12-17T00:00:00+08:00",
+    "end": "2027-01-17T00:00:00+08:00",
+    "events": 124,
+    "days_by_event_count": {
+      "3": 4,
+      "4": 28
+    },
+    "minimum_adjacent_minutes": 330,
+    "maximum_adjacent_minutes": 401,
+    "minimum_adjacent_missing_pair_minutes": 1078,
+    "window_replay": {
+      "clean_24h_windows": 721,
+      "boundary_pair_tests": 18,
+      "interior_pair_tests": 3483,
+      "boundary_pair_undetected": 0,
+      "interior_pair_undetected": 0
+    },
+    "events_inside_validity": 120,
+    "events_at_or_after_exclusive_end": 4
+  },
+  "annual_station": {
+    "sha256": "6a93ef57fa8f44c4cfa272eeb9c3d6391de5947f76e4bcd706eb97b5af2e2d9a",
+    "data_id": "F-A0023-001",
+    "station": "1102",
+    "lat": "25.175690",
+    "lon": "121.424830",
+    "sent": "2026-10-15T03:07:02+08:00",
+    "start": "2027-01-01T00:00:00+08:00",
+    "end": "2027-12-31T00:00:00+08:00",
+    "events": 1410,
+    "days_by_event_count": {
+      "3": 50,
+      "4": 315
+    },
+    "minimum_adjacent_minutes": 327,
+    "maximum_adjacent_minutes": 425,
+    "minimum_adjacent_missing_pair_minutes": 1083,
+    "window_replay": {
+      "clean_24h_windows": 8713,
+      "boundary_pair_tests": 24,
+      "interior_pair_tests": 42349,
+      "boundary_pair_undetected": 0,
+      "interior_pair_undetected": 0
+    },
+    "events_inside_validity": 1406,
+    "events_at_or_after_exclusive_end": 4
+  },
+  "overlap": {
+    "pairs": 62,
+    "time_delta_minutes_annual_minus_monthly": {
+      "7": 1,
+      "8": 12,
+      "9": 14,
+      "10": 12,
+      "11": 11,
+      "12": 6,
+      "13": 1,
+      "14": 2,
+      "15": 3
+    },
+    "height_differences_cm_ranges": [
+      [
+        -7,
+        5
+      ],
+      [
+        -7,
+        4
+      ],
+      [
+        -20,
+        -9
+      ]
+    ],
+    "identical_all_datums_and_time": 0
+  }
+}
