@@ -876,6 +876,34 @@ def jma_hourly_tides(source, year, start, end, station):
             'events': events, 'ready': len(points) == 24 and bool(events), 'astronomical_only': True}
 
 
+def _qualified_tamsui_window(events, start, end):
+    """Return report events only when both edges have continuity witnesses.
+
+    The conservative interval limit is a draft qualification rule bounded
+    to this district; an unbracketed source edge is unknown, not complete.
+    Adjacent events are evidence, not part of the report.
+    """
+    if start >= end:
+        return None
+    timed = sorted((dt.datetime.fromisoformat(row['time']), i, row)
+                   for i, row in enumerate(events))
+    before = [item for item in timed if item[0] < start]
+    inside = [item for item in timed if start <= item[0] < end]
+    after = [item for item in timed if item[0] >= end]
+    if not before or not after or {r['kind'] for _, _, r in inside} != {'high', 'low'}:
+        return None
+    bracket = [before[-1], *inside, after[0]]
+    for (a, _, left), (b, _, right) in zip(bracket, bracket[1:]):
+        if (left['kind'] not in ('high', 'low') or right['kind'] not in ('high', 'low')
+                or left['kind'] == right['kind'] or not dt.timedelta(0) < b - a <= dt.timedelta(hours=12)):
+            return None
+    # Check the witness timestamps as well as interior timestamps for duplicates.
+    bracket_times = {stamp for stamp, _, _ in bracket}
+    if sum(stamp in bracket_times for stamp, _, _ in timed) != len(bracket_times):
+        return None
+    return [row for _, _, row in inside]
+
+
 def cwa_tides(source, start, end):
     parser = TableRows()
     if source['ok'] and isinstance(source.get('response'), str):
@@ -902,15 +930,15 @@ def cwa_tides(source, start, end):
         try:
             hour, minute = map(int, row[1].split(':'))
             t = (day+dt.timedelta(hours=hour, minutes=minute)).astimezone(UTC)
-            if start <= t < end:
+            if 0 <= hour < 24 and 0 <= minute < 60 and start - dt.timedelta(days=1) <= t < end + dt.timedelta(days=1):
                 events.append({'time': t.isoformat(), 'kind': 'high' if row[0] == '滿潮' else 'low' if row[0] == '乾潮' else 'unknown',
                                'height_twvd': int(row[2]), 'height_local_msl': int(row[3]), 'height_chart_datum': int(row[4])})
         except ValueError:
             continue
-    events.sort(key=lambda v: v['time'])
+    events = _qualified_tamsui_window(events, start, end)
     return {'station': 'Tamsui (coastal reference for Taipei)', 'units': 'cm',
-            'datums': ['TWVD', 'local mean sea level', 'chart datum'], 'events': events,
-            'ready': len(events) >= 2 and {v['kind'] for v in events} == {'high', 'low'},
+            'datums': ['TWVD', 'local mean sea level', 'chart datum'], 'events': events or [],
+            'ready': events is not None,
             'hourly_ready': False, 'note': 'Public CWA product provides exact high/low events; no hourly astronomical series has been validated.'}
 
 
@@ -945,6 +973,8 @@ def cwa_tide_datastore(source, start, end):
     taipei = ZoneInfo('Asia/Taipei')
     day = start.astimezone(taipei).date()
     days = set()
+    first_neighbor = day - dt.timedelta(days=1)
+    last_neighbor = end.astimezone(taipei).date() + dt.timedelta(days=1)
     while day <= (end - dt.timedelta(microseconds=1)).astimezone(taipei).date():
         days.add(day)
         day += dt.timedelta(days=1)
@@ -960,22 +990,25 @@ def cwa_tide_datastore(source, start, end):
             temporal = resource.find(path('Metadata', 'Temporal'))
             if temporal is None:
                 continue
-            if not (stamp(temporal.findtext(ns + 'StartTime', '')) <= start
-                    and stamp(temporal.findtext(ns + 'EndTime', '')) >= end):
+            valid_start = stamp(temporal.findtext(ns + 'StartTime', ''))
+            valid_end = stamp(temporal.findtext(ns + 'EndTime', ''))
+            if not (valid_start <= start < end <= valid_end):
                 continue
             units = [e.findtext(ns + 'Units') for e in resource.findall(path('Metadata', 'WeatherElements', 'WeatherElement'))
                      if e.findtext(ns + 'TagName') == 'TideHeights']
             if units != ['cm']:
                 continue
-            eligible.extend(x for x in resource.findall(path('Data', 'TideForecasts', 'Location'))
+            eligible.extend((x, valid_start, valid_end)
+                            for x in resource.findall(path('Data', 'TideForecasts', 'Location'))
                             if x.findtext(ns + 'LocationId') == CWA_TAMSUI_LOCATION_ID)
         if len(eligible) != 1:
             return None
         seen_days = set()
         by_time = {}
-        for row in eligible[0].findall(path('TimePeriods', 'Daily')):
+        location, valid_start, valid_end = eligible[0]
+        for row in location.findall(path('TimePeriods', 'Daily')):
             date = dt.date.fromisoformat(row.findtext(ns + 'Date', ''))
-            if date not in days:
+            if not first_neighbor <= date <= last_neighbor:
                 continue
             times = row.findall(ns + 'Time')
             if date in seen_days or not times:
@@ -985,7 +1018,7 @@ def cwa_tide_datastore(source, start, end):
                 when = stamp(event.findtext(ns + 'DateTime', ''))
                 if when.astimezone(taipei).date() != date:
                     return None
-                if not start <= when < end:
+                if not valid_start <= when < valid_end:
                     continue
                 kind = {'滿潮': 'high', '乾潮': 'low'}.get(event.findtext(ns + 'Tide'))
                 if kind is None:
@@ -996,12 +1029,9 @@ def cwa_tide_datastore(source, start, end):
                 if when in by_time and by_time[when] != item:
                     return None
                 by_time[when] = item
-        ordered = [by_time[k] for k in sorted(by_time)]
-        if seen_days != days or {row['kind'] for row in ordered} != {'high', 'low'}:
+        if not days <= seen_days:
             return None
-        if any(a['kind'] == b['kind'] for a, b in zip(ordered, ordered[1:])):
-            return None
-        return ordered
+        return _qualified_tamsui_window(by_time.values(), start, end)
     except (ValueError, ET.ParseError, AttributeError, OverflowError):
         return None
 

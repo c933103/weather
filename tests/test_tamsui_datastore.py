@@ -104,13 +104,76 @@ class TamsuiDatastoreTest(unittest.TestCase):
         self.assertIsNone(payload['exceedance_over_model_tide_m'])
         self.assertNotIn('event_source', compute.coastal_assessment({})['official_tide'])
 
-    def test_existing_html_wins(self):
+    def html_source(self, rows):
+        body = []
+        day = None
+        for stamp, kind, heights in rows:
+            values = [kind, stamp[11:16], *heights]
+            if day != stamp[:10]:
+                day = stamp[:10]
+                values.insert(0, day[5:].replace('-', '/'))
+            body.append('<tr>' + ''.join(f'<td>{v}</td>' for v in values) + '</tr>')
+        return {'ok': True, 'response': '<table>' + ''.join(body) + '</table>'}
+
+    def test_qualified_html_wins(self):
         data = sources()
-        data['cwa/tamsui_tides'] = {'ok': True, 'response': '''<table><tr><td>12/16</td><td>乾潮</td><td>09:03</td><td>-113</td><td>-104</td><td>79</td></tr><tr><td>滿潮</td><td>15:35</td><td>105</td><td>113</td><td>297</td></tr></table>'''}
+        modified = list(ROWS)
+        modified[1] = (*ROWS[1][:2], (-113, -104, 79))
+        data['cwa/tamsui_tides'] = self.html_source(modified)
         result = select(data)
         self.assertTrue(result['ready'])
-        self.assertEqual(result.get('event_source', 'cwa/tamsui_tides'), 'cwa/tamsui_tides')
+        self.assertEqual(result['event_source'], 'cwa/tamsui_tides')
         self.assertEqual(result['events'][0]['height_twvd'], -113)
+        self.assertEqual(len(result['events']), 4)
+
+    def test_three_genuine_extrema_at_report_hour(self):
+        # Official district 65000100 issuance at Dec 17 00:07 Taipei.
+        rows = [
+            ('2026-12-18T04:52:00+08:00', '滿潮', (77, 85, 269)),
+            ('2026-12-18T10:57:00+08:00', '乾潮', (-90, -81, 102)),
+            ('2026-12-18T17:20:00+08:00', '滿潮', (99, 107, 291)),
+            ('2026-12-18T23:46:00+08:00', '乾潮', (-103, -94, 89)),
+            ('2026-12-19T06:03:00+08:00', '滿潮', (85, 93, 277)),
+        ]
+        start = START + dt.timedelta(days=2)
+        end = start + dt.timedelta(days=1)
+        data = sources(source_tree(rows))
+        xml = select(data, start, end)
+        data['cwa/tamsui_tides'] = self.html_source(rows)
+        html = select(data, start, end)
+        self.assertEqual((xml['event_source'], html['event_source']),
+                         ('cwa/tide_api', 'cwa/tamsui_tides'))
+        self.assertEqual(len(xml['events']), 3)
+        self.assertEqual(html['events'], xml['events'])
+        self.assertEqual([event['height_local_msl'] for event in xml['events']],
+                         [-81, 107, -94])
+
+    def test_incomplete_html_cannot_suppress_fallback(self):
+        for missing in ((0,), (1,), (2, 3), (4,), (5,)):
+            with self.subTest(missing=missing):
+                data = sources()
+                data['cwa/tamsui_tides'] = self.html_source(
+                    [row for i, row in enumerate(ROWS) if i not in missing])
+                result = select(data)
+                self.assertEqual(result['event_source'], 'cwa/tide_api')
+                self.assertEqual(len(result['events']), 4)
+
+    def test_duplicate_html_witness_or_event_cannot_suppress_fallback(self):
+        for i in (0, 1, 5):
+            with self.subTest(duplicated=i):
+                data = sources()
+                data['cwa/tamsui_tides'] = self.html_source((*ROWS[:i], ROWS[i], *ROWS[i:]))
+                self.assertEqual(select(data)['event_source'], 'cwa/tide_api')
+
+    def test_missing_xml_event_or_witness_does_not_make_partial_output(self):
+        for missing in ((0,), (1,), (2, 3), (4,), (5,)):
+            with self.subTest(missing=missing):
+                malformed = [row for i, row in enumerate(ROWS) if i not in missing]
+                data = sources(source_tree(malformed))
+                data['cwa/tamsui_tides'] = self.html_source(malformed)
+                result = select(data)
+                self.assertEqual((result['ready'], result['events']), (False, []))
+                self.assertIsNone(result['event_source'])
 
     def test_different_town_and_hourly_station_fail_closed(self):
         for value in ('09007010', '1102'):  # preview's real district + reference station
