@@ -1,7 +1,52 @@
 {
+  "weathernext3": {
+    "non_blocking": true,
+    "cyclones": {
+      "status": "not_enabled",
+      "reason": "Google-direct live data redistribution/access rights not confirmed; no operational machine-readable cyclone feed qualified.",
+      "source": "https://developers.google.com/weathernext/guides/weatherlab",
+      "terms": "https://developers.google.com/weathernext/guides/disclaimers"
+    },
+    "cities": {
+      "Hong Kong": {
+        "status": "missing",
+        "detail": "missing: hourly valid-time summaries; model initialization unverified; member-based statistics unavailable"
+      },
+      "Taipei": {
+        "status": "missing",
+        "detail": "missing: hourly valid-time summaries; model initialization unverified; member-based statistics unavailable"
+      },
+      "Tokyo Minato Ward": {
+        "status": "missing",
+        "detail": "missing: hourly valid-time summaries; model initialization unverified; member-based statistics unavailable"
+      },
+      "Takamatsu": {
+        "status": "missing",
+        "detail": "missing: hourly valid-time summaries; model initialization unverified; member-based statistics unavailable"
+      }
+    },
+    "wbgt_reference": {
+      "Hong Kong": {
+        "status": "missing",
+        "detail": "not assessed"
+      },
+      "Taipei": {
+        "status": "missing",
+        "detail": "not assessed"
+      },
+      "Tokyo Minato Ward": {
+        "status": "missing",
+        "detail": "not assessed"
+      },
+      "Takamatsu": {
+        "status": "missing",
+        "detail": "not assessed"
+      }
+    }
+  },
   "schema": "east_asia_weather_validation_v1",
-  "generated_at_utc": "2026-12-08T20:45:26.677478+00:00",
-  "target_date_jst": "2026-12-09",
+  "generated_at_utc": "2026-12-17T01:25:32.133021+00:00",
+  "target_date_jst": "2026-12-17",
   "cities": {
     "Hong Kong": {
       "temperature": {
@@ -50,7 +95,7 @@
       },
       "fog": {
         "status": "ok",
-        "detail": "classification: mist"
+        "detail": "classification: none"
       },
       "frost": {
         "status": "ok",
@@ -143,16 +188,16 @@
         "detail": "no pollen block for this city (CAMS pollen is Europe-only: no claim either way)"
       },
       "official_warning": {
-        "status": "ok",
-        "detail": "0 exact-area official alerts; zero is a current warning snapshot, not a 24h safety forecast"
+        "status": "caution",
+        "detail": "municipal warning applicability: caution; not independently validated"
       },
       "wra_urban_warning": {
-        "status": "ok",
-        "detail": "WRA urban_inundation: ready; 0 alerts explicitly scoped to Taipei; separate from rainfall and GloFAS point screens"
+        "status": "caution",
+        "detail": "WRA urban_inundation: unassessed; 0 alerts explicitly scoped to Taipei; separate from rainfall and GloFAS point screens"
       },
       "wra_river_warning": {
-        "status": "ok",
-        "detail": "WRA river_level: ready; 0 alerts explicitly scoped to Taipei; separate from rainfall and GloFAS point screens"
+        "status": "caution",
+        "detail": "WRA river_level: unassessed; 0 alerts explicitly scoped to Taipei; separate from rainfall and GloFAS point screens"
       }
     },
     "Tokyo Minato Ward": {
@@ -202,7 +247,7 @@
       },
       "fog": {
         "status": "ok",
-        "detail": "classification: none"
+        "detail": "low visibility corroborated by humidity / dew-point spread / low cloud at the same hours"
       },
       "frost": {
         "status": "ok",
@@ -299,8 +344,8 @@
         "detail": "pollen state (in season / out of season / not yet published / unavailable) must be read from the source itself; none of these states is a zero"
       },
       "official_warning": {
-        "status": "caution",
-        "detail": "municipal warning applicability: caution; R8 JSON is per-phenomenon latest history, not a current full municipal snapshot; issue times can be old for ongoing event-driven warnings"
+        "status": "ok",
+        "detail": "2 exact-area official alerts; zero is a current warning snapshot, not a 24h safety forecast"
       }
     }
   },
@@ -315,7 +360,7 @@
     },
     "cyclone_verification": {
       "status": "caution",
-      "detail": "Regional IFS medium-range BUFR model trajectories retrieved; agreement with official warning tracks and EC46 ensemble tracks remain unverified"
+      "detail": "Regional IFS medium-range BUFR model trajectories retrieved; agreement with official warning tracks and EC46 ensemble tracks remain unverified."
     },
     "space_weather": {
       "status": "ok",
@@ -323,16 +368,16 @@
     },
     "official_warnings": {
       "cwa": {
-        "status": "ok",
-        "detail": "ready: exact-area alerts and issue/valid times retained"
+        "status": "caution",
+        "detail": "caution: some active warnings have missing issue, expiry or exact area"
       },
       "wra_urban_inundation": {
-        "status": "ok",
-        "detail": "ready: exact-area alerts and issue/valid times retained"
+        "status": "caution",
+        "detail": "unassessed: WRA no-warning template has no producer snapshot time"
       },
       "wra_river_level": {
-        "status": "ok",
-        "detail": "ready: exact-area alerts and issue/valid times retained"
+        "status": "caution",
+        "detail": "unassessed: WRA no-warning template has no producer snapshot time"
       }
     }
   },
@@ -380,7 +425,7 @@
   "products": {
     "chart": {
       "status": "ok",
-      "detail": "PNG signature ok, 289255 bytes"
+      "detail": "PNG signature ok, 311889 bytes"
     },
     "chart_svg": {
       "status": "ok",
@@ -388,9 +433,17 @@
     },
     "chart_aifs": {
       "status": "ok",
-      "detail": "PNG signature ok, 295509 bytes"
+      "detail": "PNG signature ok, 296233 bytes"
     },
     "chart_aifs_svg": {
+      "status": "ok",
+      "detail": "SVG root element present"
+    },
+    "chart_official": {
+      "status": "ok",
+      "detail": "PNG signature ok, 281110 bytes"
+    },
+    "chart_official_svg": {
       "status": "ok",
       "detail": "SVG root element present"
     },
@@ -410,5 +463,45 @@
       "status": "ok",
       "detail": "12 pipe rows; shape ok; no <br>"
     }
+  },
+  "official_outlook": {
+    "collection_inputs": {
+      "hko_daily": true,
+      "hko_extended_graphics": true,
+      "jma_guidance": {
+        "tokyo": true,
+        "takamatsu": true
+      },
+      "jma_official_week2": {
+        "tokyo": true,
+        "takamatsu": true
+      }
+    },
+    "chart_coverage": {
+      "points": 40,
+      "stations": [
+        "東京（JMA）",
+        "香港（HKO）"
+      ],
+      "hko_daily_points": 18,
+      "annotation_counts": {
+        "official_weather": 16,
+        "ifs_weather_reference": 12,
+        "ifs_confidence_reference": 28,
+        "jma_precipitation_reliability": 5
+      },
+      "hko_extended_ready": true,
+      "jma_guidance_ready": {
+        "tokyo": true,
+        "takamatsu": true
+      },
+      "jma_official_week2_ready": {
+        "tokyo": true,
+        "takamatsu": true
+      }
+    },
+    "chart_ready": true,
+    "chart_error": null,
+    "note": "Daily extrema and centered five-day averages are distinct. HKO extended graphics retain their original probability scale."
   }
 }
