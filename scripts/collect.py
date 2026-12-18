@@ -964,6 +964,12 @@ def cwa_tide_datastore(source, start, end):
         return None
     ns = CWA_TIDE_NAMESPACE
 
+    def require_one(parent, tag):
+        nodes = parent.findall(ns + tag)
+        if len(nodes) != 1:
+            raise ValueError(f'CWA expected one {tag}')
+        return nodes[0]
+
     def stamp(value):
         result = dt.datetime.fromisoformat(value.replace('Z', '+00:00'))
         if result.utcoffset() is None:
@@ -1015,15 +1021,16 @@ def cwa_tide_datastore(source, start, end):
                 return None
             seen_days.add(date)
             for event in times:
-                when = stamp(event.findtext(ns + 'DateTime', ''))
+                when = stamp(require_one(event, 'DateTime').text or '')
                 if when.astimezone(taipei).date() != date:
                     return None
                 if not valid_start <= when < valid_end:
                     continue
-                kind = {'滿潮': 'high', '乾潮': 'low'}.get(event.findtext(ns + 'Tide'))
+                kind = {'滿潮': 'high', '乾潮': 'low'}.get(require_one(event, 'Tide').text)
                 if kind is None:
                     return None
-                values = {key: int(event.findtext(path('TideHeights', field), ''))
+                heights = require_one(event, 'TideHeights')
+                values = {key: int(require_one(heights, field).text or '')
                           for key, field in CWA_TIDE_DATUM_FIELDS.items()}
                 item = {'time': when.isoformat(), 'kind': kind, **values}
                 if when in by_time and by_time[when] != item:

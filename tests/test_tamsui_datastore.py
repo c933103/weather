@@ -89,6 +89,23 @@ class TamsuiDatastoreTest(unittest.TestCase):
                          [(-114,-105,78),(105,113,297),(-81,-72,111),(77,85,269)])
         self.assertEqual(data, original)
 
+    def test_datastore_rejects_ambiguous_event_fields_in_either_order(self):
+        for tag in ('DateTime', 'Tide', 'TideHeights',
+                    'AboveTWVD', 'AboveLocalMSL', 'AboveChartDatum'):
+            for insert_first in (True, False):
+                with self.subTest(tag=tag, insert_first=insert_first):
+                    root = source_tree()
+                    event = root.findall('.//{*}Time')[1]
+                    parent = event if tag in ('DateTime', 'Tide', 'TideHeights') else event.find('{*}TideHeights')
+                    clone = deepcopy(parent.find(f'{{*}}{tag}'))
+                    changes = {'DateTime': '2026-12-16T09:04:00+08:00', 'Tide': '滿潮'}
+                    if tag == 'TideHeights':
+                        clone.find('{*}AboveLocalMSL').text = '1234'
+                    else:
+                        clone.text = changes.get(tag, '1234')
+                    parent.insert(0 if insert_first else len(parent), clone)
+                    self.assertFalse(select(sources(root))['ready'])
+
     def test_published_coastal_payload_keeps_datum_and_source_separate(self):
         import compute
         tides = select(sources())
