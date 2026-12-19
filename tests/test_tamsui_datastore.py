@@ -75,6 +75,34 @@ def select(data, start=START, end=END):
 
 
 class TamsuiDatastoreTest(unittest.TestCase):
+    def test_conflicting_identity_and_validity_metadata_fail_in_both_orders(self):
+        for parent, field, value in (
+            ('', 'Dataid', 'F-A9999-999'),
+            ('', 'Sent', '2027-01-20T00:00:00+08:00'),
+            ('Location', 'LocationId', '65000200'),
+            ('Temporal', 'StartTime', '2026-12-17T22:00:00+08:00'),
+            ('Temporal', 'EndTime', '2026-12-16T01:00:00+08:00'),
+            ('WeatherElement', 'TagName', 'OtherHeights'),
+            ('WeatherElement', 'Units', 'm'),
+            ('Daily', 'Date', '2026-12-01'),
+        ):
+            for first in (True, False):
+                with self.subTest(field=field, first=first):
+                    root = source_tree()
+                    where = root.find('.//{*}' + parent) if parent else root
+                    duplicate = ET.Element(f'{{{NS}}}{field}')
+                    duplicate.text = value
+                    where.insert(0 if first else len(where), duplicate)
+                    self.assertFalse(select(sources(root))['ready'])
+
+    def test_unrelated_location_metadata_does_not_mask_good_tamsui(self):
+        root = source_tree()
+        where = root.find('.//{*}TideForecasts')
+        other = ET.SubElement(where, f'{{{NS}}}Location')
+        for ident in ('65000200', '65000300'):
+            ET.SubElement(other, f'{{{NS}}}LocationId').text = ident
+        self.assertTrue(select(sources(root))['ready'])
+
     def test_edition_replays_four_events_across_midnight(self):
         data = sources()
         original = deepcopy(data)

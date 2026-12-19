@@ -987,33 +987,46 @@ def cwa_tide_datastore(source, start, end):
 
     try:
         root = ET.fromstring(body)
-        if (root.tag != ns + 'cwaopendata' or root.findtext(ns + 'Dataid') != 'F-A0021-001'
-                or stamp(root.findtext(ns + 'Sent', '')) > start):
+        if (root.tag != ns + 'cwaopendata' or require_one(root, 'Dataid').text != 'F-A0021-001'
+                or stamp(require_one(root, 'Sent').text or '') > start):
             return None
         path = lambda *tags: '/'.join(ns + tag for tag in tags)
         eligible = []
         for resource in root.findall(path('Resources', 'Resource')):
-            temporal = resource.find(path('Metadata', 'Temporal'))
-            if temporal is None:
+            locations = []
+            for location in resource.findall(path('Data', 'TideForecasts', 'Location')):
+                ids = [item.text for item in location.findall(ns + 'LocationId')]
+                if CWA_TAMSUI_LOCATION_ID in ids:
+                    # Look at all IDs before filtering, so conflicting IDs
+                    # cannot be accepted or ignored based on document order.
+                    if ids != [CWA_TAMSUI_LOCATION_ID]:
+                        return None
+                    locations.append(location)
+            if not locations:
                 continue
-            valid_start = stamp(temporal.findtext(ns + 'StartTime', ''))
-            valid_end = stamp(temporal.findtext(ns + 'EndTime', ''))
+            metadata = require_one(resource, 'Metadata')
+            temporal = require_one(metadata, 'Temporal')
+            valid_start = stamp(require_one(temporal, 'StartTime').text or '')
+            valid_end = stamp(require_one(temporal, 'EndTime').text or '')
             if not (valid_start <= start < end <= valid_end):
                 continue
-            units = [e.findtext(ns + 'Units') for e in resource.findall(path('Metadata', 'WeatherElements', 'WeatherElement'))
-                     if e.findtext(ns + 'TagName') == 'TideHeights']
+            units = []
+            for element in metadata.findall(path('WeatherElements', 'WeatherElement')):
+                tags = [item.text for item in element.findall(ns + 'TagName')]
+                if 'TideHeights' in tags:
+                    if tags != ['TideHeights']:
+                        return None
+                    units.append(require_one(element, 'Units').text)
             if units != ['cm']:
                 continue
-            eligible.extend((x, valid_start, valid_end)
-                            for x in resource.findall(path('Data', 'TideForecasts', 'Location'))
-                            if x.findtext(ns + 'LocationId') == CWA_TAMSUI_LOCATION_ID)
+            eligible.extend((location, valid_start, valid_end) for location in locations)
         if len(eligible) != 1:
             return None
         seen_days = set()
         by_time = {}
         location, valid_start, valid_end = eligible[0]
         for row in location.findall(path('TimePeriods', 'Daily')):
-            date = dt.date.fromisoformat(row.findtext(ns + 'Date', ''))
+            date = dt.date.fromisoformat(require_one(row, 'Date').text or '')
             if not first_neighbor <= date <= last_neighbor:
                 continue
             times = row.findall(ns + 'Time')
