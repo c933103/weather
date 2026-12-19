@@ -45,8 +45,8 @@
     }
   },
   "schema": "east_asia_weather_validation_v1",
-  "generated_at_utc": "2026-12-17T23:35:18.661483+00:00",
-  "target_date_jst": "2026-12-18",
+  "generated_at_utc": "2026-12-19T22:59:16.103808+00:00",
+  "target_date_jst": "2026-12-20",
   "cities": {
     "Hong Kong": {
       "temperature": {
@@ -95,7 +95,7 @@
       },
       "fog": {
         "status": "ok",
-        "detail": "classification: mist"
+        "detail": "classification: none"
       },
       "frost": {
         "status": "ok",
@@ -165,7 +165,7 @@
       },
       "fog": {
         "status": "ok",
-        "detail": "classification: none"
+        "detail": "classification: mist"
       },
       "frost": {
         "status": "ok",
@@ -271,7 +271,7 @@
       },
       "official_warning": {
         "status": "ok",
-        "detail": "0 exact-area official alerts; zero is a current warning snapshot, not a 24h safety forecast"
+        "detail": "2 exact-area official alerts; zero is a current warning snapshot, not a 24h safety forecast"
       }
     },
     "Takamatsu": {
@@ -321,7 +321,7 @@
       },
       "fog": {
         "status": "ok",
-        "detail": "classification: none"
+        "detail": "classification: mist"
       },
       "frost": {
         "status": "ok",
@@ -344,8 +344,8 @@
         "detail": "pollen state (in season / out of season / not yet published / unavailable) must be read from the source itself; none of these states is a zero"
       },
       "official_warning": {
-        "status": "ok",
-        "detail": "0 exact-area official alerts; zero is a current warning snapshot, not a 24h safety forecast"
+        "status": "caution",
+        "detail": "municipal warning applicability: caution; R8 JSON is per-phenomenon latest history, not a current full municipal snapshot; issue times can be old for ongoing event-driven warnings"
       }
     }
   },
@@ -355,8 +355,8 @@
       "detail": "the WNP ABPW advisory explicitly reports no active systems"
     },
     "jtwc_disturbances": {
-      "status": "ok",
-      "detail": "current WNP ABPW Section B explicitly reports no disturbances"
+      "status": "missing",
+      "detail": "no current, recognized WNP ABPW Section B conclusion"
     },
     "cyclone_verification": {
       "status": "caution",
@@ -418,6 +418,7 @@
       "Urban inundation warning/risk feeds still need independent city-specific validation; rainfall and GloFAS point discharge alone do not establish inundation depth.",
       "Weathernews pollen numeric arrays were retrieved, but the public pages are closed for spring-season preparation; operational applicability remains unverified.",
       "Regional 3x3 sample grids provide actual 384h mean/spread guidance; official cyclone tracks and warnings must be combined with the grid at 06:00. The grid alone is not complete spatial cyclone coverage.",
+      "jma/kagawa_warnings: stale source timestamp; not current evidence",
       "wra/inundation_public_index: request failed (None)",
       "ncdr/wra_river_active_relay: request failed (200)",
       "ecmwf/cyclone_product: request failed (404)"
@@ -427,7 +428,7 @@
   "products": {
     "chart": {
       "status": "ok",
-      "detail": "PNG signature ok, 306188 bytes"
+      "detail": "PNG signature ok, 311378 bytes"
     },
     "chart_svg": {
       "status": "ok",
@@ -435,7 +436,7 @@
     },
     "chart_aifs": {
       "status": "ok",
-      "detail": "PNG signature ok, 306460 bytes"
+      "detail": "PNG signature ok, 305434 bytes"
     },
     "chart_aifs_svg": {
       "status": "ok",
@@ -443,7 +444,7 @@
     },
     "chart_official": {
       "status": "ok",
-      "detail": "PNG signature ok, 281853 bytes"
+      "detail": "PNG signature ok, 279262 bytes"
     },
     "chart_official_svg": {
       "status": "ok",
