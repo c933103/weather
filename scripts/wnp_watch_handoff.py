@@ -70,6 +70,11 @@ def package(source, destination, *, publication=None):
         result['ecmwf_aifs_ens_track_inventory'] = {
             cycle: {k: record[k] for k in ('status', 'cycle_utc') if k in record}
             for cycle, record in snapshot['ecmwf']['aifs_ens_cyclone'].items()}
+    plots = source.parent/'charts'/'charts.json'
+    if plots.is_file():
+        info = json.loads(plots.read_text())
+        result['charts'] = dict(downloaded=info['downloaded'], requested=len(info['requests']),
+                                artifact_directory='charts', notice=info['notice'])
     if publication is not None:
         result['publication'] = publication
     (destination / 'latest.json').write_text(

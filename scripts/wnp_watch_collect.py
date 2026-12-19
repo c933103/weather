@@ -182,6 +182,7 @@ def collection(now):
     cycles = latest_cycles(now)
     aifs_base = now.replace(hour=(now.hour // 6) * 6, minute=0, second=0, microsecond=0)
     aifs_cycles = [aifs_base - dt.timedelta(hours=i) for i in (0, 6, 12)]
+    aifs_cycles = list(dict.fromkeys(aifs_cycles + cycles))
     result = {
         'schema': 'wnp-watch-source-handoff/v1',
         'collected_at_utc': iso(now),

@@ -2,8 +2,11 @@ name: Collect WNP watch source evidence
 
 on:
   schedule:
-    # Before existing 00:45 and 12:45 Asia/Taipei watch checkpoints.
-    - cron: '10 4,16 * * *'
+    # UTC collection ahead of the :45 checkpoints. Include December/January rollover.
+    - cron: '05 0 * 1,2,12 *'
+    - cron: '05 0,12 * 3,4,11 *'
+    - cron: '05 0,6,12,18 * 5,6 *'
+    - cron: '05 */3 * 7-10 *'
   workflow_dispatch:
 
 permissions:
@@ -16,13 +19,16 @@ concurrency:
 jobs:
   evidence:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install existing ECMWF BUFR decoder
         run: python3 -m pip install -r requirements-collection.txt
       - name: Collect independently timestamped source inventory
         run: python3 scripts/wnp_watch_collect.py --out output/wnp-watch/evidence.json
+      - name: Fetch ECMWF ensemble plots for visual inspection
+        continue-on-error: true
+        run: timeout 480 python3 scripts/wnp_watch_charts.py
       - name: Archive evidence even if incomplete
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
