@@ -1,0 +1,228 @@
+{
+  "target_date_jst": "2026-12-20",
+  "window_start_utc": "2026-12-19T21:00:00Z",
+  "window_end_utc": "2026-12-20T21:00:00Z",
+  "collection_completed_utc": "2026-12-19T21:08:33Z",
+  "collection_time_basis": "report-run completion timestamp; per-page retrieval timestamps not separately recorded; after 06 JST cutoff",
+  "provenance": "independent reporting-agent public web verification; normalized factual fields, no restricted source imagery or copied articles",
+  "tides": {
+    "quarry_bay": {
+      "source": "https://www.hko.gov.hk/tide/eQUBtext2026.html",
+      "datum": "Hong Kong Chart Datum",
+      "local_utc_offset": "+08:00",
+      "events": [
+        [
+          "2026-12-20T06:09:00+08:00",
+          "high",
+          1.53
+        ],
+        [
+          "2026-12-20T10:46:00+08:00",
+          "low",
+          1.22
+        ],
+        [
+          "2026-12-20T18:13:00+08:00",
+          "high",
+          2.19
+        ],
+        [
+          "2026-12-21T01:05:00+08:00",
+          "low",
+          0.92
+        ]
+      ],
+      "units": "m"
+    },
+    "tamsui": {
+      "source": "CWA F-A0021-001 via two public relays",
+      "urls": [
+        "https://weather.wingzero.tw/zh-TW/forecast/tide/%E6%96%B0%E5%8C%97%E5%B8%82%E6%B7%A1%E6%B0%B4%E5%8D%80",
+        "https://dudefishing.com/spot/%E6%B7%A1%E6%B0%B4%E6%B2%B3"
+      ],
+      "datum_fields": [
+        "TWVD",
+        "local MSL",
+        "chart datum"
+      ],
+      "units": "cm",
+      "events": [
+        [
+          "2026-12-20T07:12:00+08:00",
+          "high",
+          99,
+          107,
+          291
+        ],
+        [
+          "2026-12-20T13:13:00+08:00",
+          "low",
+          -79,
+          -70,
+          112
+        ],
+        [
+          "2026-12-20T19:15:00+08:00",
+          "high",
+          101,
+          109,
+          293
+        ],
+        [
+          "2026-12-21T01:41:00+08:00",
+          "low",
+          -141,
+          -132,
+          51
+        ]
+      ],
+      "limitation": "MSL and times corroborated by both relays; chart datum and TWVD from first relay only; direct CWA unavailable"
+    }
+  },
+  "warnings": {
+    "hko": {
+      "source": "https://www.hko.gov.hk/textonly/warning/detail.htm",
+      "issued_local": "2026-12-20T00:00:00+08:00",
+      "cold_warning": true,
+      "urban_min_approx_c": 10,
+      "high_ground_near_freezing": true
+    },
+    "taiwan": {
+      "source": "https://starlife.com.tw/showalarm",
+      "provenance": "secondary relay; live cancellation status unverified",
+      "heavy_rain": {
+        "issued_local": "2026-12-19T17:30:00+08:00",
+        "valid_until_local": "2026-12-20T11:00:00+08:00",
+        "areas": [
+          "Keelung",
+          "north coast",
+          "Taipei mountain areas",
+          "New Taipei mountain areas",
+          "Taoyuan mountain areas",
+          "Hsinchu mountain areas",
+          "Miaoli mountain areas",
+          "Yilan"
+        ]
+      },
+      "strong_wind": {
+        "issued_local": "2026-12-19T16:36:00+08:00",
+        "valid_until_local": "2026-12-20T23:00:00+08:00",
+        "mean_beaufort_threshold": 6,
+        "gust_beaufort_threshold": 8,
+        "areas": [
+          "north coast",
+          "Taoyuan",
+          "Hsinchu",
+          "Miaoli",
+          "Taichung",
+          "Changhua",
+          "Yunlin",
+          "Chiayi",
+          "Tainan",
+          "Hengchun",
+          "Hualien",
+          "Taitung",
+          "Lanyu",
+          "Green Island",
+          "Penghu",
+          "Lienchiang"
+        ]
+      }
+    },
+    "jma": {
+      "source": "https://www.jma.go.jp/jma/press/2612/18a/20261218.html",
+      "issued_date": "2026-12-18",
+      "valid_dates": [
+        "2026-12-20",
+        "2026-12-21"
+      ],
+      "heavy_snow_risk": [
+        "Kanto",
+        "Koshin",
+        "Tokyo Tama",
+        "Tokyo 23 wards"
+      ],
+      "transport_risk": true
+    }
+  },
+  "jtwc": {
+    "source": "https://www.metoc.navy.mil/jtwc/products/abpwweb.txt",
+    "issued_at_utc": "2026-12-19T18:00:00Z",
+    "valid_until_utc": "2026-12-20T06:00:00Z",
+    "wnp_tropical_cyclones": 0,
+    "wnp_disturbances": 0,
+    "wnp_subtropical": 0,
+    "independent_tcfa": "unverified"
+  },
+  "space_weather": {
+    "source": "https://services.swpc.noaa.gov/text/3-day-forecast.txt",
+    "issued_at_utc": "2026-12-19T12:30:00Z",
+    "dates_utc": [
+      "2026-12-19",
+      "2026-12-20",
+      "2026-12-21"
+    ],
+    "kp_3h": [
+      [
+        0.67,
+        1,
+        1,
+        1,
+        2.67,
+        2.33,
+        2.33,
+        2.33
+      ],
+      [
+        3.33,
+        2.33,
+        2.67,
+        3.33,
+        3.67,
+        4.33,
+        4.67,
+        5
+      ],
+      [
+        4.67,
+        4.67,
+        3.67,
+        3.67,
+        3.67,
+        3.33,
+        3.33,
+        3.33
+      ]
+    ],
+    "s1_plus_percent": [
+      1,
+      1,
+      1
+    ],
+    "r1_r2_percent": [
+      1,
+      1,
+      1
+    ],
+    "r3_plus_percent": [
+      1,
+      1,
+      1
+    ],
+    "cme_influence": true,
+    "outlook27": {
+      "source": "https://services.swpc.noaa.gov/text/27-day-outlook.txt",
+      "issued_at_utc": "2026-12-14T02:30:00Z",
+      "date_utc": "2026-12-25",
+      "kp_max": 5
+    }
+  },
+  "missing": [
+    "STOFS surge all four cities",
+    "JMA inundation current analysis both locations",
+    "CWA primary current warning cancellation and urban/river warnings",
+    "HKO native extended images content reinspection",
+    "newer ECMWF track cycles and 34kt radii/wind/rain/marine footprint",
+    "complete archive decompression in report runtime"
+  ]
+}

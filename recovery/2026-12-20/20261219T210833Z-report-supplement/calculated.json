@@ -1,0 +1,41 @@
+{
+  "target_date_jst": "2026-12-20",
+  "window_start_utc": "2026-12-19T21:00:00Z",
+  "window_end_utc": "2026-12-20T21:00:00Z",
+  "tides": {
+    "quarry_bay": {
+      "highest": [
+        "2026-12-20T18:13:00+08:00",
+        "high",
+        2.19
+      ],
+      "lowest": [
+        "2026-12-21T01:05:00+08:00",
+        "low",
+        0.92
+      ]
+    },
+    "tamsui": {
+      "highest": [
+        "2026-12-20T19:15:00+08:00",
+        "high",
+        101,
+        109,
+        293
+      ],
+      "lowest": [
+        "2026-12-21T01:41:00+08:00",
+        "low",
+        -141,
+        -132,
+        51
+      ]
+    }
+  },
+  "space_weather": {
+    "max_kp": 5,
+    "max_g": 1,
+    "peak_utc": "2026-12-20T21:00:00Z/2026-12-21T00:00:00Z"
+  },
+  "note": "Independent supplements only; baseline unchanged"
+}

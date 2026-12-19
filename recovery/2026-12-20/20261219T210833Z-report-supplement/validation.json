@@ -1,0 +1,17 @@
+{
+  "target_date_jst": "2026-12-20",
+  "checks": {
+    "tides": "all four events in each city's exact local window; distinct datums; HKO official and Tamsui relay limitations retained",
+    "JTWC": "current advisory direct and COD relay agreed",
+    "space_weather": "issued date checked",
+    "base": "original date and window validated, tables calculated validation official_outlook cyclone-retry and 3 PNG/SVG hashes passed; concatenated archive verified, inner files not separately extracted",
+    "missing": [
+      "STOFS surge all four cities",
+      "JMA inundation current analysis both locations",
+      "CWA primary current warning cancellation and urban/river warnings",
+      "HKO native extended images content reinspection",
+      "newer ECMWF track cycles and 34kt radii/wind/rain/marine footprint",
+      "complete archive decompression in report runtime"
+    ]
+  }
+}

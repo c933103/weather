@@ -1,0 +1,37 @@
+{
+  "schema": "east_asia_weather_report_supplement_v1",
+  "target_date_jst": "2026-12-20",
+  "window_start_utc": "2026-12-19T21:00:00Z",
+  "window_end_utc": "2026-12-20T21:00:00Z",
+  "collection_completed_utc": "2026-12-19T21:08:33Z",
+  "workflow_run_id": null,
+  "execution": "independent report agent web verification",
+  "base_collector_commit": "515f4c1e87f6e75520d6facd1292e8d7693a8af0",
+  "base_data_commit": "18ff16dcfd5b32ba6c189139ac131ab1ce541f48",
+  "base_run_path": "recovery/2026-12-20/20261219T200806Z-dot-0506/",
+  "missing": [
+    "STOFS surge all four cities",
+    "JMA inundation current analysis both locations",
+    "CWA primary current warning cancellation and urban/river warnings",
+    "HKO native extended images content reinspection",
+    "newer ECMWF track cycles and 34kt radii/wind/rain/marine footprint",
+    "complete archive decompression in report runtime"
+  ],
+  "files": {
+    "official_supplement.json": {
+      "path": "official_supplement.json",
+      "bytes": 5563,
+      "sha256": "7d767625df63192e612f1e2eeb387b8ff3210fb5b28f5167fd4ee69f100a5e51"
+    },
+    "calculated.json": {
+      "path": "calculated.json",
+      "bytes": 797,
+      "sha256": "513e85f9161460ac5124613895a9ed4c133ba7e416bc6a4d42264f88495e4f1a"
+    },
+    "validation.json": {
+      "path": "validation.json",
+      "bytes": 885,
+      "sha256": "79f923022f774b358c19fc319b3ac03c20d6ec553aa13cf2d2c4ae0b5b230151"
+    }
+  }
+}
