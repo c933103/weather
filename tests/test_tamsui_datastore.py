@@ -171,6 +171,19 @@ class TamsuiDatastoreTest(unittest.TestCase):
         self.assertEqual(result['events'][0]['height_twvd'], -113)
         self.assertEqual(len(result['events']), 4)
 
+    def test_datastore_requires_one_fresh_issuance_before_edition_cutoff(self):
+        for ago, ready in ((dt.timedelta(hours=36), True),
+                           (dt.timedelta(hours=36, seconds=1), False),
+                           (dt.timedelta(days=10), False), (dt.timedelta(0), False)):
+            with self.subTest(ago=ago):
+                root = source_tree()
+                root.find('{*}Sent').text = (START - ago).isoformat()
+                self.assertEqual(select(sources(root))['ready'], ready)
+        for field in ('Sent', 'Dataid'):
+            root = source_tree()
+            root.append(deepcopy(root.find(f'{{*}}{field}')))
+            self.assertFalse(select(sources(root))['ready'])
+
     def test_three_genuine_extrema_at_report_hour(self):
         # Official district 65000100 issuance at Dec 17 00:07 Taipei.
         rows = [
@@ -182,7 +195,9 @@ class TamsuiDatastoreTest(unittest.TestCase):
         ]
         start = START + dt.timedelta(days=2)
         end = start + dt.timedelta(days=1)
-        data = sources(source_tree(rows))
+        root = source_tree(rows)
+        root.find('{*}Sent').text = '2026-12-17T00:07:03+08:00'
+        data = sources(root)
         xml = select(data, start, end)
         data['cwa/tamsui_tides'] = self.html_source(rows)
         html = select(data, start, end)

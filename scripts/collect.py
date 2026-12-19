@@ -987,8 +987,12 @@ def cwa_tide_datastore(source, start, end):
 
     try:
         root = ET.fromstring(body)
-        if (root.tag != ns + 'cwaopendata' or require_one(root, 'Dataid').text != 'F-A0021-001'
-                or stamp(require_one(root, 'Sent').text or '') > start):
+        if root.tag != ns + 'cwaopendata' or require_one(root, 'Dataid').text != 'F-A0021-001':
+            return None
+        issued = stamp(require_one(root, 'Sent').text or '')
+        # Use the collector's existing 36 h freshness ceiling as an edition
+        # gate, rather than only annotating a stale fallback after selection.
+        if not start - dt.timedelta(hours=36) <= issued < start:
             return None
         path = lambda *tags: '/'.join(ns + tag for tag in tags)
         eligible = []
