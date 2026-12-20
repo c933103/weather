@@ -1,0 +1,23 @@
+{
+  "schema": "east_asia_weather_report_supplement_manifest_v1",
+  "target_date_jst": "2026-12-21",
+  "window_start_utc": "2026-12-20T21:00:00Z",
+  "window_end_utc": "2026-12-21T21:00:00Z",
+  "collection_session_utc": "2026-12-20T21:02:00Z/2026-12-20T21:05:10Z",
+  "execution": "report agent independent official/relay lookup",
+  "base_data_commit": "608f7bd32fdf597c6d109087a24e19f45997eeed",
+  "collector_commit": null,
+  "workflow_run_id": null,
+  "files": {
+    "official_supplement.json": {
+      "bytes": 3433,
+      "sha256": "56ef85cc3e0ccec666bd4423445ff7631b9ac52a57c4c1751abb3eb43ce7ab61"
+    }
+  },
+  "missing_products": [
+    "new full regional forecast",
+    "new independent BUFR",
+    "native HKO graphic bytes",
+    "JMA inundation snapshot"
+  ]
+}

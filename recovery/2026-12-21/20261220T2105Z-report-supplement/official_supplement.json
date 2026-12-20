@@ -1,0 +1,120 @@
+{
+  "schema": "east_asia_weather_report_supplement_v1",
+  "target_date_jst": "2026-12-21",
+  "window_start_utc": "2026-12-20T21:00:00Z",
+  "window_end_utc": "2026-12-21T21:00:00Z",
+  "collection_session_utc": "2026-12-20T21:02:00Z/2026-12-20T21:05:10Z",
+  "collection_time_note": "Web retrieval during report after cutoff; exact per-response wall clock not exposed; session bounds approximate",
+  "execution": "report agent independent official/relay lookup",
+  "workflow_run_id": null,
+  "base_data_commit": "608f7bd32fdf597c6d109087a24e19f45997eeed",
+  "official_tides": {
+    "hong_kong": {
+      "station": "Quarry Bay",
+      "datum": "Hong Kong Chart Datum",
+      "source": "https://dudefishing.com/hk/tides/qub?water=%E7%AD%B2%E7%AE%95%E7%81%A3%E9%81%BF%E9%A2%A8%E5%A1%98",
+      "source_kind": "HKO-derived relay, official hourly comparison from pinned recovery",
+      "events": [
+        [
+          "2026-12-21T07:42:00+08:00",
+          "high",
+          1.5
+        ],
+        [
+          "2026-12-21T11:27:00+08:00",
+          "low",
+          1.29
+        ],
+        [
+          "2026-12-21T18:45:00+08:00",
+          "high",
+          2.38
+        ],
+        [
+          "2026-12-22T02:00:00+08:00",
+          "low",
+          0.66
+        ]
+      ],
+      "units": "m"
+    },
+    "taipei": {
+      "station": "新北市淡水區",
+      "source_kind": "CWA F-A0021-001 data relay",
+      "sources": [
+        "https://weather.wingzero.tw/zh-TW/forecast/tide/%E6%96%B0%E5%8C%97%E5%B8%82%E6%B7%A1%E6%B0%B4%E5%8D%80",
+        "https://starwindow.info/tide/tamsui",
+        "https://dudefishing.com/spot/%E6%B7%A1%E6%B0%B4%E6%B2%B3"
+      ],
+      "fields": [
+        "local_time",
+        "kind",
+        "chart_datum_cm",
+        "local_msl_cm"
+      ],
+      "events": [
+        [
+          "2026-12-21T08:16:00+08:00",
+          "high",
+          308,
+          124
+        ],
+        [
+          "2026-12-21T14:18:00+08:00",
+          "low",
+          112,
+          -71
+        ],
+        [
+          "2026-12-21T20:11:00+08:00",
+          "high",
+          297,
+          113
+        ],
+        [
+          "2026-12-22T02:36:00+08:00",
+          "low",
+          30,
+          -153
+        ]
+      ]
+    }
+  },
+  "jtwc": {
+    "source": "https://www.metoc.navy.mil/jtwc/products/abpwweb.txt",
+    "issued_utc": "2026-12-20T20:00:00Z",
+    "valid_until_utc": "2026-12-21T06:00:00Z",
+    "wnp_cyclones": 0,
+    "wnp_disturbances": 0,
+    "wnp_subtropical": 0
+  },
+  "space_weather": {
+    "source": "https://services.swpc.noaa.gov/text/3-day-forecast.txt",
+    "issued_utc": "2026-12-20T12:30:00Z",
+    "max_kp": 5,
+    "scale": "G1",
+    "s1_plus_percent": 1,
+    "r1_r2_percent": 1,
+    "r3_plus_percent": 1,
+    "reason": "CME",
+    "outlook_27d": {
+      "source": "https://services.swpc.noaa.gov/text/27-day-outlook.txt",
+      "issued_utc": "2026-12-14T02:30:00Z",
+      "valid_date_utc": "2026-12-25",
+      "kp": 5
+    }
+  },
+  "limitations": [
+    "CWA direct warning retrieval not verified",
+    "JMA inundation current data unavailable",
+    "ECMWF 20 Dec 12 UTC track direct and AWS access failed",
+    "HKO native probability graphics not retrieved"
+  ],
+  "missing_products": [
+    "new full regional forecast",
+    "new independent BUFR",
+    "native HKO graphic bytes",
+    "JMA inundation snapshot"
+  ],
+  "note": "Supplement only; do not promote to latest; retain valid base bundle unchanged."
+}
