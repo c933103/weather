@@ -1,9 +1,15 @@
 """Verify edition-window tide normalization without credentials or network."""
 from copy import deepcopy
+import contextlib
 import datetime as dt
+import io
+import json
+import tempfile
+import urllib.error
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
@@ -116,6 +122,98 @@ class TamsuiDatastoreTest(unittest.TestCase):
         self.assertEqual([(r['height_twvd'], r['height_local_msl'], r['height_chart_datum']) for r in e],
                          [(-114,-105,78),(105,113,297),(-81,-72,111),(77,85,269)])
         self.assertEqual(data, original)
+
+    def test_source_issue_time_with_or_without_xml_declaration(self):
+        for prolog in ('', '<?xml version="1.0" encoding="UTF-8"?>\n'):
+            with self.subTest(prolog=bool(prolog)):
+                data = sources()
+                raw = data['cwa/tide_api']
+                raw['response'] = prolog + raw['response']
+                labelled = collect.source_freshness(raw, START, source_name='cwa/tide_api')
+                self.assertEqual(labelled['issued_at_utc'], '2026-12-15T16:07:03+00:00')
+                self.assertEqual(labelled['freshness'], {'status': 'current', 'age_hours': 4.88})
+                self.assertTrue(select(data)['ready'])
+
+    def test_source_issue_time_rejects_ambiguous_unzoned_or_wrong_product(self):
+        for label in ('duplicate', 'wrong product', 'unzoned', 'malformed',
+                      'unsuccessful', 'warning envelope', 'entity'):
+            with self.subTest(label=label):
+                root = source_tree()
+                if label == 'duplicate':
+                    ET.SubElement(root, f'{{{NS}}}Sent').text = '2026-12-16T01:05:00+08:00'
+                elif label == 'wrong product':
+                    root.find('{*}Dataid').text = 'W-C0033-001'
+                elif label == 'unzoned':
+                    root.find('{*}Sent').text = '2026-12-16T00:07:03'
+                raw = sources(root)['cwa/tide_api']
+                if label == 'malformed':
+                    raw['response'] = raw['response'][:-1]
+                elif label == 'unsuccessful':
+                    raw['ok'] = False
+                elif label == 'warning envelope':
+                    raw['response'] = ('<?xml version="1.0"?><warning>'
+                                       '<updated>2026-12-15T17:00:00Z</updated></warning>')
+                elif label == 'entity':
+                    raw['response'] = '<!DOCTYPE cwaopendata []>' + raw['response']
+                labelled = collect.source_freshness(raw, START, source_name='cwa/tide_api')
+                self.assertIsNone(labelled['issued_at_utc'])
+                self.assertEqual(labelled['freshness']['status'], 'unverified')
+                self.assertFalse(collect.tamsui_extrema({'cwa/tide_api': raw}, START, END)['ready'])
+
+    def test_collector_serializes_tide_provenance_without_overriding_html(self):
+        class Response(io.BytesIO):
+            status = 200
+            headers = {}
+
+        data = sources()
+        data['cwa/tamsui_tides'] = self.html_source(ROWS)
+
+        for html_available in (False, True):
+            with self.subTest(html_available=html_available):
+                def offline_get(req, timeout):
+                    url = req.full_url
+                    if '/datastore/F-A0021-001' in url:
+                        body = data['cwa/tide_api']['response']
+                        return Response(body.encode())
+                    if html_available and url.startswith(self._tamsui_html_url):
+                        return Response(data['cwa/tamsui_tides']['response'].encode())
+                    raise urllib.error.HTTPError(url, 404, 'fixture', {}, io.BytesIO())
+
+                with (patch.dict('os.environ', {'CWA_API_KEY': 'fixture-only-tide-token'}),
+                      tempfile.TemporaryDirectory() as directory,
+                      patch('urllib.request.urlopen', side_effect=offline_get),
+                      patch('collect.time.sleep'),
+                      patch('coastal.collect_coastal', return_value={}),
+                      patch('ncdr_river_relay.collect_wra_river_relay',
+                            side_effect=ConnectionResetError('offline fixture')),
+                      patch('collect.collect_tracks', return_value={'ok': False, 'status': 'unpublished'}),
+                      contextlib.redirect_stdout(io.StringIO())):
+                    day = dt.date(2026, 12, 16)
+                    self._tamsui_html_url = collect.build_jobs(day)['cwa/tamsui_tides'][0]
+                    out = Path(directory)
+                    raw = collect.collect(day, out)
+                    manifest_text = (out / 'latest' / 'manifest.json').read_text()
+                    manifest = json.loads(manifest_text)
+
+                source = manifest['source_status']['cwa/tide_api']
+                self.assertEqual(source['issued_at_utc'], '2026-12-15T16:07:03+00:00')
+                self.assertEqual(source['freshness'], raw['sources']['cwa/tide_api']['freshness'])
+                self.assertNotIn('fixture-only-tide-token', json.dumps(raw))
+                self.assertNotIn('fixture-only-tide-token', manifest_text)
+                taipei = raw['cities']['Taipei']['astronomical_tide']
+                self.assertEqual(taipei['event_source'],
+                                 'cwa/tamsui_tides' if html_available else 'cwa/tide_api')
+                self.assertTrue(taipei['ready'])
+                self.assertNotIn('cwa/tide_api: stale source timestamp; not current evidence',
+                                 manifest['quality']['reasons'])
+
+    def test_source_freshness_does_not_qualify_the_tide_edition(self):
+        root = source_tree()
+        root.find('.//{*}LocationId').text = '65000200'
+        raw = sources(root)['cwa/tide_api']
+        labelled = collect.source_freshness(raw, START, source_name='cwa/tide_api')
+        self.assertEqual(labelled['freshness']['status'], 'current')
+        self.assertFalse(collect.tamsui_extrema({'cwa/tide_api': labelled}, START, END)['ready'])
 
     def test_datastore_rejects_ambiguous_event_fields_in_either_order(self):
         for tag in ('DateTime', 'Tide', 'TideHeights',

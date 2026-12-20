@@ -716,9 +716,17 @@ def hko_tides(source, year, start, end):
             'ready': len(points) == 24, 'astronomical_only': True}
 
 
-def source_freshness(source, now, max_age_hours=36):
+def source_freshness(source, now, max_age_hours=36, *, source_name=None):
     data = source.get('response')
     issued = None
+    if source_name == 'cwa/tide_api':
+        # The CWA tide envelope is not a warning XML format. This records
+        # when the product was sent, not whether its Tamsui edition qualifies.
+        try:
+            _, issued = _cwa_tide_product(source)
+        except (ValueError, ET.ParseError, OverflowError):
+            pass
+        data = None
     if isinstance(data, list) and data and isinstance(data[0], dict):
         stamps = [(row.get('reportDatetime'), row) for row in data if row.get('reportDatetime')]
         if stamps:
@@ -951,31 +959,43 @@ CWA_TIDE_DATUM_FIELDS = {
 }
 
 
+def _cwa_tide_required(parent, tag):
+    nodes = parent.findall(CWA_TIDE_NAMESPACE + tag)
+    if len(nodes) != 1:
+        raise ValueError(f'CWA expected one {tag}')
+    return nodes[0]
+
+
+def _cwa_tide_timestamp(value):
+    result = dt.datetime.fromisoformat(value.replace('Z', '+00:00'))
+    if result.utcoffset() is None:
+        raise ValueError('CWA date is missing timezone')
+    return result.astimezone(UTC)
+
+
+def _cwa_tide_product(source):
+    """Validate the tide product envelope and return its official issue time."""
+    if not isinstance(source, dict) or source.get('ok') is not True:
+        raise ValueError('CWA source did not succeed')
+    body = source.get('response')
+    if not isinstance(body, str) or '<!DOCTYPE' in body or '<!ENTITY' in body:
+        raise ValueError('CWA tide product is not a supported XML response')
+    root = ET.fromstring(body)
+    if (root.tag != CWA_TIDE_NAMESPACE + 'cwaopendata'
+            or _cwa_tide_required(root, 'Dataid').text != 'F-A0021-001'):
+        raise ValueError('Unexpected CWA tide product')
+    return root, _cwa_tide_timestamp(_cwa_tide_required(root, 'Sent').text or '')
+
+
 def cwa_tide_datastore(source, start, end):
     """Normalize only the official town-level product, never hourly station 1102.
 
     Missing dates, conflicting entries, an incorrect unit/datum or an
     unrecognized upstream response leave the fallback unqualified.
     """
-    if not isinstance(source, dict) or source.get('ok') is not True:
-        return None
-    body = source.get('response')
-    if not isinstance(body, str) or '<!DOCTYPE' in body or '<!ENTITY' in body:
-        return None
     ns = CWA_TIDE_NAMESPACE
-
-    def require_one(parent, tag):
-        nodes = parent.findall(ns + tag)
-        if len(nodes) != 1:
-            raise ValueError(f'CWA expected one {tag}')
-        return nodes[0]
-
-    def stamp(value):
-        result = dt.datetime.fromisoformat(value.replace('Z', '+00:00'))
-        if result.utcoffset() is None:
-            raise ValueError('CWA date is missing timezone')
-        return result.astimezone(UTC)
-
+    require_one = _cwa_tide_required
+    stamp = _cwa_tide_timestamp
     taipei = ZoneInfo('Asia/Taipei')
     day = start.astimezone(taipei).date()
     days = set()
@@ -986,10 +1006,7 @@ def cwa_tide_datastore(source, start, end):
         day += dt.timedelta(days=1)
 
     try:
-        root = ET.fromstring(body)
-        if root.tag != ns + 'cwaopendata' or require_one(root, 'Dataid').text != 'F-A0021-001':
-            return None
-        issued = stamp(require_one(root, 'Sent').text or '')
+        root, issued = _cwa_tide_product(source)
         # Use the collector's existing 36 h freshness ceiling as an edition
         # gate, rather than only annotating a stale fallback after selection.
         if not start - dt.timedelta(hours=36) <= issued < start:
@@ -1364,7 +1381,8 @@ def collect(day, out, *, local_commit=None):
                     source = root['sources'][name]
                 else:
                     root['sources'][name] = (source if jobs[name][2] == 'HKO_PNG' else
-                        source_freshness(source, now, 24*35 if '27_day' in name else 36))
+                        source_freshness(source, now, 24*35 if '27_day' in name else 36,
+                                         source_name=name))
                 print(json.dumps({'source': name, 'http': source.get('http_status'),
                                   'ok': source['ok'], 'freshness': source.get('freshness'),
                                   'error_code': (source.get('error') or {}).get('code'),
@@ -1673,7 +1691,11 @@ def collect(day, out, *, local_commit=None):
                 q['reasons'].append(f'{name}: {source["status"]} ({source.get("http_status")})')
         elif not source['ok']:
             q['reasons'].append(f'{name}: request failed ({source.get("http_status")})')
-        elif source.get('freshness', {}).get('status') == 'stale':
+        elif (name != 'cwa/tide_api'
+              and source.get('freshness', {}).get('status') == 'stale'):
+            # The tide fallback has its own report-window issuance gate.
+            # Its collection-relative timestamp is provenance, not a new
+            # failure when the public table already supplies the edition.
             q['reasons'].append(f'{name}: stale source timestamp; not current evidence')
     for gate in ('core_24h_ready', 'air_24h_ready', 'chart_320h_ready', 'official_tides_ready', 'all_city_hourly_tides_ready', 'solar_3day_ready', 'coastal_surge_24h_ready', 'snow_probability_inputs_ready', 'regional_384h_sample_inputs_ready'):
         if not q[gate]:
