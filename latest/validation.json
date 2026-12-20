@@ -45,8 +45,8 @@
     }
   },
   "schema": "east_asia_weather_validation_v1",
-  "generated_at_utc": "2026-12-19T22:59:16.103808+00:00",
-  "target_date_jst": "2026-12-20",
+  "generated_at_utc": "2026-12-20T23:25:58.496080+00:00",
+  "target_date_jst": "2026-12-21",
   "cities": {
     "Hong Kong": {
       "temperature": {
@@ -165,7 +165,7 @@
       },
       "fog": {
         "status": "ok",
-        "detail": "classification: mist"
+        "detail": "classification: none"
       },
       "frost": {
         "status": "ok",
@@ -247,7 +247,7 @@
       },
       "fog": {
         "status": "ok",
-        "detail": "low visibility corroborated by humidity / dew-point spread / low cloud at the same hours"
+        "detail": "classification: mist"
       },
       "frost": {
         "status": "ok",
@@ -321,7 +321,7 @@
       },
       "fog": {
         "status": "ok",
-        "detail": "classification: mist"
+        "detail": "classification: none"
       },
       "frost": {
         "status": "ok",
@@ -355,8 +355,8 @@
       "detail": "the WNP ABPW advisory explicitly reports no active systems"
     },
     "jtwc_disturbances": {
-      "status": "missing",
-      "detail": "no current, recognized WNP ABPW Section B conclusion"
+      "status": "ok",
+      "detail": "current WNP ABPW Section B explicitly reports no disturbances"
     },
     "cyclone_verification": {
       "status": "caution",
@@ -409,7 +409,6 @@
       }
     ],
     "new_source_failures": [
-      "ncdr/wra_river_active_relay",
       "wra/inundation_public_index"
     ],
     "quality_state": "partial",
@@ -420,7 +419,6 @@
       "Regional 3x3 sample grids provide actual 384h mean/spread guidance; official cyclone tracks and warnings must be combined with the grid at 06:00. The grid alone is not complete spatial cyclone coverage.",
       "jma/kagawa_warnings: stale source timestamp; not current evidence",
       "wra/inundation_public_index: request failed (None)",
-      "ncdr/wra_river_active_relay: request failed (200)",
       "ecmwf/cyclone_product: request failed (404)"
     ],
     "products_invalid": []
@@ -428,7 +426,7 @@
   "products": {
     "chart": {
       "status": "ok",
-      "detail": "PNG signature ok, 311378 bytes"
+      "detail": "PNG signature ok, 312655 bytes"
     },
     "chart_svg": {
       "status": "ok",
@@ -436,7 +434,7 @@
     },
     "chart_aifs": {
       "status": "ok",
-      "detail": "PNG signature ok, 305434 bytes"
+      "detail": "PNG signature ok, 302555 bytes"
     },
     "chart_aifs_svg": {
       "status": "ok",
@@ -444,7 +442,7 @@
     },
     "chart_official": {
       "status": "ok",
-      "detail": "PNG signature ok, 279262 bytes"
+      "detail": "PNG signature ok, 282431 bytes"
     },
     "chart_official_svg": {
       "status": "ok",
@@ -488,8 +486,8 @@
       ],
       "hko_daily_points": 18,
       "annotation_counts": {
-        "official_weather": 16,
-        "ifs_weather_reference": 12,
+        "official_weather": 15,
+        "ifs_weather_reference": 13,
         "ifs_confidence_reference": 28,
         "jma_precipitation_reliability": 5
       },
