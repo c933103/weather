@@ -14,6 +14,7 @@ from email.utils import parsedate_to_datetime
 import hashlib
 import html
 from html.parser import HTMLParser
+from http.client import HTTPException
 import json
 import math
 import os
@@ -1077,6 +1078,160 @@ def cwa_tide_datastore(source, start, end):
         return None
 
 
+CWA_TIDE_FILE_URL = 'https://opendata.cwa.gov.tw/fileapi/v1/opendataapi/F-A0021-001'
+CWA_TIDE_FILE_MAX = 24_000_000
+CWA_TIDE_FILE_CHUNK = 64 * 1024
+
+
+def read_cwa_tide_file(response, deadline):
+    """Read the whole official file, retaining only the target district and metadata."""
+    from xml.parsers import expat
+
+    n = CWA_TIDE_NAMESPACE
+    path = tuple(n + k for k in ('cwaopendata', 'Resources', 'Resource', 'Data', 'TideForecasts', 'Location'))
+    builder = ET.TreeBuilder()
+    parents = []
+    parser = expat.ParserCreate(namespace_separator='}')
+    parser.buffer_text = True
+
+    def tag(name):
+        return '{' + name if '}' in name else name
+
+    def opening(name, attrs):
+        if len(parents) >= 64:
+            raise ValueError('CWA_XML_DEPTH')
+        parents.append(builder.start(tag(name), {tag(k): v for k, v in attrs.items()}))
+
+    def closing(name):
+        item = builder.end(tag(name))
+        if (tuple(p.tag for p in parents) == path and
+                not any(node.text == CWA_TAMSUI_LOCATION_ID for node in item.findall(n + 'LocationId'))):
+            parents[-2].remove(item)
+            item.clear()
+        parents.pop()
+
+    def deny_dtd(*args):
+        raise ValueError('CWA_XML_DTD')
+
+    parser.StartElementHandler = opening
+    parser.EndElementHandler = closing
+    parser.CharacterDataHandler = builder.data
+    parser.StartDoctypeDeclHandler = deny_dtd
+    parser.ExternalEntityRefHandler = deny_dtd
+
+    expected = response.headers.get('Content-Length')
+    if expected is not None:
+        expected = int(expected)
+        if not 0 < expected <= CWA_TIDE_FILE_MAX:
+            raise ValueError('CWA_XML_SIZE')
+    reader = getattr(response, 'read1', response.read)
+    size = 0
+    digest = hashlib.sha256()
+    while True:
+        if time.monotonic() >= deadline:
+            raise TimeoutError('CWA_XML_DEADLINE')
+        chunk = reader(CWA_TIDE_FILE_CHUNK)
+        if time.monotonic() >= deadline:
+            raise TimeoutError('CWA_XML_DEADLINE')
+        if not chunk:
+            break
+        size += len(chunk)
+        if size > CWA_TIDE_FILE_MAX:
+            raise ValueError('CWA_XML_SIZE')
+        digest.update(chunk)
+        parser.Parse(chunk, False)
+    if expected is not None and expected != size:
+        raise ValueError('CWA_XML_TRUNCATED')
+    parser.Parse(b'', True)
+    return ET.tostring(builder.close(), encoding='unicode'), size, digest.hexdigest()
+
+
+def _request_cwa_tide_file_inline(token, start, end):
+    from xml.parsers.expat import ExpatError
+
+    source = {'url': CWA_TIDE_FILE_URL, 'method': 'GET', 'ok': False, 'http_status': None,
+              'fetched_at_utc': iso_now(), 'response': None, 'error': None,
+              'issued_at_utc': None, 'model_initialized_at_utc': None}
+    remaining = (start - dt.datetime.now(UTC)).total_seconds()
+    if remaining <= 0:
+        source['error'] = {'code': 'CWA_TIDE_EDITION_CLOSED'}
+        return source
+    deadline = time.monotonic() + min(remaining, 35)
+    params = urllib.parse.urlencode({'Authorization': token, 'format': 'XML'})
+    req = urllib.request.Request(CWA_TIDE_FILE_URL + '?' + params, headers={
+        'User-Agent': 'EastAsiaWeatherDaily/3.0 (github.com/c933103/weather)',
+        'Accept': 'application/xml, text/xml, application/octet-stream',
+    })
+    try:
+        with urllib.request.urlopen(req, timeout=min(remaining, 8)) as response:
+            source['http_status'] = response.status
+            if response.status != 200:
+                raise ValueError('CWA_XML_NOT_FULL_RESPONSE')
+            xml_text, size, digest = read_cwa_tide_file(response, deadline)
+            source.update(response_completed_at_utc=iso_now(), upstream_bytes=size,
+                          upstream_sha256=digest)
+        if dt.datetime.fromisoformat(source['response_completed_at_utc']) >= start:
+            source['error'] = {'code': 'CWA_TIDE_EDITION_CLOSED'}
+            return source
+        source.update(ok=True, response=xml_text)
+        if cwa_tide_datastore(source, start, end) is None:
+            source.update(ok=False, response=None, error={'code': 'CWA_TIDE_UNQUALIFIED'})
+            return source
+        source['issued_at_utc'] = dt.datetime.fromisoformat(
+            ET.fromstring(xml_text).findtext(CWA_TIDE_NAMESPACE + 'Sent')).astimezone(UTC).isoformat()
+    except urllib.error.HTTPError as exc:
+        source.update(http_status=exc.code, error={'code': 'CWA_TIDE_HTTP'})
+        exc.close()
+    except (ValueError, ExpatError, OSError, HTTPException):
+        # Never retain untrusted bodies or signed/credential-bearing URLs on error.
+        source.update(ok=False, response=None, error={'code': 'CWA_TIDE_TRANSFER_OR_XML'})
+    return source
+
+
+def request_cwa_tide_file(token, start, end):
+    """Limit the whole transfer (including slow DNS, headers, and body)."""
+    import subprocess
+
+    safe = {'url': CWA_TIDE_FILE_URL, 'method': 'GET', 'ok': False,
+            'http_status': None, 'fetched_at_utc': iso_now(), 'response': None,
+            'issued_at_utc': None, 'model_initialized_at_utc': None}
+    before = dt.datetime.now(UTC)
+    budget = min(35.0, (start - before).total_seconds())
+    if budget <= 0:
+        safe['error'] = {'code': 'CWA_TIDE_EDITION_CLOSED'}
+        return safe
+    env = {k: os.environ[k] for k in ('HTTPS_PROXY', 'https_proxy', 'HTTP_PROXY',
+           'http_proxy', 'NO_PROXY', 'no_proxy', 'SSL_CERT_FILE', 'SSL_CERT_DIR')
+           if k in os.environ}
+    try:
+        completed = subprocess.run(
+            [sys.executable, str(Path(__file__).resolve()), '--cwa-tide-file-worker'],
+            input=json.dumps([token, start.isoformat(), end.isoformat()]),
+            text=True, encoding='utf-8', env=env, stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL, check=True, timeout=budget)
+        outcome = json.loads(completed.stdout)
+        if dt.datetime.now(UTC) >= start:
+            safe['error'] = {'code': 'CWA_TIDE_EDITION_CLOSED'}
+            return safe
+        if not isinstance(outcome, dict) or outcome.get('url') != CWA_TIDE_FILE_URL:
+            raise ValueError('invalid isolated tide result')
+        return outcome
+    except subprocess.TimeoutExpired:
+        safe['error'] = {'code': 'CWA_TIDE_WALL_DEADLINE'}
+    except (subprocess.SubprocessError, OSError, ValueError):
+        safe['error'] = {'code': 'CWA_TIDE_WORKER_FAILED'}
+    return safe
+
+
+def _cwa_tide_file_worker():
+    token, start, end = json.load(sys.stdin)
+    result = _request_cwa_tide_file_inline(
+        token, dt.datetime.fromisoformat(start), dt.datetime.fromisoformat(end))
+    print(json.dumps(result, ensure_ascii=True), flush=True)
+    return 0
+
+
+
 def tamsui_extrema(sources, start, end):
     result = cwa_tides(sources.get('cwa/tamsui_tides') or {'ok': False}, start, end)
     result['event_source'] = 'cwa/tamsui_tides' if result['ready'] else None
@@ -1230,8 +1385,7 @@ def build_jobs(day):
     token = os.getenv('CWA_API_KEY')
     if token:
         # This URL is redacted before serialization, including failed attempts.
-        jobs['cwa/tide_api'] = ('https://opendata.cwa.gov.tw/api/v1/rest/datastore/F-A0021-001',
-                                {'Authorization': token, 'format': 'XML', 'LocationName': '新北市淡水區'}, False)
+        jobs['cwa/tide_api'] = (CWA_TIDE_FILE_URL, {'Authorization': token}, 'CWA_TIDE_XML')
         # Official municipality warning product: W-C0033-001.  Keep the
         # existing public JS as an independent fallback when the API fails.
         jobs['cwa/official_warning_api'] = (
@@ -1291,6 +1445,7 @@ def collect(day, out, *, local_commit=None):
             'quality': {'ready': False, 'core_24h_ready': False, 'air_24h_ready': False,
                         'chart_320h_ready': False, 'reasons': []}}
     jobs = build_jobs(day)
+    tide_fallback = jobs.get('cwa/tide_api')
     cooldown = RateLimitCooldown()
     with (tempfile.TemporaryDirectory(prefix='weather-coastal-') as coastal_cache,
           futures.ThreadPoolExecutor(max_workers=8) as pool,
@@ -1304,6 +1459,9 @@ def collect(day, out, *, local_commit=None):
 
         def submit_source(name, spec, executor, managed=False):
             url, params, kind = spec
+            if kind == 'CWA_TIDE_XML':
+                pending[executor.submit(request_cwa_tide_file, params['Authorization'], start, end)] = name
+                return
             if kind == 'HKO_PNG':
                 # Never write source images into the public output or CI artifact.
                 private = os.getenv('WEATHER_PRIVATE_HKO_DIR')
@@ -1335,6 +1493,8 @@ def collect(day, out, *, local_commit=None):
                 forecast_pending.add(job)
 
         for name, spec in jobs.items():
+            if name == 'cwa/tide_api':
+                continue  # Defer the full file until the public table proves unusable.
             phase = collection_job_priority((name, spec))
             if phase:
                 forecast_phases[phase].append((name, spec))
@@ -1383,6 +1543,9 @@ def collect(day, out, *, local_commit=None):
                     root['sources'][name] = (source if jobs[name][2] == 'HKO_PNG' else
                         source_freshness(source, now, 24*35 if '27_day' in name else 36,
                                          source_name=name))
+                if name == 'cwa/tamsui_tides' and tide_fallback is not None:
+                    if not cwa_tides(root['sources'][name], start, end)['ready']:
+                        submit_source('cwa/tide_api', tide_fallback, pool)
                 print(json.dumps({'source': name, 'http': source.get('http_status'),
                                   'ok': source['ok'], 'freshness': source.get('freshness'),
                                   'error_code': (source.get('error') or {}).get('code'),
@@ -1763,4 +1926,4 @@ def main():
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    sys.exit(_cwa_tide_file_worker() if sys.argv[1:] == ['--cwa-tide-file-worker'] else main())

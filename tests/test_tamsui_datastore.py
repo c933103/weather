@@ -3,14 +3,18 @@ from copy import deepcopy
 import contextlib
 import datetime as dt
 import io
+import hashlib
 import json
 import tempfile
+import time
 import urllib.error
 from pathlib import Path
 import sys
+import subprocess
 import unittest
 from unittest.mock import patch
 import xml.etree.ElementTree as ET
+from xml.parsers.expat import ExpatError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import collect
@@ -172,14 +176,20 @@ class TamsuiDatastoreTest(unittest.TestCase):
             with self.subTest(html_available=html_available):
                 def offline_get(req, timeout):
                     url = req.full_url
-                    if '/datastore/F-A0021-001' in url:
-                        body = data['cwa/tide_api']['response']
-                        return Response(body.encode())
                     if html_available and url.startswith(self._tamsui_html_url):
                         return Response(data['cwa/tamsui_tides']['response'].encode())
                     raise urllib.error.HTTPError(url, 404, 'fixture', {}, io.BytesIO())
 
+                def offline_file(token, start, end):
+                    self.assertEqual(token, 'fixture-only-tide-token')
+                    body = data['cwa/tide_api']['response'].encode()
+                    xml, count, digest = collect.read_cwa_tide_file(
+                        Response(body), time.monotonic() + 2)
+                    return {'url': collect.CWA_TIDE_FILE_URL, 'ok': True, 'http_status': 200,
+                            'response': xml, 'upstream_bytes': count, 'upstream_sha256': digest}
+
                 with (patch.dict('os.environ', {'CWA_API_KEY': 'fixture-only-tide-token'}),
+                      patch('collect.request_cwa_tide_file', side_effect=offline_file) as file_fetch,
                       tempfile.TemporaryDirectory() as directory,
                       patch('urllib.request.urlopen', side_effect=offline_get),
                       patch('collect.time.sleep'),
@@ -195,9 +205,16 @@ class TamsuiDatastoreTest(unittest.TestCase):
                     manifest_text = (out / 'latest' / 'manifest.json').read_text()
                     manifest = json.loads(manifest_text)
 
-                source = manifest['source_status']['cwa/tide_api']
-                self.assertEqual(source['issued_at_utc'], '2026-12-15T16:07:03+00:00')
-                self.assertEqual(source['freshness'], raw['sources']['cwa/tide_api']['freshness'])
+                if html_available:
+                    file_fetch.assert_not_called()
+                    self.assertNotIn('cwa/tide_api', manifest['source_status'])
+                else:
+                    file_fetch.assert_called_once()
+                    source = manifest['source_status']['cwa/tide_api']
+                    self.assertEqual(source['issued_at_utc'], '2026-12-15T16:07:03+00:00')
+                    self.assertEqual(source['freshness'], raw['sources']['cwa/tide_api']['freshness'])
+                    self.assertEqual(raw['sources']['cwa/tide_api']['upstream_sha256'],
+                                     hashlib.sha256(data['cwa/tide_api']['response'].encode()).hexdigest())
                 self.assertNotIn('fixture-only-tide-token', json.dumps(raw))
                 self.assertNotIn('fixture-only-tide-token', manifest_text)
                 taipei = raw['cities']['Taipei']['astronomical_tide']
@@ -377,13 +394,94 @@ class TamsuiDatastoreTest(unittest.TestCase):
         self.assertIn('cwa/tamsui_tides', jobs)
         self.assertIn('cwa/tamsui_hourly_tide', jobs)
 
-    def test_credentialed_job_requests_singular_tamsui_xml(self):
+    def test_credentialed_job_requests_the_file_envelope(self):
         from unittest.mock import patch
         with patch.dict('os.environ', {'CWA_API_KEY': 'synthetic-fixture-only'}, clear=True):
             url, params, kind = collect.build_jobs(START.date())['cwa/tide_api']
-        self.assertTrue(url.endswith('/F-A0021-001'))
-        self.assertEqual(params['format'], 'XML')
-        self.assertEqual(params['LocationName'], '新北市淡水區')
+        self.assertEqual(url, 'https://opendata.cwa.gov.tw/fileapi/v1/opendataapi/F-A0021-001')
+        self.assertEqual(params, {'Authorization': 'synthetic-fixture-only'})
+        self.assertEqual(kind, 'CWA_TIDE_XML')
+
+    def test_official_rest_envelope_cannot_be_used_as_issued_file(self):
+        # The observed REST envelope carries dates, but has no product issuance.
+        body = ('<dataset><success>true</success><result><resource_id>F-A0021-001'
+                '</resource_id></result><records><dataid>F-A0021-001</dataid>'
+                '<TideForecasts><Location><LocationId>65000100</LocationId></Location>'
+                '</TideForecasts></records></dataset>')
+        raw = {'ok': True, 'response': body}
+        self.assertFalse(select({'cwa/tide_api': raw})['ready'])
+        self.assertIsNone(collect.source_freshness(
+            raw, START, source_name='cwa/tide_api')['issued_at_utc'])
+
+    def test_stream_retains_ambiguous_target_for_fail_closed_validation(self):
+        root = source_tree()
+        place = root.find('.//{*}Location')
+        foreign = ET.Element(f'{{{NS}}}LocationId')
+        foreign.text = '65000200'
+        place.insert(0, foreign)
+        xml = ET.tostring(root)
+        class Response(io.BytesIO):
+            headers = {}
+        retained, size, digest = collect.read_cwa_tide_file(Response(xml), time.monotonic() + 2)
+        self.assertEqual((size, digest), (len(xml), hashlib.sha256(xml).hexdigest()))
+        self.assertIn('65000100', retained)
+        self.assertIn('65000200', retained)
+        self.assertFalse(select({'cwa/tide_api': {'ok': True, 'response': retained}})['ready'])
+
+    def test_file_http_boundary_records_checksum_and_rejects_partial(self):
+        real_datetime = dt.datetime
+        class EditionClock(real_datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return (START - dt.timedelta(minutes=55)).astimezone(tz)
+        body = ET.tostring(source_tree())
+        class Response(io.BytesIO):
+            headers = {'Content-Length': str(len(body))}
+            def __init__(self, status):
+                super().__init__(body)
+                self.status = status
+        for status in (200, 206):
+            with (self.subTest(status=status),
+                  patch('collect.dt.datetime', EditionClock),
+                  patch('collect.urllib.request.urlopen', return_value=Response(status)) as request):
+                result = collect._request_cwa_tide_file_inline('fixture-only', START, END)
+                req = request.call_args.args[0]
+                self.assertEqual(collect.urllib.parse.urlsplit(req.full_url).path,
+                                 '/fileapi/v1/opendataapi/F-A0021-001')
+                self.assertNotIn('fixture-only', json.dumps(result))
+                self.assertEqual(result['ok'], status == 200)
+                if status == 200:
+                    self.assertEqual(result['upstream_sha256'], hashlib.sha256(body).hexdigest())
+                    self.assertEqual(result['issued_at_utc'], '2026-12-15T16:07:03+00:00')
+                else:
+                    self.assertIsNone(result['response'])
+
+    def test_isolated_worker_respects_expired_window_and_hard_timeout(self):
+        before = dt.datetime.now(collect.UTC)
+        start = before + dt.timedelta(seconds=10)
+        with patch('subprocess.run', side_effect=subprocess.TimeoutExpired('worker', 10)) as run:
+            result = collect.request_cwa_tide_file('fixture-only', start, start + dt.timedelta(days=1))
+            self.assertEqual(result['error']['code'], 'CWA_TIDE_WALL_DEADLINE')
+            self.assertNotIn('fixture-only', json.dumps(result))
+            self.assertLessEqual(run.call_args.kwargs['timeout'], 10)
+            self.assertNotIn('fixture-only', str(run.call_args.args))
+        with patch('subprocess.run') as run:
+            result = collect.request_cwa_tide_file('fixture-only', before, start)
+            self.assertEqual(result['error']['code'], 'CWA_TIDE_EDITION_CLOSED')
+            run.assert_not_called()
+
+    def test_stream_rejects_incomplete_or_oversize_file(self):
+        class Response(io.BytesIO):
+            def __init__(self, body, declared):
+                super().__init__(body)
+                self.headers = {'Content-Length': str(declared)} if declared is not None else {}
+        body = ET.tostring(source_tree())
+        for data, declared in ((body[:-6], len(body)), (body[:-6], None),
+                               (body, collect.CWA_TIDE_FILE_MAX + 1),
+                               (b'<!DOCTYPE tide>' + body, None)):
+            with self.subTest(declared=declared):
+                with self.assertRaises((ValueError, ExpatError)):
+                    collect.read_cwa_tide_file(Response(data, declared), time.monotonic() + 2)
 
 
 if __name__ == '__main__':
