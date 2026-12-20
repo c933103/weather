@@ -1,0 +1,128 @@
+{
+  "canonical-only": {
+    "rejection": "WRONG_REPORT_DATE",
+    "request_count": 1,
+    "outputs": 0
+  },
+  "dated": {
+    "source": "dated-recovery",
+    "request_count": 16,
+    "output_checks": {
+      "chart": {
+        "sha256": "92b0a0360f0a99de4760cae266ce42f3c47945eba2a4dbe2fc807b66950cbcf2",
+        "bytes": 299115,
+        "png_size": [
+          3400,
+          1224
+        ]
+      },
+      "chart_svg": {
+        "sha256": "f15a4fc53da77da2fb8e80f3697aa8857e159c6a1c81027db61a1eb8836602ce",
+        "bytes": 313319,
+        "png_size": null
+      },
+      "chart_aifs": {
+        "sha256": "c8f5f89791c4200668cf8576056de994575d57323682f1ccacdf93d272fb5f06",
+        "bytes": 297886,
+        "png_size": [
+          3400,
+          1224
+        ]
+      },
+      "chart_aifs_svg": {
+        "sha256": "14337be22e33993ab2a18839885d93a428ff4cf84c570fc866902e21888f6d86",
+        "bytes": 329575,
+        "png_size": null
+      },
+      "chart_official": {
+        "sha256": "713359d2def81fa5491dce1b6d94989a92916135a7bf907acf2fbdf9a46da789",
+        "bytes": 284255,
+        "png_size": [
+          3400,
+          1224
+        ]
+      },
+      "chart_official_svg": {
+        "sha256": "b1dc844d2b28d9d9b1ace5e2bb48b8b691007ff186dc6e1332ae2ddc1d4f5242",
+        "bytes": 279862,
+        "png_size": null
+      },
+      "table1": {
+        "sha256": "e09948240a71a8d15e7c7ea63c3505822a77dfb6011d1243e9288f91249b00a2",
+        "bytes": 778,
+        "png_size": null
+      },
+      "table2": {
+        "sha256": "df49a387632b94c6be3d1d1e506306d73759ce1e83225bfff91482875b14ec1c",
+        "bytes": 555,
+        "png_size": null
+      },
+      "table3": {
+        "sha256": "7fddae2f6906b6fcf05dd96fbf678ea3810c3f86293e035bc0aea724cdf7d8be",
+        "bytes": 86,
+        "png_size": null
+      },
+      "table4": {
+        "sha256": "db11a6eea91541e4c039aac37f6c1e04ffdecbeb33189f1c9371cc0a86beb86f",
+        "bytes": 3156,
+        "png_size": null
+      }
+    },
+    "quality": {
+      "ready": false,
+      "core_24h_ready": true,
+      "air_24h_ready": true,
+      "chart_320h_ready": true,
+      "reasons": [
+        "GloFAS grids have not been matched to applicable river reaches and flood thresholds.",
+        "Urban inundation warning/risk feeds still need independent city-specific validation; rainfall and GloFAS point discharge alone do not establish inundation depth.",
+        "Weathernews pollen numeric arrays were retrieved, but the public pages are closed for spring-season preparation; operational applicability remains unverified.",
+        "Regional 3x3 sample grids provide actual 384h mean/spread guidance; official cyclone tracks and warnings must be combined with the grid at 06:00. The grid alone is not complete spatial cyclone coverage.",
+        "jma/kagawa_warnings: stale source timestamp; not current evidence",
+        "wra/inundation_public_index: request failed (503)",
+        "ncdr/wra_river_active_relay: request failed (200)",
+        "ecmwf/cyclone_product: request failed (404)"
+      ],
+      "official_outlook_inputs": {
+        "hko_daily": true,
+        "hko_extended_graphics": true,
+        "jma_guidance": {
+          "tokyo": true,
+          "takamatsu": true
+        },
+        "jma_official_week2": {
+          "tokyo": true,
+          "takamatsu": true
+        }
+      },
+      "gfs_24h_ready": true,
+      "official_tides_ready": true,
+      "all_city_hourly_tides_ready": true,
+      "taipei_hourly_reference_ready": true,
+      "solar_3day_ready": true,
+      "coastal_surge_24h_ready": true,
+      "snow_probability_inputs_ready": true,
+      "pollen_numeric_coverage_ready": false,
+      "regional_384h_sample_inputs_ready": true,
+      "chart_confidence_inputs_ready": true,
+      "jtwc_warnings_ready": true,
+      "state": "partial"
+    },
+    "cities": [
+      "Hong Kong",
+      "Taipei",
+      "Takamatsu",
+      "Tokyo Minato Ward"
+    ]
+  },
+  "corrupt-chart": {
+    "rejection": "DATASET_CHECKSUM_MISMATCH",
+    "request_count": 5,
+    "outputs": 0
+  },
+  "late-preparation": {
+    "rejection": "RECOVERY_PREPARATION",
+    "request_count": 3,
+    "outputs": 0
+  }
+}
