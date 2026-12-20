@@ -1,6 +1,6 @@
 {
   "schema": "wnp-watch-source-index/v1",
-  "collected_at_utc": "2026-12-18T20:29:18.147060Z",
+  "collected_at_utc": "2026-12-20T03:59:03.469576Z",
   "assessment_status": "SOURCE_COLLECTION_ONLY; NO WEATHER CLEARANCE",
   "regions": [
     "prd",
@@ -11,71 +11,81 @@
   "payload": {
     "relative_path": "latest.json.gz",
     "encoding": "gzip",
-    "sha256": "6eb0b238944647f152df8dbf1abc0fa4e207ea5ad22d5c47a99580982fb9129c",
-    "uncompressed_bytes": 18597679,
-    "compressed_sha256": "8925d488b35c855a33cefc1bc6626bb81e1ab218aab575815ba6eba09bd198cc",
-    "compressed_bytes": 340190
+    "sha256": "914c30731b97c4b4674d96a94166f6af29fa9d36586a6d659d75d14dd75f091e",
+    "uncompressed_bytes": 25328971,
+    "compressed_sha256": "bb44d83a9ec3e21ba4b6e3958cd1d4bebf4bd7f5a8923b94a3426279203e24ae",
+    "compressed_bytes": 389836
   },
   "jtwc": {
     "status": "advisory_timestamp_checked",
-    "issued_at_utc": "2026-12-18T06:00:00Z",
+    "issued_at_utc": "2026-12-19T18:00:00Z",
     "url": "https://www.metoc.navy.mil/jtwc/products/abpwweb.txt",
-    "sha256": "c8d12d540fc4353b0867a049b9eb302baca4696fb2e209e27b9d4244f57532d0"
+    "sha256": "2d219b2899c3c4e8b786d5e5ce209548f9cd64c41f2f0f531740dc68b3fa2147"
   },
   "ecmwf_ifs_track_inventory": {
-    "2026-12-18T12:00:00Z": {
+    "2026-12-20T00:00:00Z": {
       "enfo": {
-        "status": "available",
-        "cycle_utc": "2026-12-18T12:00:00Z"
+        "status": "PENDING",
+        "cycle_utc": "2026-12-20T00:00:00Z"
       },
       "oper": {
         "status": "PENDING",
-        "cycle_utc": "2026-12-18T12:00:00Z"
+        "cycle_utc": "2026-12-20T00:00:00Z"
       }
     },
-    "2026-12-18T00:00:00Z": {
+    "2026-12-19T12:00:00Z": {
       "enfo": {
         "status": "available",
-        "cycle_utc": "2026-12-18T00:00:00Z"
+        "cycle_utc": "2026-12-19T12:00:00Z"
       },
       "oper": {
-        "status": "PENDING",
-        "cycle_utc": "2026-12-18T00:00:00Z"
+        "status": "available",
+        "cycle_utc": "2026-12-19T12:00:00Z"
       }
     },
-    "2026-12-17T12:00:00Z": {
+    "2026-12-19T00:00:00Z": {
       "enfo": {
-        "status": "PENDING",
-        "cycle_utc": "2026-12-17T12:00:00Z"
+        "status": "available",
+        "cycle_utc": "2026-12-19T00:00:00Z"
       },
       "oper": {
-        "status": "no_regional_tracks",
-        "cycle_utc": "2026-12-17T12:00:00Z"
+        "status": "available",
+        "cycle_utc": "2026-12-19T00:00:00Z"
       }
     }
   },
   "ecmwf_aifs_ens_track_inventory": {
-    "2026-12-18T18:00:00Z": {
+    "2026-12-20T00:00:00Z": {
       "status": "PENDING",
-      "cycle_utc": "2026-12-18T18:00:00Z"
+      "cycle_utc": "2026-12-20T00:00:00Z"
     },
-    "2026-12-18T12:00:00Z": {
+    "2026-12-19T18:00:00Z": {
       "status": "available",
-      "cycle_utc": "2026-12-18T12:00:00Z"
+      "cycle_utc": "2026-12-19T18:00:00Z"
     },
-    "2026-12-18T06:00:00Z": {
-      "status": "PENDING",
-      "cycle_utc": "2026-12-18T06:00:00Z"
+    "2026-12-19T12:00:00Z": {
+      "status": "available",
+      "cycle_utc": "2026-12-19T12:00:00Z"
+    },
+    "2026-12-19T00:00:00Z": {
+      "status": "available",
+      "cycle_utc": "2026-12-19T00:00:00Z"
     }
+  },
+  "charts": {
+    "downloaded": 0,
+    "requested": 36,
+    "artifact_directory": "charts",
+    "notice": "Verify chart title, actual cycle, valid time, legend and geography. Missing or unavailable plots require direct retrieval. Wave legends are in the viewer."
   },
   "publication": {
     "kind": "github_actions",
     "event": "schedule",
     "repository": "c933103/weather",
     "workflow": ".github/workflows/wnp-watch-sources.yml",
-    "run_id": "50382036771",
+    "run_id": "50578328339",
     "run_attempt": "1",
-    "collector_commit": "f6e12c7eac6a148d730d3de02b325115a99d988f",
-    "run_url": "https://github.com/c933103/weather/actions/runs/50382036771/attempts/1"
+    "collector_commit": "515f4c1e87f6e75520d6facd1292e8d7693a8af0",
+    "run_url": "https://github.com/c933103/weather/actions/runs/50578328339/attempts/1"
   }
 }
