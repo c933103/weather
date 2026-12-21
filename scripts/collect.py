@@ -33,6 +33,7 @@ import xml.etree.ElementTree as ET
 from zoneinfo import ZoneInfo
 
 from ifs_cyclone import SOURCE_PREFIX as IFS_CYCLONE_PREFIX, STREAMS as IFS_CYCLONE_STREAMS, collect_tracks
+from official_hazards import CWA_MUNICIPAL_NS, CWA_PUBLIC_MUNICIPAL_MAX_AGE_HOURS, CWA_PUBLIC_MUNICIPAL_SOURCE
 
 UTC = dt.timezone.utc
 JST = ZoneInfo('Asia/Tokyo')
@@ -757,6 +758,8 @@ def source_freshness(source, now, max_age_hours=36):
             try:
                 tree = ET.fromstring(data)
                 stamp = tree.findtext('.//{*}ReportDateTime') or tree.findtext('./{*}updated')
+                if tree.tag == f'{{{CWA_MUNICIPAL_NS}}}cwaopendata':
+                    stamp = tree.findtext(f'./{{{CWA_MUNICIPAL_NS}}}sent')
                 if stamp:
                     issued = parse_time(stamp)
             except (ValueError, ET.ParseError):
@@ -1021,6 +1024,7 @@ def build_jobs(day):
         'wra/river_level_warning': 'https://fhy.wra.gov.tw/pub_web_2011/kml/KmlShare/NewstWaterWarm.kml',
         'hko/flood_information': 'https://www.hko.gov.hk/en/wservice/warning/flood.htm',
         'cwa/warnings': 'https://www.cwa.gov.tw/Data/js/warn/Warning_Content.js',
+        CWA_PUBLIC_MUNICIPAL_SOURCE: 'https://cwaopendata.s3.ap-northeast-1.amazonaws.com/Warning/W-C0033-001.xml',
         'cwa/tide_index': 'https://www.cwa.gov.tw/Data/js/fcst/Tide_Time_Data.js',
         'cwa/tide_page': 'https://www.cwa.gov.tw/V8/C/M/tide.html',
         'cwa/tamsui_tides': 'https://www.cwa.gov.tw/V8/C/M/Fishery/tide_30day_MOD/T500010.html',
@@ -1156,6 +1160,8 @@ def collect(day, out, *, local_commit=None):
             kwargs = {} if kind is True else {'method': method}
             if managed:
                 kwargs['cooldown'] = cooldown
+            if name == CWA_PUBLIC_MUNICIPAL_SOURCE:
+                kwargs.update(retries=0, timeout=8)
             if name.endswith('/weathernext3'):
                 # Optional comparison must not consume the core forecast retry budget.
                 from weathernext import request_with_radiation_fallback
@@ -1213,8 +1219,11 @@ def collect(day, out, *, local_commit=None):
                     root['sources'][name] = sanitize_source(source)
                     source = root['sources'][name]
                 else:
+                    max_age = 24*35 if '27_day' in name else 36
+                    if name == CWA_PUBLIC_MUNICIPAL_SOURCE:
+                        max_age = CWA_PUBLIC_MUNICIPAL_MAX_AGE_HOURS
                     root['sources'][name] = (source if jobs[name][2] == 'HKO_PNG' else
-                        source_freshness(source, now, 24*35 if '27_day' in name else 36))
+                        source_freshness(source, now, max_age))
                 print(json.dumps({'source': name, 'http': source.get('http_status'),
                                   'ok': source['ok'], 'freshness': source.get('freshness'),
                                   'error_code': (source.get('error') or {}).get('code'),
@@ -1520,8 +1529,8 @@ def collect(day, out, *, local_commit=None):
     ]
     q['weathernext3'] = {name: c['weathernext3']['status'] for name, c in root['cities'].items()}
     for name, source in root['sources'].items():
-        if name.endswith('/weathernext3'):
-            continue  # separately audited, non-blocking supplementary model
+        if name.endswith('/weathernext3') or name == CWA_PUBLIC_MUNICIPAL_SOURCE:
+            continue  # separately logged, nonblocking supplemental sources
         if name.startswith(IFS_CYCLONE_PREFIX):
             if not source['ok'] and source['status'] != 'unpublished':
                 q['reasons'].append(f'{name}: {source["status"]} ({source.get("http_status")})')

@@ -12,6 +12,9 @@ from zoneinfo import ZoneInfo
 
 UTC = dt.timezone.utc
 TPE = ZoneInfo("Asia/Taipei")
+CWA_MUNICIPAL_NS = "urn:cwa:gov:tw:cwacommon:0.1"
+CWA_PUBLIC_MUNICIPAL_SOURCE = "cwa/official_warning_bucket"
+CWA_PUBLIC_MUNICIPAL_MAX_AGE_HOURS = 6
 JMA_AREAS = {"tokyo_minato": ("tokyo", "1310300"),
              "takamatsu": ("kagawa", "3720100")}
 # Codes below are verified against the current municipal warning XML.
@@ -243,7 +246,7 @@ def parse_cwa_js(source, as_of, window_end):
 
 def _parse_cwa_warning_xml(root, out, as_of, window_end):
     """Read the municipality rows in CWA W-C0033-001 §2.1, not nested subareas as cities."""
-    ns = {"c": "urn:cwa:gov:tw:cwacommon:0.1"}
+    ns = {"c": CWA_MUNICIPAL_NS}
     def val(node, path):
         return (node.findtext(path, default="", namespaces=ns) or "").strip()
 
@@ -252,6 +255,7 @@ def _parse_cwa_warning_xml(root, out, as_of, window_end):
             val(root, "c:msgType") not in {"Alert", "Update"} or
             issued is None or issued > as_of):
         return {**out, "status": "unassessed", "reason": "CWA message is not a current public Alert/Update"}
+    out["issued_at_utc"] = issued.isoformat()
     rows = root.findall("c:dataset/c:location", ns)
     if not rows:
         return {**out, "status": "unassessed", "reason": "no confirmed municipal coverage in CWA message"}
@@ -297,7 +301,7 @@ def parse_cwa_api(source, as_of, window_end):
     if isinstance(body, str) and body.lstrip().startswith("<"):
         try:
             tree = ET.fromstring(body)
-            if tree.tag == "{urn:cwa:gov:tw:cwacommon:0.1}cwaopendata":
+            if tree.tag == f"{{{CWA_MUNICIPAL_NS}}}cwaopendata":
                 return _parse_cwa_warning_xml(tree, out, as_of, window_end)
             for loc in tree.findall(".//{*}location"):
                 area = loc.findtext("./{*}locationName")
@@ -406,6 +410,51 @@ def _supplement_partial_cwa(cwa, fallback, now):
             "supplemental_source": fallback["source"]}
 
 
+def _supplement_public_municipal_cwa(cwa, web, source, now, end):
+    """Recover confirmed Taipei positives, not coverage or cancellations, from the public mirror."""
+    # The unsigned route is documented as an XML file, not an alternate JSON schema.
+    if not _source_ok(source) or not isinstance(source.get("response"), str):
+        return cwa
+    mirror = parse_cwa_api(source, now, end)
+    issue = _time(mirror.get("issued_at_utc"))
+    # A lagged mirror must not resurface an advisory that was already cancelled.
+    if not issue or not dt.timedelta(0) <= now - issue <= dt.timedelta(hours=CWA_PUBLIC_MUNICIPAL_MAX_AGE_HOURS):
+        return cwa
+
+    def key(item):
+        name = re.sub(r"[\s　]+", "", item.get("name") or "").removesuffix("特報")
+        return name, _time(item.get("valid_to_utc"))
+
+    website_read = web["status"] in ("ready", "caution")
+    covered = {key(item) for item in cwa["warnings"] if item.get("applies_taipei") is True}
+    additions, seen_records = [], set()
+    for item in mirror["warnings"]:
+        tag = key(item)
+        start = _time(item.get("valid_from_utc"))
+        if (item.get("applies_taipei") is not True or tag in covered or
+                not tag[0] or not tag[1] or not start or not start <= now < tag[1]):
+            continue
+        # When the web source is usable, only resolve the area of the same
+        # still-listed event. An explicit area or a newer update takes precedence.
+        if website_read:
+            candidates = [seen for seen in web["warnings"] if key(seen) == tag]
+            if not candidates or any(
+                seen.get("area_verified") or not (when := _time(seen.get("issued_at_utc"))) or when > issue
+                for seen in candidates
+            ):
+                continue
+        record = tag, start, item.get("level"), tuple(item.get("affected_subareas", []))
+        if record not in seen_records:
+            additions.append({**item, "source": CWA_PUBLIC_MUNICIPAL_SOURCE})
+            seen_records.add(record)
+    if not additions:
+        return cwa
+    return {**cwa, "status": "caution", "reason": "public CWA mirror supplied verified Taipei alerts; complete coverage not established",
+            "supplemental_sources": list(dict.fromkeys([*cwa.get("supplemental_sources", []),
+                                                       CWA_PUBLIC_MUNICIPAL_SOURCE])),
+            "warnings": [*cwa["warnings"], *additions]}
+
+
 def summarize(sources, as_of_utc, window_end_utc, *, report_start_utc=None):
     from ncdr_river_relay import SOURCE_KEY, positive_taipei_warnings
     now, end = _time(as_of_utc), _time(window_end_utc)
@@ -432,6 +481,8 @@ def summarize(sources, as_of_utc, window_end_utc, *, report_start_utc=None):
             cwa = _supplement_partial_cwa(cwa, fallback, now)
         elif fallback["status"] in ("ready", "caution"):
             cwa = fallback
+        cwa = _supplement_public_municipal_cwa(
+            cwa, fallback, sources.get(CWA_PUBLIC_MUNICIPAL_SOURCE), now, end)
     urban = parse_wra_kml(sources.get("wra/inundation_warning"), "urban_inundation")
     river = parse_wra_kml(sources.get("wra/river_level_warning"), "river_level")
     report = _time(report_start_utc)
@@ -445,6 +496,7 @@ def summarize(sources, as_of_utc, window_end_utc, *, report_start_utc=None):
     cwa_city = [x for x in cwa["warnings"] if x.get("applies_taipei")]
     cities["taipei"] = {
         "status": cwa["status"], "source": cwa["source"], "active": cwa_city,
+        **({"supplemental_sources": cwa["supplemental_sources"]} if cwa.get("supplemental_sources") else {}),
         "unknown_area_warnings": sum(x.get("applies_taipei") is None for x in cwa["warnings"]),
         "urban_inundation": {"status": urban["status"], "warnings": [
             x for x in urban["warnings"] if x.get("applies_taipei")]},
