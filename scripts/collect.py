@@ -1069,7 +1069,7 @@ def build_jobs(day):
         # existing public JS as an independent fallback when the API fails.
         jobs['cwa/official_warning_api'] = (
             'https://opendata.cwa.gov.tw/api/v1/rest/datastore/W-C0033-001',
-            {'Authorization': token}, False)
+            {'Authorization': token, 'format': 'XML'}, False)
         # Taipei's local-observatory forecast (CWA county forecast, one week).
         jobs['cwa/forecast'] = ('https://opendata.cwa.gov.tw/api/v1/rest/datastore/F-C0032-001',
                                 {'Authorization': token, 'format': 'JSON', 'locationName': '臺北市'}, False)

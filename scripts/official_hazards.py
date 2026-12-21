@@ -241,6 +241,52 @@ def parse_cwa_js(source, as_of, window_end):
     return out
 
 
+def _parse_cwa_warning_xml(root, out, as_of, window_end):
+    """Read the municipality rows in CWA W-C0033-001 §2.1, not nested subareas as cities."""
+    ns = {"c": "urn:cwa:gov:tw:cwacommon:0.1"}
+    def val(node, path):
+        return (node.findtext(path, default="", namespaces=ns) or "").strip()
+
+    issued = _time(val(root, "c:sent"), TPE)
+    if (val(root, "c:status") != "Actual" or val(root, "c:scope") != "Public" or
+            val(root, "c:msgType") not in {"Alert", "Update"} or
+            issued is None or issued > as_of):
+        return {**out, "status": "unassessed", "reason": "CWA message is not a current public Alert/Update"}
+    rows = root.findall("c:dataset/c:location", ns)
+    if not rows:
+        return {**out, "status": "unassessed", "reason": "no confirmed municipal coverage in CWA message"}
+    partial, count = False, 0
+    for city in rows:
+        name = _canonical_area(val(city, "c:locationName"))
+        for event in city.findall("c:hazardConditions/c:hazards", ns):
+            count += 1
+            title = val(event, "c:info/c:phenomena")
+            level = val(event, "c:info/c:significance")
+            start = _time(val(event, "c:validTime/c:startTime"), TPE)
+            end = _time(val(event, "c:validTime/c:endTime"), TPE)
+            geocode = val(city, "c:geocode")
+            if (name not in TAIWAN_AREAS or (geocode == "63") != (name == "臺北市") or
+                    not title or not level or not start or not end or end <= start):
+                partial = True
+                continue
+            if end <= as_of or start >= window_end:
+                continue
+            subareas = list(dict.fromkeys(
+                text for loc in event.findall("c:hazard/c:info/c:affectedAreas/c:location", ns)
+                if (text := val(loc, "c:locationName"))))
+            out["warnings"].append({
+                "name": title, "level": level, "issued_at_utc": issued.isoformat(),
+                "valid_from_utc": start.isoformat(), "valid_to_utc": end.isoformat(),
+                "areas": [name], "affected_subareas": subareas, "geocode": geocode or None,
+                "area_verified": True, "applies_taipei": name == "臺北市"})
+    if not count:
+        return {**out, "status": "unassessed", "reason": "no municipal warning records in CWA message"}
+    out["status"] = "caution" if partial else "ready"
+    if partial:
+        out["reason"] = "some CWA records have invalid municipality, warning type or validity"
+    return out
+
+
 def parse_cwa_api(source, as_of, window_end):
     """Prefer the CWA municipality-specific W-C0033-001 source when present."""
     out = {"status": "missing", "source": "cwa/official_warning_api", "warnings": []}
@@ -251,6 +297,8 @@ def parse_cwa_api(source, as_of, window_end):
     if isinstance(body, str) and body.lstrip().startswith("<"):
         try:
             tree = ET.fromstring(body)
+            if tree.tag == "{urn:cwa:gov:tw:cwacommon:0.1}cwaopendata":
+                return _parse_cwa_warning_xml(tree, out, as_of, window_end)
             for loc in tree.findall(".//{*}location"):
                 area = loc.findtext("./{*}locationName")
                 if area:
@@ -346,7 +394,7 @@ def summarize(sources, as_of_utc, window_end_utc, *, report_start_utc=None):
                 current = fallback
         cities[city] = current
     cwa = parse_cwa_api(sources.get("cwa/official_warning_api"), now, end)
-    if cwa["status"] != "ready":
+    if cwa["status"] != "ready" and not cwa["warnings"]:
         fallback = parse_cwa_js(sources.get("cwa/warnings"), now, end)
         if fallback["status"] in ("ready", "caution"):
             cwa = fallback
