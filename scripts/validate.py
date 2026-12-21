@@ -110,7 +110,7 @@ def build_validation(raw, calculated):
         # Official warnings are normalized in GitHub, not inferred from
         # a prefectural headline at report-delivery time.
         city_key = (raw_city.get('key') or
-                    {'Taipei': 'taipei', 'Tokyo Minato Ward': 'tokyo_minato',
+                    {'Hong Kong': 'hong_kong', 'Taipei': 'taipei', 'Tokyo Minato Ward': 'tokyo_minato',
                      'Takamatsu': 'takamatsu'}.get(name))
         official = ((calculated.get('official_hazards') or {}).get('cities') or {}).get(city_key)
         if isinstance(official, dict):
@@ -135,7 +135,7 @@ def build_validation(raw, calculated):
                         code, f"WRA {field}: {wra.get('status')}; "
                               f"{len(wra.get('warnings') or [])} alerts explicitly scoped to Taipei; "
                               "separate from rainfall and GloFAS point screens")
-        elif city_key in ('taipei', 'tokyo_minato', 'takamatsu'):
+        elif city_key in ('hong_kong', 'taipei', 'tokyo_minato', 'takamatsu'):
             items['official_warning'] = _item('missing', 'no computed official municipal warning assessment')
         cities[name] = items
 
