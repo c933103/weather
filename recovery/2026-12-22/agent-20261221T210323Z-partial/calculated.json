@@ -1,0 +1,35 @@
+{
+  "schema": "agent_partial_calculation_v1",
+  "window_start_utc": "2026-12-21T21:00:00Z",
+  "window_end_utc": "2026-12-22T21:00:00Z",
+  "tokyo_minato": {
+    "source": "Yahoo Japan hourly weather",
+    "issue_jst": "2026-12-22T05:00:00+09:00",
+    "samples": 24,
+    "temperature_c": [
+      2,
+      11
+    ],
+    "rh_pct": {
+      "mean": 64.1666666667,
+      "min": 46,
+      "max": 90
+    },
+    "wind_ms": {
+      "mean": 1.9166666667,
+      "max": 3,
+      "maximum_direction": "NNW",
+      "modal": "NNW",
+      "gust": null
+    },
+    "apparent_c_estimate": [
+      -2.0057787727,
+      8.3325170058
+    ],
+    "wind_chill_c_min": -1.1148383015,
+    "precip_probability_max_pct": 10,
+    "not_ifs": true
+  },
+  "other_cities": "official calendar-day reference only; incomplete or mixed-cycle hourly sources rejected",
+  "raw_third_party": "not republished: redistribution rights unverified"
+}

@@ -1,0 +1,29 @@
+{
+  "jtwc": {
+    "source": "https://www.metoc.navy.mil/jtwc/products/abpwweb.txt",
+    "bulletin": "ABPW10 COR",
+    "issued_utc": "2026-12-21T08:00:00Z",
+    "valid_until_utc": "2026-12-22T06:00:00Z",
+    "wnp_tc": 0,
+    "wnp_disturbances": 0,
+    "wnp_subtropical": 0,
+    "model_tracks": "not evaluated"
+  },
+  "swpc": {
+    "source": "https://www.swpc.noaa.gov/products/3-day-forecast",
+    "issued_utc": "2026-12-21T12:30:00Z",
+    "kp_21_18_to_21_utc": 4.67,
+    "kp_22_utc_max": 3.67,
+    "r1_r2_probability_pct": 1,
+    "r3_plus_probability_pct": 1,
+    "s1_plus_probability_pct": 1
+  },
+  "regions": [
+    "Hong Kong and entire Pearl River Delta",
+    "Taiwan and adjacent waters",
+    "Luzon Strait",
+    "Tokaido-Pacific belt from Kanto to northern Kyushu including Shikoku",
+    "Ogasawara and Volcano Islands including Iwo To"
+  ],
+  "all_regions_model_impact": "not evaluated"
+}

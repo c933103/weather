@@ -1,0 +1,38 @@
+{
+  "schema": "east_asia_weather_agent_partial_v1",
+  "target_date_jst": "2026-12-22",
+  "window_start_utc": "2026-12-21T21:00:00Z",
+  "window_end_utc": "2026-12-22T21:00:00Z",
+  "collection_started_utc": "2026-12-21T21:03:23Z",
+  "collection_completed_utc": null,
+  "collection_timing": "after cutoff, no single cycle claimed",
+  "model_initialization_utc": null,
+  "workflow_run_id": null,
+  "collector_commit": null,
+  "attempted_collector_revision": "30ce0d749604154059d06edf021ea9a6a7fdfd74",
+  "execution": "agent web-source independent recovery; collector not executed",
+  "source_data_head": "52bb7d947cce41b4b1210aa624ee8aac7ebf5811",
+  "quality": "partial",
+  "files": {
+    "official_outlook.json": {
+      "path": "official_outlook.json",
+      "bytes": 3333,
+      "sha256": "7452a8aed8729ce1a7aa6b85d0d0be4936b8319a494d1340accb18c5b9470d6f"
+    },
+    "calculated.json": {
+      "path": "calculated.json",
+      "bytes": 903,
+      "sha256": "6a3f265b0a343604c59e4077ade98bd1f18cf42b3f1685e386d71a5d77cd4d10"
+    },
+    "regional.json": {
+      "path": "regional.json",
+      "bytes": 895,
+      "sha256": "2eed481f18a13329565019b2f24877ec5f27b8ac1f2ebea5904638fb288ba107"
+    },
+    "validation.json": {
+      "path": "validation.json",
+      "bytes": 814,
+      "sha256": "5b43a304989999367807a2e445444e1160909937411a398348951dba49ac298a"
+    }
+  }
+}

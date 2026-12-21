@@ -1,0 +1,28 @@
+{
+  "status": "partial_not_bundle_compatible",
+  "official_daily": "normalized source values; not collector checksum validated",
+  "missing": [
+    "IFS hourly and ensemble",
+    "GFS",
+    "CAMS AQI and UV",
+    "pressure 24h and seven-day surge",
+    "WBGT radiation-aware",
+    "ensemble snow probability",
+    "EC46",
+    "AIFS",
+    "WN3",
+    "coastal surge",
+    "current JMA Kikikuru",
+    "WRA",
+    "current local warnings for all cities",
+    "JMA issued week2",
+    "HKO native graphic bytes",
+    "IFS and AIFS charts",
+    "official chart binary transfer to GitHub"
+  ],
+  "cutoff": "independent recovery started after 06:00 JST",
+  "stale_canonical_date": "2026-12-21",
+  "dated_path_result": "404",
+  "source_access": "container DNS failure; web API fetch failure",
+  "no_latest_promotion": true
+}
