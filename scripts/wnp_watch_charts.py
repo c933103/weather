@@ -1,5 +1,5 @@
 """Fetch inspectable ECMWF plots. No inference from availability or filenames."""
-import concurrent.futures
+import time
 import datetime as dt
 import hashlib
 import json
@@ -72,30 +72,56 @@ def collect_one(item, folder):
         rec.update(status='PNG_REQUIRES_VISUAL_VERIFICATION', artifact=file.name,
                    sha256=hashlib.sha256(data).hexdigest())
     except Exception as err:
+        rec['http_status'] = getattr(err, 'code', None)
         rec['error'] = str(err)[:160]
     return rec
 
 
 def collect(cycles, folder):
     folder.mkdir(exist_ok=True, parents=True)
-    items = list(requests_for(cycles))
-    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
-        rows = []
-        for start in range(0, len(items), 60):
-            block = items[start:start+60]
-            # Probe each model and each map area before requesting every lead.
-            sample = list(pool.map(lambda item: collect_one(item, folder), block[:12]))
-            rows.extend(sample)
-            if any('artifact' in r for r in sample[8:]):
-                rows.extend(pool.map(lambda item: collect_one(item, folder), block[12:]))
+    blocks = [list(requests_for([cycle])) for cycle in cycles]
+    rows = []
+    deadline = time.monotonic()+220
+    # Try one meteogram for each base time before expanding a cycle.
+    # Serial requests prevent a missing new run exhausting the host quota.
+    stopped = None
+    def attempt(item):
+        nonlocal stopped
+        if stopped or time.monotonic()>=deadline:
+            stopped = stopped or 'time budget'
+            return False
+        if rows:
+            time.sleep(2)
+        rec = collect_one(item,folder)
+        rows.append(rec)
+        if rec.get('http_status') in (403,429):
+            stopped = rec['error']
+        return 'artifact' in rec
+    ok = {}
+    for i in (0,1,8,10):
+        for j,block in enumerate(blocks):
+            ok[j,i] = attempt(block[i])
+    for i in (2,3,4,5,6,7,9,11,*range(12,60)):
+        for j,block in enumerate(blocks):
+            probe = i%2 if i<8 else 8+2*((i-8)//2%2)
+            if ok[j,probe]:
+                attempt(block[i])
     result = {'notice': 'Verify chart title, actual cycle, valid time, legend and geography. '
               'Missing or unavailable plots require direct retrieval. Wave legends are in the viewer.',
-              'downloaded': sum('artifact' in r for r in rows), 'requests': rows}
+              'stopped': stopped, 'planned': sum(map(len,blocks)), 'downloaded': sum('artifact' in r for r in rows), 'requests': rows}
     (folder/'charts.json').write_text(json.dumps(result, indent=2))
     return result
 
 
 if __name__ == '__main__':
     from wnp_watch_collect import latest_cycles
-    result = collect(latest_cycles(dt.datetime.now(dt.timezone.utc)), Path('output/wnp-watch/charts'))
+    from wnp_fields import collect as collect_fields
+    cycles=latest_cycles(dt.datetime.now(dt.timezone.utc))
+    folder=Path('output/wnp-watch/charts')
+    try:
+        fields=collect_fields(cycles,folder)
+        print('Decoded IFS probabilities:',[len(r['fields']) for r in fields['runs']],flush=True)
+    except Exception as exc:
+        print('Probability retrieval failed:',str(exc)[:160],flush=True)
+    result = collect(cycles,folder)
     print('ECMWF PNGs retrieved for inspection:', result['downloaded'], '/', len(result['requests']))

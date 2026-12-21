@@ -1507,7 +1507,11 @@ def collect(day, out, *, local_commit=None):
         root['cities'][CITIES[k][0]]['temperature_ensemble']['check']['members_ready']
         for k in ('hong_kong', 'tokyo_minato'))
     warning_sources = [s for n, s in root['sources'].items() if n.startswith('jtwc/warning_')]
-    q['jtwc_warnings_ready'] = all(s['ok'] for s in warning_sources)
+    from watch_alerts import validity
+    basin_valid = validity(abpw_text or '', now) if isinstance(abpw_text,str) else None
+    explicitly_empty = bool(re.search(r'TROPICAL CYCLONE SUMMARY:\s*NONE', (abpw_text or '').split('SOUTH PACIFIC AREA')[0])) if isinstance(abpw_text,str) else False
+    q['jtwc_warnings_ready'] = bool(basin_valid and (warning_sources or explicitly_empty)
+                                      and all(s.get('ok') and s.get('response') for s in warning_sources))
     q['reasons'] += [
         'GloFAS grids have not been matched to applicable river reaches and flood thresholds.',
         'Urban inundation warning/risk feeds still need independent city-specific validation; rainfall and GloFAS point discharge alone do not establish inundation depth.',
@@ -1584,6 +1588,29 @@ def main():
     except ValueError as exc:
         parser.error(str(exc))
     root = collect(day, args.out_dir, local_commit=args.collector_commit)
+    # Sidecar stays outside the validated edition. A delayed WNP cron can
+    # recover independently from the morning raw artifact, including on push.
+    from watch_alerts import harvest
+    from wnp_watch_collect import fetch_text
+    try:
+        now = dt.datetime.now(UTC)
+        primary = root['sources']['jtwc/outlook'].get('response')
+        evidence = harvest(fetch_text, now, primary)
+        evidence['collected_utc'] = now.isoformat()
+        evidence['primary'] = primary
+        (args.out_dir/'jtwc-independent.json').write_text(json.dumps(evidence,indent=2))
+        print('JTWC slots:',{k:v['classification'] for k,v in evidence['slots'].items()},flush=True)
+    except Exception as exc:
+        print('Independent JTWC inventory pending:',str(exc)[:180],flush=True)
+    if os.getenv('GITHUB_EVENT_NAME') == 'push':
+        # Exercise the independent decoder on a main-branch smoke run only.
+        try:
+            from wnp_fields import collect as collect_fields
+            from wnp_watch_collect import latest_cycles
+            fields=collect_fields(latest_cycles(dt.datetime.now(UTC)),args.out_dir/'wnp-watch/charts',seconds=85)
+            print('IFS probability fields:',[len(r['fields']) for r in fields['runs']],flush=True)
+        except Exception as exc:
+            print('IFS field smoke pending:',str(exc)[:180],flush=True)
     # Missing core numerical inputs are operational failure, but files are still
     # published by the workflow so the 06:00 report can explain the exact gaps.
     gates = ('core_24h_ready', 'air_24h_ready', 'chart_320h_ready', 'all_city_hourly_tides_ready', 'coastal_surge_24h_ready', 'snow_probability_inputs_ready', 'regional_384h_sample_inputs_ready')

@@ -47,6 +47,7 @@ def fetch_text(url, byte_limit=MAX_SOURCE_BYTES):
         request = urllib.request.Request(url, headers={'User-Agent': USER_AGENT})
         with urllib.request.urlopen(request, timeout=12) as response:
             result['http_status'] = response.status
+            result['last_modified'] = response.headers.get('Last-Modified') if hasattr(response, 'headers') else None
             data = response.read(byte_limit + 1)
             if len(data) > byte_limit:
                 raise ValueError('response exceeds byte limit')
@@ -203,6 +204,10 @@ def collection(now):
             'No field becomes assessed from a source filename, index or older run',
         ],
     }
+    from watch_alerts import harvest
+    jt = result['jtwc']
+    jt['independent'] = harvest(fetch_text, now, jt.get('raw_advisory'))
+    jt['tcfa_inventory'] = {k:v['classification'] for k,v in jt['independent']['slots'].items() if k.startswith('WTPN2')}
     # Current plus immediate fallback and predecessor are all attempted in
     # this run; previous success never blocks newer cycles.
     for cycle in cycles:

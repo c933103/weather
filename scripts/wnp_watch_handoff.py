@@ -66,6 +66,10 @@ def package(source, destination, *, publication=None):
                     for stream, record in streams.items()}
             for cycle, streams in snapshot['ecmwf']['ifs_cyclone'].items()},
     }
+    if 'independent' in jtwc:
+        result['jtwc']['independent'] = jtwc['independent']
+        result['jtwc']['tcfa_inventory'] = jtwc['tcfa_inventory']
+        result['jtwc']['bulletin'] = jtwc.get('raw_advisory')
     if 'aifs_ens_cyclone' in snapshot['ecmwf']:
         result['ecmwf_aifs_ens_track_inventory'] = {
             cycle: {k: record[k] for k in ('status', 'cycle_utc') if k in record}
@@ -75,6 +79,11 @@ def package(source, destination, *, publication=None):
         info = json.loads(plots.read_text())
         result['charts'] = dict(downloaded=info['downloaded'], requested=len(info['requests']),
                                 artifact_directory='charts', notice=info['notice'])
+        result['charts'].update(planned=info.get('planned'),stopped=info.get('stopped'),
+                                failures=[r.get('error') for r in info['requests'] if 'error' in r][:8])
+    fields = plots.with_name('ifs-probabilities.json')
+    if fields.is_file():
+        result['ifs_probabilities'] = json.loads(fields.read_text())
     if publication is not None:
         result['publication'] = publication
     (destination / 'latest.json').write_text(
