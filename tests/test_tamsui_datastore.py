@@ -169,13 +169,30 @@ class TamsuiDatastoreTest(unittest.TestCase):
             status = 200
             headers = {}
 
+        real_datetime = dt.datetime
+
+        class EditionClock(real_datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return START.astimezone(tz) if tz else START.replace(tzinfo=None)
+
+        from test_cwa_public_municipal_mirror import rain
+
         data = sources()
         data['cwa/tamsui_tides'] = self.html_source(ROWS)
 
         for html_available in (False, True):
             with self.subTest(html_available=html_available):
+                # At the 21Z edition clock this source is about 0.14h or 7.14h old.
+                # A mistaken 36-hour global limit would accept the stale control.
+                warning_sent = '2026-12-16T04:51:34+08:00' if html_available else '2026-12-15T21:51:34+08:00'
+                warning = ('<?xml version="1.0"?>' + rain()['response'].replace(
+                    '2023-10-10T03:51:34+08:00', warning_sent))
+
                 def offline_get(req, timeout):
                     url = req.full_url
+                    if url == warning_url:
+                        return Response(warning.encode())
                     if html_available and url.startswith(self._tamsui_html_url):
                         return Response(data['cwa/tamsui_tides']['response'].encode())
                     raise urllib.error.HTTPError(url, 404, 'fixture', {}, io.BytesIO())
@@ -189,6 +206,7 @@ class TamsuiDatastoreTest(unittest.TestCase):
                             'response': xml, 'upstream_bytes': count, 'upstream_sha256': digest}
 
                 with (patch.dict('os.environ', {'CWA_API_KEY': 'fixture-only-tide-token'}),
+                      patch('collect.dt.datetime', EditionClock),
                       patch('collect.request_cwa_tide_file', side_effect=offline_file) as file_fetch,
                       tempfile.TemporaryDirectory() as directory,
                       patch('urllib.request.urlopen', side_effect=offline_get),
@@ -199,12 +217,19 @@ class TamsuiDatastoreTest(unittest.TestCase):
                       patch('collect.collect_tracks', return_value={'ok': False, 'status': 'unpublished'}),
                       contextlib.redirect_stdout(io.StringIO())):
                     day = dt.date(2026, 12, 16)
-                    self._tamsui_html_url = collect.build_jobs(day)['cwa/tamsui_tides'][0]
+                    jobs = collect.build_jobs(day)
+                    warning_url = jobs[collect.CWA_PUBLIC_MUNICIPAL_SOURCE][0]
+                    self._tamsui_html_url = jobs['cwa/tamsui_tides'][0]
                     out = Path(directory)
                     raw = collect.collect(day, out)
                     manifest_text = (out / 'latest' / 'manifest.json').read_text()
                     manifest = json.loads(manifest_text)
 
+                warning_source = manifest['source_status'][collect.CWA_PUBLIC_MUNICIPAL_SOURCE]
+                self.assertEqual(warning_source['freshness']['status'],
+                                 'current' if html_available else 'stale')
+                self.assertEqual(warning_source['issued_at_utc'],
+                                 dt.datetime.fromisoformat(warning_sent).astimezone(collect.UTC).isoformat())
                 if html_available:
                     file_fetch.assert_not_called()
                     self.assertNotIn('cwa/tide_api', manifest['source_status'])
