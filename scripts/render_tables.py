@@ -238,7 +238,11 @@ def _tokki_floor(c, digest, official=None):
         for item in official.get('active') or []:
             title = item.get('name')
             if title:
-                tokens.append('公式' + str(title).replace('|', '／')[:30])
+                text = '公式' + str(title).replace('|', '／')[:30]
+                if item.get('affected_subareas'):
+                    text += '（対象：' + '、'.join(
+                        str(area).replace('|', '／') for area in item['affected_subareas']) + '）'
+                tokens.append(text)
         if official.get('status') != 'ready':
             tokens.append('公式警報一部未検証')
         if official.get('unknown_area_warnings'):
