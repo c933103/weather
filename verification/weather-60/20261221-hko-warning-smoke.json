@@ -1,0 +1,50 @@
+{
+  "scope": "Minimal evidence projection, not an exact copy of the ZIP, not a forecast publication, and not a check of the scheduled report or Android delivery. No warning narrative, other location fields, URL fields, credentials or raw provider archive copied.",
+  "collector_commit": "30ce0d749604154059d06edf021ea9a6a7fdfd74",
+  "target_date_jst": "2026-12-22",
+  "workflow_run_id": "50760704819",
+  "source_artifact": {
+    "id": 17419998617,
+    "sha256": "bdbe1383be6fecd372a80c5c1d0184c0da90203df03cec9408234ca271b96e2a",
+    "expires_at_utc": "2027-01-04T08:34:33Z",
+    "member_sha256": {
+      "2026-12-22_raw.json": "06225a392d807630748c9ca411046e5e2cb95f01fe5ebf04362e22d70b480db0",
+      "latest/calculated.json": "bdfede193e9e0d3fc7a1aff4967d8c35e05014c573fc977ce429fcb857f9891d",
+      "latest/manifest.json": "f5fdde1cc7002a9a921e4a3266028457cf05a2d2afe6908a26490a630731d492",
+      "latest/table2.md": "f2a81dae2f1986683b2709617b7d505049df2cfc18a4717b3b09a4cbba9074ea"
+    }
+  },
+  "hko_summary": {
+    "fetched_at_utc": "2026-12-21T08:32:37.971739+00:00",
+    "http_status": 200,
+    "warning": {
+      "name": "Cold Weather Warning",
+      "code": "WCOLD",
+      "actionCode": "REISSUE",
+      "issueTime": "2026-12-19T11:45:00+08:00",
+      "updateTime": "2026-12-21T16:20:00+08:00"
+    }
+  },
+  "matching_detail": {
+    "fetched_at_utc": "2026-12-21T08:32:37.967165+00:00",
+    "http_status": 200,
+    "warning_statement_code": "WCOLD",
+    "update_time": "2026-12-21T16:20:00+08:00"
+  },
+  "normalized_hong_kong": {
+    "status": "ready",
+    "warning": {
+      "name": "Cold Weather Warning",
+      "code": "WCOLD",
+      "status": "REISSUE",
+      "issued_at_utc": "2026-12-19T03:45:00+00:00",
+      "updated_at_utc": "2026-12-21T08:20:00+00:00",
+      "expires_at_utc": null
+    },
+    "detail_updated_at_utc": "2026-12-21T08:20:00+00:00",
+    "active_count": 1,
+    "cancelled_count": 0,
+    "expired_count": 0
+  },
+  "staged_table2_hong_kong_notes": "高PM・公式Cold Weather Warning"
+}
