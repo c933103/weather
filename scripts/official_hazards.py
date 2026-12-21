@@ -501,7 +501,7 @@ def _hko_capture(source, as_of):
     return fetched, "ready"
 
 
-def _hko_detail(source, as_of, family, code, updated):
+def _hko_detail(source, as_of, family, code, earliest):
     fetched, status = _hko_capture(source, as_of)
     payload = source.get("response") if status == "ready" else None
     rows = payload.get("details") if isinstance(payload, dict) else None
@@ -517,7 +517,7 @@ def _hko_detail(source, as_of, family, code, updated):
             continue
         stamp = _hko_time(row.get("updateTime"))
         contents = row.get("contents")
-        if (stamp is None or not updated <= stamp <= fetched or
+        if (stamp is None or not earliest <= stamp <= fetched or
                 not isinstance(contents, list) or
                 not contents or not all(isinstance(text, str) and text.strip() for text in contents)):
             continue
@@ -574,7 +574,9 @@ def parse_hko_warnings(summary, detail, as_of):
         elif expiry is not None and expiry <= fetched:
             out["expired"].append(entry)
         else:
-            out["active"].append({**entry, **_hko_detail(detail, as_of, family, code, updated)})
+            # HKO can report updateTime earlier than issueTime. Detail must
+            # not belong to an earlier warning episode in either ordering.
+            out["active"].append({**entry, **_hko_detail(detail, as_of, family, code, max(issued, updated))})
     if issues:
         out["issued_at_utc"] = max(issues).isoformat()
     if invalid:

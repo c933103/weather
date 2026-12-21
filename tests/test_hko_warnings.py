@@ -103,6 +103,22 @@ class HkoWarningTests(unittest.TestCase):
         self.assertEqual(row["name"], "Red Rainstorm Warning Signal")
         self.assertEqual(row["detail"]["contents"], ["Current red bulletin"])
 
+    def test_detail_must_not_predate_either_summary_timestamp(self):
+        earlier = "2026-12-20T05:00:00+08:00"
+        between = "2026-12-20T06:00:00+08:00"
+        later = "2026-12-20T11:40:00+08:00"
+        for issued, updated in ((later, earlier), (earlier, later)):
+            with self.subTest(issued=issued, updated=updated):
+                summary = source({"WTS": statement("WTS", "EXTEND", issue=issued, update=updated)})
+                older = detail("WTS", ["Previous bulletin"], update=between)
+                got = parse_hko_warnings(summary, source({"details": [older]}), NOW)
+                self.assertEqual(got["status"], "ready")
+                self.assertEqual(got["active"][0]["status"], "EXTEND")
+                self.assertNotIn("detail", got["active"][0])
+                current = detail("WTS", ["Current bulletin"], update=later)
+                got = parse_hko_warnings(summary, source({"details": [older, current]}), NOW)
+                self.assertEqual(got["active"][0]["detail"]["contents"], ["Current bulletin"])
+
     def test_detail_conflict_cannot_suppress_positive_or_supply_text(self):
         got = parse_hko_warnings(source({"WMSGNL": statement("WMSGNL")}), source({"details": [
             detail("WMSGNL", ["One bulletin"]), detail("WMSGNL", ["Conflicting bulletin"]),
