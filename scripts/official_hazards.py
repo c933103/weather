@@ -374,6 +374,38 @@ def parse_wra_kml(source, kind):
             "reason": "WRA placemark does not establish current scoped warning validity"}
 
 
+def _supplement_partial_cwa(cwa, fallback, now):
+    """Keep qualified XML and add only scoped, timed, distinct JS coverage."""
+    if fallback["status"] not in ("ready", "caution"):
+        return cwa
+
+    def label(item):
+        return re.sub(r"[\s　]+", "", item.get("name") or "").removesuffix("特報")
+
+    additional = []
+    for warning in fallback["warnings"]:
+        issued = _time(warning.get("issued_at_utc"))
+        expiry = _time(warning.get("valid_to_utc"))
+        if (not warning.get("area_verified") or not warning.get("areas") or not label(warning) or
+                issued is None or expiry is None or not issued <= now < expiry):
+            continue
+        # Use the expiry to identify the same event when the two products call its
+        # issuance/validity start different things. A new expiry is not assumed
+        # to be equivalent. Preserve XML scope/details wherever both agree.
+        overlap = {area for primary in cwa["warnings"]
+                   if label(primary) == label(warning)
+                   and _time(primary.get("valid_to_utc")) == expiry
+                   for area in primary.get("areas") or []}
+        areas = [area for area in warning["areas"] if area not in overlap]
+        if areas:
+            additional.append({**warning, "areas": areas, "applies_taipei": "臺北市" in areas,
+                               "source": fallback["source"]})
+    if not additional:
+        return cwa
+    return {**cwa, "warnings": [*cwa["warnings"], *additional],
+            "supplemental_source": fallback["source"]}
+
+
 def summarize(sources, as_of_utc, window_end_utc, *, report_start_utc=None):
     from ncdr_river_relay import SOURCE_KEY, positive_taipei_warnings
     now, end = _time(as_of_utc), _time(window_end_utc)
@@ -394,9 +426,11 @@ def summarize(sources, as_of_utc, window_end_utc, *, report_start_utc=None):
                 current = fallback
         cities[city] = current
     cwa = parse_cwa_api(sources.get("cwa/official_warning_api"), now, end)
-    if cwa["status"] != "ready" and not cwa["warnings"]:
+    if cwa["status"] != "ready":
         fallback = parse_cwa_js(sources.get("cwa/warnings"), now, end)
-        if fallback["status"] in ("ready", "caution"):
+        if cwa["warnings"]:
+            cwa = _supplement_partial_cwa(cwa, fallback, now)
+        elif fallback["status"] in ("ready", "caution"):
             cwa = fallback
     urban = parse_wra_kml(sources.get("wra/inundation_warning"), "urban_inundation")
     river = parse_wra_kml(sources.get("wra/river_level_warning"), "river_level")
