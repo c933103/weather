@@ -45,8 +45,8 @@
     }
   },
   "schema": "east_asia_weather_validation_v1",
-  "generated_at_utc": "2026-12-20T23:25:58.496080+00:00",
-  "target_date_jst": "2026-12-21",
+  "generated_at_utc": "2026-12-22T02:06:13.719275+00:00",
+  "target_date_jst": "2026-12-22",
   "cities": {
     "Hong Kong": {
       "temperature": {
@@ -116,6 +116,10 @@
       "pollen": {
         "status": "missing",
         "detail": "no pollen block for this city (CAMS pollen is Europe-only: no claim either way)"
+      },
+      "official_warning": {
+        "status": "ok",
+        "detail": "0 exact-area official alerts; zero is a current warning snapshot, not a 24h safety forecast"
       }
     },
     "Taipei": {
@@ -188,8 +192,8 @@
         "detail": "no pollen block for this city (CAMS pollen is Europe-only: no claim either way)"
       },
       "official_warning": {
-        "status": "caution",
-        "detail": "municipal warning applicability: caution; not independently validated"
+        "status": "ok",
+        "detail": "0 exact-area official alerts; zero is a current warning snapshot, not a 24h safety forecast"
       },
       "wra_urban_warning": {
         "status": "caution",
@@ -247,7 +251,7 @@
       },
       "fog": {
         "status": "ok",
-        "detail": "classification: mist"
+        "detail": "low visibility corroborated by humidity / dew-point spread / low cloud at the same hours"
       },
       "frost": {
         "status": "ok",
@@ -271,7 +275,7 @@
       },
       "official_warning": {
         "status": "ok",
-        "detail": "2 exact-area official alerts; zero is a current warning snapshot, not a 24h safety forecast"
+        "detail": "0 exact-area official alerts; zero is a current warning snapshot, not a 24h safety forecast"
       }
     },
     "Takamatsu": {
@@ -320,8 +324,8 @@
         "detail": "leading and second pollutants are read at the worst-AQI hour itself"
       },
       "fog": {
-        "status": "ok",
-        "detail": "classification: none"
+        "status": "caution",
+        "detail": "visibility below 1,000 m WITHOUT saturation corroboration at those hours: report reduced visibility, never fog"
       },
       "frost": {
         "status": "ok",
@@ -368,8 +372,8 @@
     },
     "official_warnings": {
       "cwa": {
-        "status": "caution",
-        "detail": "caution: some active warnings have missing issue, expiry or exact area"
+        "status": "ok",
+        "detail": "ready: exact-area alerts and issue/valid times retained"
       },
       "wra_urban_inundation": {
         "status": "caution",
@@ -426,7 +430,7 @@
   "products": {
     "chart": {
       "status": "ok",
-      "detail": "PNG signature ok, 312655 bytes"
+      "detail": "PNG signature ok, 305988 bytes"
     },
     "chart_svg": {
       "status": "ok",
@@ -434,7 +438,7 @@
     },
     "chart_aifs": {
       "status": "ok",
-      "detail": "PNG signature ok, 302555 bytes"
+      "detail": "PNG signature ok, 294178 bytes"
     },
     "chart_aifs_svg": {
       "status": "ok",
@@ -442,7 +446,7 @@
     },
     "chart_official": {
       "status": "ok",
-      "detail": "PNG signature ok, 282431 bytes"
+      "detail": "PNG signature ok, 280020 bytes"
     },
     "chart_official_svg": {
       "status": "ok",
@@ -486,8 +490,8 @@
       ],
       "hko_daily_points": 18,
       "annotation_counts": {
-        "official_weather": 15,
-        "ifs_weather_reference": 13,
+        "official_weather": 16,
+        "ifs_weather_reference": 12,
         "ifs_confidence_reference": 28,
         "jma_precipitation_reliability": 5
       },
