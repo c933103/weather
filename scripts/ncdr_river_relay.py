@@ -21,12 +21,26 @@ def collect_wra_river_relay():
     try:
         feed, info = get(ACTIVE, high_water=True, socket_timeout=8, max_backoff=10)
         out.update(http_status=200, fetched_at_utc=info["fetched_utc"])
+        # Transport timestamps are evidence only, not authorization to relax
+        # the existing publication-time or complete-CAP acceptance gates.
+        out["transport_receipt"] = {key: info[key] for key in
+                                    ("http_date_utc", "http_last_modified_utc", "http_age_seconds")
+                                    if key in info}
         if len(feed) > MAX_FEED_SIZE:
             raise ValueError("active Atom payload too large")
         seen = parse_atom(feed, clock(out["fetched_at_utc"]), high_water=True)
         urls = list(seen["wra_urls"].values())
-        if not seen["fresh"] or len(urls) > MAX_CAPS:
-            raise ValueError("active feed stale or high-water retrieval limit exceeded")
+        # Both rejections remain fail-closed, but retain the exact signal
+        # that distinguishes stale upstream data from a bounded fan-out.
+        rejected = []
+        if not seen["fresh"]:
+            rejected.append("active feed freshness outside window")
+        if len(urls) > MAX_CAPS:
+            rejected.append("high-water retrieval limit exceeded")
+        if rejected:
+            raise ValueError("; ".join(rejected) +
+                             f"; updated={seen['updated']}; age_seconds={seen['age_seconds']}"
+                             f"; entries={seen['entries']}; high_water_caps={len(urls)}; limit={MAX_CAPS}")
 
         def fetch(url):
             data, _ = get(url, high_water=True, is_cap=True, socket_timeout=8, max_backoff=10)

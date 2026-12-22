@@ -196,3 +196,36 @@ class TestRelay(unittest.TestCase):
                     self.assertFalse(result['ok'])
                     self.assertIsNone(result['response'])
                     self.assertEqual(result['error']['code'], 'NCDR_RIVER_NOT_QUALIFIED')
+
+    def test_rejection_distinguishes_feed_freshness_from_bounded_fanout(self):
+        # No CAP retrieval or positive result on any rejected feed, including
+        # when both conditions apply. Numeric observations survive in the
+        # error object retained by the manifest without storing failed XML.
+        # Construct valid distinct archive identifiers independent of clock.
+        urls = [ACTIVE.rsplit("/webapi/", 1)[0] +
+                f"/Capstorage/WRA/2026/highWater/WRA_WaterLevelWarn_2026102311{i:02d}00_0000.cap"
+                for i in range(5)]
+        for n, delta, expected in (
+                (1, timedelta(hours=-2), ("freshness outside window",)),
+                (1, timedelta(minutes=6), ("freshness outside window",)),
+                (5, timedelta(), ("retrieval limit exceeded",)),
+                (5, timedelta(hours=-2), ("freshness outside window", "retrieval limit exceeded"))):
+            with self.subTest(n=n, delta=delta):
+                snap = self.snapshot(*[(self.raw, url) for url in urls[:n]], stamp=self.now + delta)
+                stamp = {"fetched_utc": snap["fetched_at_utc"],
+                         "http_date_utc": self.now.isoformat(), "http_age_seconds": 0,
+                         "unrelated_header": "not-to-retain"}
+                with patch("ncdr_river_relay.get", return_value=(snap["response"]["feed_xml"].encode(), stamp)) as get:
+                    result = collect_wra_river_relay()
+                self.assertEqual(get.call_count, 1)
+                self.assertEqual(result["transport_receipt"],
+                                 {"http_date_utc": self.now.isoformat(), "http_age_seconds": 0})
+                self.assertFalse(result["ok"])
+                self.assertIsNone(result["response"])
+                self.assertEqual(result["error"]["code"], "NCDR_RIVER_NOT_QUALIFIED")
+                message = result["error"]["message"]
+                for text in expected:
+                    self.assertIn(text, message)
+                self.assertIn(f"age_seconds={int(-delta.total_seconds())}", message)
+                self.assertIn(f"high_water_caps={n}; limit=4", message)
+                self.assertEqual(positive_taipei_warnings(result, self.now), [])

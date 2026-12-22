@@ -220,7 +220,21 @@ def get(url, *, is_cap=False, high_water=False, socket_timeout=10, max_backoff=6
                 data = response.read(MAX_BYTES + 1)
                 if len(data) > MAX_BYTES:
                     raise ValueError("payload too large")
-                return data, {"mime": mime, "fetched_utc": datetime.now(timezone.utc).isoformat()}
+                # A CAP publication time does not prove when the current
+                # Atom index was last refreshed. Retain only bounded public
+                # HTTP cache/timestamp metadata, never cookies or other headers.
+                metadata = {"mime": mime, "fetched_utc": datetime.now(timezone.utc).isoformat()}
+                for header, key in (("Date", "http_date_utc"), ("Last-Modified", "http_last_modified_utc")):
+                    try:
+                        stamp = parsedate_to_datetime(response.headers.get(header, ""))
+                        if stamp.utcoffset() is not None:
+                            metadata[key] = stamp.astimezone(timezone.utc).isoformat()
+                    except (ValueError, TypeError, OverflowError):
+                        pass
+                age = response.headers.get("Age", "")
+                if re.fullmatch(r"[0-9]{1,10}", age):
+                    metadata["http_age_seconds"] = int(age)
+                return data, metadata
         except HTTPError as error:
             with error:
                 delay = retry_delay(error.headers.get("Retry-After"), datetime.now(timezone.utc))
