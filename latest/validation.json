@@ -9,44 +9,44 @@
     },
     "cities": {
       "Hong Kong": {
-        "status": "missing",
-        "detail": "missing: hourly valid-time summaries; model initialization unverified; member-based statistics unavailable"
+        "status": "caution",
+        "detail": "complete: hourly valid-time summaries; model initialization unverified; member-based statistics unavailable"
       },
       "Taipei": {
-        "status": "missing",
-        "detail": "missing: hourly valid-time summaries; model initialization unverified; member-based statistics unavailable"
+        "status": "caution",
+        "detail": "complete: hourly valid-time summaries; model initialization unverified; member-based statistics unavailable"
       },
       "Tokyo Minato Ward": {
-        "status": "missing",
-        "detail": "missing: hourly valid-time summaries; model initialization unverified; member-based statistics unavailable"
+        "status": "caution",
+        "detail": "complete: hourly valid-time summaries; model initialization unverified; member-based statistics unavailable"
       },
       "Takamatsu": {
-        "status": "missing",
-        "detail": "missing: hourly valid-time summaries; model initialization unverified; member-based statistics unavailable"
+        "status": "caution",
+        "detail": "complete: hourly valid-time summaries; model initialization unverified; member-based statistics unavailable"
       }
     },
     "wbgt_reference": {
       "Hong Kong": {
-        "status": "missing",
-        "detail": "not assessed"
+        "status": "caution",
+        "detail": "Liljegren diagnostic from hourly mean inputs; not instantaneous or a member mean"
       },
       "Taipei": {
-        "status": "missing",
-        "detail": "not assessed"
+        "status": "caution",
+        "detail": "Liljegren diagnostic from hourly mean inputs; not instantaneous or a member mean"
       },
       "Tokyo Minato Ward": {
-        "status": "missing",
-        "detail": "not assessed"
+        "status": "caution",
+        "detail": "Liljegren diagnostic from hourly mean inputs; not instantaneous or a member mean"
       },
       "Takamatsu": {
-        "status": "missing",
-        "detail": "not assessed"
+        "status": "caution",
+        "detail": "Liljegren diagnostic from hourly mean inputs; not instantaneous or a member mean"
       }
     }
   },
   "schema": "east_asia_weather_validation_v1",
-  "generated_at_utc": "2026-12-22T02:06:13.719275+00:00",
-  "target_date_jst": "2026-12-22",
+  "generated_at_utc": "2026-12-22T20:10:13.378606+00:00",
+  "target_date_jst": "2026-12-23",
   "cities": {
     "Hong Kong": {
       "temperature": {
@@ -251,7 +251,7 @@
       },
       "fog": {
         "status": "ok",
-        "detail": "low visibility corroborated by humidity / dew-point spread / low cloud at the same hours"
+        "detail": "classification: none"
       },
       "frost": {
         "status": "ok",
@@ -324,8 +324,8 @@
         "detail": "leading and second pollutants are read at the worst-AQI hour itself"
       },
       "fog": {
-        "status": "caution",
-        "detail": "visibility below 1,000 m WITHOUT saturation corroboration at those hours: report reduced visibility, never fog"
+        "status": "ok",
+        "detail": "classification: mist"
       },
       "frost": {
         "status": "ok",
@@ -364,7 +364,7 @@
     },
     "cyclone_verification": {
       "status": "caution",
-      "detail": "Regional IFS medium-range BUFR model trajectories retrieved; agreement with official warning tracks and EC46 ensemble tracks remain unverified."
+      "detail": "Regional IFS medium-range BUFR model trajectories retrieved; agreement with official warning tracks and EC46 ensemble tracks remain unverified. The deterministic and ensemble streams are from different cycles."
     },
     "space_weather": {
       "status": "ok",
@@ -413,6 +413,7 @@
       }
     ],
     "new_source_failures": [
+      "ncdr/wra_river_active_relay",
       "wra/inundation_public_index"
     ],
     "quality_state": "partial",
@@ -423,6 +424,7 @@
       "Regional 3x3 sample grids provide actual 384h mean/spread guidance; official cyclone tracks and warnings must be combined with the grid at 06:00. The grid alone is not complete spatial cyclone coverage.",
       "jma/kagawa_warnings: stale source timestamp; not current evidence",
       "wra/inundation_public_index: request failed (None)",
+      "ncdr/wra_river_active_relay: request failed (200)",
       "ecmwf/cyclone_product: request failed (404)"
     ],
     "products_invalid": []
@@ -430,7 +432,7 @@
   "products": {
     "chart": {
       "status": "ok",
-      "detail": "PNG signature ok, 305988 bytes"
+      "detail": "PNG signature ok, 296875 bytes"
     },
     "chart_svg": {
       "status": "ok",
@@ -438,7 +440,7 @@
     },
     "chart_aifs": {
       "status": "ok",
-      "detail": "PNG signature ok, 294178 bytes"
+      "detail": "PNG signature ok, 294293 bytes"
     },
     "chart_aifs_svg": {
       "status": "ok",
@@ -446,7 +448,7 @@
     },
     "chart_official": {
       "status": "ok",
-      "detail": "PNG signature ok, 280020 bytes"
+      "detail": "PNG signature ok, 276423 bytes"
     },
     "chart_official_svg": {
       "status": "ok",
@@ -490,8 +492,8 @@
       ],
       "hko_daily_points": 18,
       "annotation_counts": {
-        "official_weather": 16,
-        "ifs_weather_reference": 12,
+        "official_weather": 15,
+        "ifs_weather_reference": 13,
         "ifs_confidence_reference": 28,
         "jma_precipitation_reliability": 5
       },

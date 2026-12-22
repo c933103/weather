@@ -1,13 +1,13 @@
 {
   "schema": "east_asia_weather_raw_v3",
-  "target_date_jst": "2026-12-22",
-  "collection_utc": "2026-12-22T02:05:17.626201+00:00",
-  "window_start_utc": "2026-12-21T21:00:00+00:00",
-  "window_end_utc": "2026-12-22T21:00:00+00:00",
-  "long_end_utc": "2027-01-06T21:00:00+00:00",
-  "chart_end_utc": "2027-01-04T05:00:00+00:00",
+  "target_date_jst": "2026-12-23",
+  "collection_utc": "2026-12-22T20:09:14.519541+00:00",
+  "window_start_utc": "2026-12-22T21:00:00+00:00",
+  "window_end_utc": "2026-12-23T21:00:00+00:00",
+  "long_end_utc": "2027-01-07T21:00:00+00:00",
+  "chart_end_utc": "2027-01-05T05:00:00+00:00",
   "collector_commit": "261b7b295c0c0b5d5e8de8654e3c02ee237ea702",
-  "workflow_run_id": "50950263237",
+  "workflow_run_id": "51157395872",
   "quality": {
     "ready": false,
     "core_24h_ready": true,
@@ -20,6 +20,7 @@
       "Regional 3x3 sample grids provide actual 384h mean/spread guidance; official cyclone tracks and warnings must be combined with the grid at 06:00. The grid alone is not complete spatial cyclone coverage.",
       "jma/kagawa_warnings: stale source timestamp; not current evidence",
       "wra/inundation_public_index: request failed (None)",
+      "ncdr/wra_river_active_relay: request failed (200)",
       "ecmwf/cyclone_product: request failed (404)"
     ],
     "official_outlook_inputs": {
@@ -46,10 +47,10 @@
     "chart_confidence_inputs_ready": true,
     "jtwc_warnings_ready": true,
     "weathernext3": {
-      "Hong Kong": "outside_morning_collection_window",
-      "Taipei": "outside_morning_collection_window",
-      "Tokyo Minato Ward": "outside_morning_collection_window",
-      "Takamatsu": "outside_morning_collection_window"
+      "Hong Kong": "retrieved",
+      "Taipei": "retrieved",
+      "Tokyo Minato Ward": "retrieved",
+      "Takamatsu": "retrieved"
     },
     "state": "partial"
   },
@@ -60,73 +61,51 @@
   "files": {
     "hong_kong": {
       "path": "latest/hong_kong.json",
-      "bytes": 691706,
-      "sha256": "a25ee57fd55055c88aaa39babaf6e69141a6f7120f3a8ee1d501858bc88b97f8"
+      "bytes": 716283,
+      "sha256": "a734eee1890dc91ea608aa23128c1158cbb17f4fe7540c7c2dfdbad7529aea5f"
     },
     "taipei": {
       "path": "latest/taipei.json",
-      "bytes": 91982,
-      "sha256": "b18bf86cc8c65a3fbc7deb5a7a8687d6e1a7d520a035615f793ed212fce89cdd"
+      "bytes": 108995,
+      "sha256": "3ff9b32913dac13c8e9414e920d5a39585f8c26557b0bb19657a06baafbf0e17"
     },
     "tokyo_minato": {
       "path": "latest/tokyo_minato.json",
-      "bytes": 655031,
-      "sha256": "ecb61968486b0adf1bdbff7209587975d15a2078edeb65f0895bf74e2dc3b1da"
+      "bytes": 679112,
+      "sha256": "5d3dd77be4b450598b7bd98348a6171b63a416491c6cbe918e1df1e834d4f26f"
     },
     "takamatsu": {
       "path": "latest/takamatsu.json",
-      "bytes": 83046,
-      "sha256": "881c28943582835db1ee4b34d410fafbc21dfb34484d00bb0ef89f133b1eef5f"
+      "bytes": 100151,
+      "sha256": "99bdcbac730828c73c21bf6e2167c3a1a1511e4a7688348e59e36765fd9a63fe"
     },
     "official": {
       "path": "latest/official.json",
-      "bytes": 517725,
-      "sha256": "4e93533344a609bdc3c2334e61760a54ff8053b8b92fbff5f3c09fe820de012b"
+      "bytes": 499974,
+      "sha256": "8e92934127292b287d31a4d33d93db97a08597863bd717375011b9b6ae6863dc"
     },
     "regional": {
       "path": "latest/regional.json",
-      "bytes": 443514,
-      "sha256": "6f00af65d81bca34205c985c463e8cf090a4723952af2b359a9a1d6b4a6c39e1"
+      "bytes": 443503,
+      "sha256": "78c8e05a528ae6565e672f222b4269163ff67e4bfd2020bf318e39880d6a2191"
     },
     "calculated": {
       "path": "latest/calculated.json",
-      "bytes": 242230,
-      "sha256": "e790132343f48e2072ebfe8cec1cdb364ad04b98e8d35eb6fc303daa340fa100"
+      "bytes": 242013,
+      "sha256": "c9fe01c4e75c9c69df96abaf46c1f5a637fecb74a0a2a87ea5f7540bae74700c"
     }
   },
   "raw_artifact": {
-    "name": "weather-raw-50950263237",
-    "filename": "2026-12-22_raw.json",
-    "bytes": 6901954,
-    "sha256": "a115add73a046cecfca2b5ce9e55c9e20fe1b1a4d6ff427ff5d76aaaf206b0c4"
+    "name": "weather-raw-51157395872",
+    "filename": "2026-12-23_raw.json",
+    "bytes": 6922790,
+    "sha256": "6ee6111b348025fce8e59c5da4489a54f4b7e197077acfec28039d1b07e97295"
   },
   "source_status": {
     "hong_kong/ifs": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:17.660733+00:00",
-      "issued_at_utc": null,
-      "freshness": {
-        "status": "unverified",
-        "age_hours": null
-      },
-      "error": null
-    },
-    "hong_kong/gfs": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:17.898193+00:00",
-      "issued_at_utc": null,
-      "freshness": {
-        "status": "unverified",
-        "age_hours": null
-      },
-      "error": null
-    },
-    "taipei/ifs": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:17.986886+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:14.568894+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -137,18 +116,51 @@
     "jma/tokyo_forecast": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:17.644645+00:00",
-      "issued_at_utc": "2026-12-22T02:00:00+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:14.546595+00:00",
+      "issued_at_utc": "2026-12-22T20:00:00+00:00",
       "freshness": {
         "status": "current",
-        "age_hours": 0.09
+        "age_hours": 0.15
+      },
+      "error": null
+    },
+    "hong_kong/gfs": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:14.676192+00:00",
+      "issued_at_utc": null,
+      "freshness": {
+        "status": "unverified",
+        "age_hours": null
+      },
+      "error": null
+    },
+    "taipei/ifs": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:14.874309+00:00",
+      "issued_at_utc": null,
+      "freshness": {
+        "status": "unverified",
+        "age_hours": null
+      },
+      "error": null
+    },
+    "jma/kagawa_forecast": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:14.749699+00:00",
+      "issued_at_utc": "2026-12-22T20:00:00+00:00",
+      "freshness": {
+        "status": "current",
+        "age_hours": 0.15
       },
       "error": null
     },
     "hong_kong/air": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:17.666719+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:14.571391+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -159,7 +171,7 @@
     "taipei/gfs": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:18.199732+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:15.215648+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -170,7 +182,7 @@
     "tokyo_minato/ifs": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:18.292479+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:15.261261+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -181,95 +193,7 @@
     "taipei/air": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:18.095675+00:00",
-      "issued_at_utc": null,
-      "freshness": {
-        "status": "unverified",
-        "age_hours": null
-      },
-      "error": null
-    },
-    "tokyo_minato/gfs": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:18.469847+00:00",
-      "issued_at_utc": null,
-      "freshness": {
-        "status": "unverified",
-        "age_hours": null
-      },
-      "error": null
-    },
-    "takamatsu/ifs": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:18.560633+00:00",
-      "issued_at_utc": null,
-      "freshness": {
-        "status": "unverified",
-        "age_hours": null
-      },
-      "error": null
-    },
-    "hko/local_forecast": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:17.636642+00:00",
-      "issued_at_utc": "2026-12-22T01:45:00+00:00",
-      "freshness": {
-        "status": "current",
-        "age_hours": 0.34
-      },
-      "error": null
-    },
-    "hko/warning_summary": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:17.634017+00:00",
-      "issued_at_utc": null,
-      "freshness": {
-        "status": "unverified",
-        "age_hours": null
-      },
-      "error": null
-    },
-    "hko/warnings": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:17.630802+00:00",
-      "issued_at_utc": null,
-      "freshness": {
-        "status": "unverified",
-        "age_hours": null
-      },
-      "error": null
-    },
-    "hko/forecast": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:17.630004+00:00",
-      "issued_at_utc": "2026-12-22T01:50:00+00:00",
-      "freshness": {
-        "status": "current",
-        "age_hours": 0.25
-      },
-      "error": null
-    },
-    "jma/kagawa_forecast": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:18.146811+00:00",
-      "issued_at_utc": "2026-12-22T02:00:00+00:00",
-      "freshness": {
-        "status": "current",
-        "age_hours": 0.09
-      },
-      "error": null
-    },
-    "tokyo_minato/air": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:18.397187+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:14.925804+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -280,40 +204,29 @@
     "jma/tokyo_warnings": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:18.746160+00:00",
-      "issued_at_utc": "2026-12-22T01:01:00+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:15.162508+00:00",
+      "issued_at_utc": "2026-12-22T18:27:00+00:00",
       "freshness": {
         "status": "current",
-        "age_hours": 1.07
+        "age_hours": 1.7
       },
       "error": null
     },
-    "takamatsu/gfs": {
+    "hko/forecast": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:18.772418+00:00",
-      "issued_at_utc": null,
-      "freshness": {
-        "status": "unverified",
-        "age_hours": null
-      },
-      "error": null
-    },
-    "jma/kagawa_timeline": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:18.801023+00:00",
-      "issued_at_utc": "2026-12-22T02:00:00+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:14.522636+00:00",
+      "issued_at_utc": "2026-12-22T16:00:00+00:00",
       "freshness": {
         "status": "current",
-        "age_hours": 0.09
+        "age_hours": 4.15
       },
       "error": null
     },
-    "takamatsu/air": {
+    "hko/warnings": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:18.674410+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:14.523330+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -321,10 +234,10 @@
       },
       "error": null
     },
-    "jma/river_flood_warnings": {
+    "hko/warning_summary": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:19.048866+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:14.527431+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -332,65 +245,98 @@
       },
       "error": null
     },
-    "tokyo_minato/ifs_long": {
+    "hko/local_forecast": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:19.051278+00:00",
-      "issued_at_utc": null,
-      "freshness": {
-        "status": "unverified",
-        "age_hours": null
-      },
-      "error": null
-    },
-    "hong_kong/ifs_long": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:19.051084+00:00",
-      "issued_at_utc": null,
-      "freshness": {
-        "status": "unverified",
-        "age_hours": null
-      },
-      "error": null
-    },
-    "jma/kagawa_risk": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:18.748171+00:00",
-      "issued_at_utc": "2026-12-22T02:00:00+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:14.545629+00:00",
+      "issued_at_utc": "2026-12-22T19:45:00+00:00",
       "freshness": {
         "status": "current",
-        "age_hours": 0.09
+        "age_hours": 0.4
       },
       "error": null
     },
-    "jma/tokyo_risk": {
+    "tokyo_minato/gfs": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:18.747498+00:00",
-      "issued_at_utc": "2026-12-22T02:00:00+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:15.536533+00:00",
+      "issued_at_utc": null,
       "freshness": {
-        "status": "current",
-        "age_hours": 0.09
+        "status": "unverified",
+        "age_hours": null
+      },
+      "error": null
+    },
+    "takamatsu/ifs": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:15.702094+00:00",
+      "issued_at_utc": null,
+      "freshness": {
+        "status": "unverified",
+        "age_hours": null
       },
       "error": null
     },
     "jma/kagawa_warnings": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:18.746585+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:15.572006+00:00",
       "issued_at_utc": "2026-12-17T14:23:00+00:00",
       "freshness": {
         "status": "stale",
-        "age_hours": 107.7
+        "age_hours": 125.77
       },
       "error": null
     },
-    "hong_kong/ifs_monsoon": {
+    "tokyo_minato/air": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:19.181155+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:15.317764+00:00",
+      "issued_at_utc": null,
+      "freshness": {
+        "status": "unverified",
+        "age_hours": null
+      },
+      "error": null
+    },
+    "jma/tokyo_risk": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:15.579520+00:00",
+      "issued_at_utc": "2026-12-22T20:00:00+00:00",
+      "freshness": {
+        "status": "current",
+        "age_hours": 0.15
+      },
+      "error": null
+    },
+    "jma/kagawa_risk": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:15.579684+00:00",
+      "issued_at_utc": "2026-12-22T20:00:00+00:00",
+      "freshness": {
+        "status": "current",
+        "age_hours": 0.15
+      },
+      "error": null
+    },
+    "jma/kagawa_timeline": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:15.580885+00:00",
+      "issued_at_utc": "2026-12-22T20:00:00+00:00",
+      "freshness": {
+        "status": "current",
+        "age_hours": 0.15
+      },
+      "error": null
+    },
+    "takamatsu/gfs": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:15.913199+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -401,18 +347,18 @@
     "jma/tokyo_timeline": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:18.750460+00:00",
-      "issued_at_utc": "2026-12-22T02:00:00+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:15.580538+00:00",
+      "issued_at_utc": "2026-12-22T20:00:00+00:00",
       "freshness": {
         "status": "current",
-        "age_hours": 0.09
+        "age_hours": 0.15
       },
       "error": null
     },
-    "hong_kong/ec46": {
+    "jma/river_flood_warnings": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:19.181351+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:15.771930+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -420,10 +366,10 @@
       },
       "error": null
     },
-    "hong_kong/ec46_members": {
+    "takamatsu/air": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:19.285787+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:15.759375+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -431,10 +377,10 @@
       },
       "error": null
     },
-    "hong_kong/glofas_unvalidated": {
+    "tokyo_minato/ifs_long": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:19.569258+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:16.348756+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -442,10 +388,10 @@
       },
       "error": null
     },
-    "taipei/ifs_monsoon": {
+    "hong_kong/ifs_long": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:19.967670+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:16.348568+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -453,362 +399,10 @@
       },
       "error": null
     },
-    "tokyo_minato/ifs_monsoon": {
+    "hong_kong/ifs_monsoon": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:20.048817+00:00",
-      "issued_at_utc": null,
-      "freshness": {
-        "status": "unverified",
-        "age_hours": null
-      },
-      "error": null
-    },
-    "taipei/glofas_unvalidated": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:19.996795+00:00",
-      "issued_at_utc": null,
-      "freshness": {
-        "status": "unverified",
-        "age_hours": null
-      },
-      "error": null
-    },
-    "wra/river_level_warning": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:19.271664+00:00",
-      "issued_at_utc": null,
-      "freshness": {
-        "status": "unverified",
-        "age_hours": null
-      },
-      "error": null
-    },
-    "tokyo_minato/ec46": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:20.134049+00:00",
-      "issued_at_utc": null,
-      "freshness": {
-        "status": "unverified",
-        "age_hours": null
-      },
-      "error": null
-    },
-    "hko/flood_information": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:19.282915+00:00",
-      "issued_at_utc": null,
-      "freshness": {
-        "status": "unverified",
-        "age_hours": null
-      },
-      "error": null
-    },
-    "tokyo_minato/glofas_unvalidated": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:20.519295+00:00",
-      "issued_at_utc": null,
-      "freshness": {
-        "status": "unverified",
-        "age_hours": null
-      },
-      "error": null
-    },
-    "cwa/official_warning_bucket": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:20.429920+00:00",
-      "issued_at_utc": "2026-12-21T20:23:17+00:00",
-      "freshness": {
-        "status": "current",
-        "age_hours": 5.7
-      },
-      "error": null
-    },
-    "takamatsu/ifs_monsoon": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:20.900845+00:00",
-      "issued_at_utc": null,
-      "freshness": {
-        "status": "unverified",
-        "age_hours": null
-      },
-      "error": null
-    },
-    "tokyo_minato/ec46_members": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:20.391873+00:00",
-      "issued_at_utc": null,
-      "freshness": {
-        "status": "unverified",
-        "age_hours": null
-      },
-      "error": null
-    },
-    "takamatsu/glofas_unvalidated": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:20.994009+00:00",
-      "issued_at_utc": null,
-      "freshness": {
-        "status": "unverified",
-        "age_hours": null
-      },
-      "error": null
-    },
-    "hong_kong/marine_reference": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:21.049762+00:00",
-      "issued_at_utc": null,
-      "freshness": {
-        "status": "unverified",
-        "age_hours": null
-      },
-      "error": null
-    },
-    "taipei/marine_reference": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:21.380366+00:00",
-      "issued_at_utc": null,
-      "freshness": {
-        "status": "unverified",
-        "age_hours": null
-      },
-      "error": null
-    },
-    "jma/dust": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:21.683397+00:00",
-      "issued_at_utc": null,
-      "freshness": {
-        "status": "unverified",
-        "age_hours": null
-      },
-      "error": null
-    },
-    "tokyo_minato/marine_reference": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:21.484195+00:00",
-      "issued_at_utc": null,
-      "freshness": {
-        "status": "unverified",
-        "age_hours": null
-      },
-      "error": null
-    },
-    "jma/warning_feed": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:21.765658+00:00",
-      "issued_at_utc": "2026-12-22T01:58:25+00:00",
-      "freshness": {
-        "status": "current",
-        "age_hours": 0.11
-      },
-      "error": null
-    },
-    "takamatsu/marine_reference": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:21.758496+00:00",
-      "issued_at_utc": null,
-      "freshness": {
-        "status": "unverified",
-        "age_hours": null
-      },
-      "error": null
-    },
-    "cwa/warnings": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:19.485073+00:00",
-      "issued_at_utc": "2026-12-21T20:18:00+00:00",
-      "freshness": {
-        "status": "current",
-        "age_hours": 5.79
-      },
-      "error": null
-    },
-    "hong_kong/snow_ensemble": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:21.869163+00:00",
-      "issued_at_utc": null,
-      "freshness": {
-        "status": "unverified",
-        "age_hours": null
-      },
-      "error": null
-    },
-    "swpc/alerts": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:22.327790+00:00",
-      "issued_at_utc": null,
-      "freshness": {
-        "status": "unverified",
-        "age_hours": null
-      },
-      "error": null
-    },
-    "cwa/tide_index": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:20.533667+00:00",
-      "issued_at_utc": null,
-      "freshness": {
-        "status": "unverified",
-        "age_hours": null
-      },
-      "error": null
-    },
-    "swpc/geomag": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:22.558542+00:00",
-      "issued_at_utc": "2026-12-21T22:05:00+00:00",
-      "freshness": {
-        "status": "current",
-        "age_hours": 4.0
-      },
-      "error": null
-    },
-    "swpc/three_day": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:22.536107+00:00",
-      "issued_at_utc": "2026-12-22T00:30:00+00:00",
-      "freshness": {
-        "status": "current",
-        "age_hours": 1.59
-      },
-      "error": null
-    },
-    "swpc/outlook_27_day": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:22.583740+00:00",
-      "issued_at_utc": "2026-12-21T01:03:00+00:00",
-      "freshness": {
-        "status": "current",
-        "age_hours": 25.04
-      },
-      "error": null
-    },
-    "taipei/snow_ensemble": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:22.136931+00:00",
-      "issued_at_utc": null,
-      "freshness": {
-        "status": "unverified",
-        "age_hours": null
-      },
-      "error": null
-    },
-    "cwa/tide_page": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:20.694844+00:00",
-      "issued_at_utc": null,
-      "freshness": {
-        "status": "unverified",
-        "age_hours": null
-      },
-      "error": null
-    },
-    "jtwc/outlook": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:22.606459+00:00",
-      "issued_at_utc": null,
-      "freshness": {
-        "status": "unverified",
-        "age_hours": null
-      },
-      "error": null
-    },
-    "tokyo_minato/snow_ensemble": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:22.346936+00:00",
-      "issued_at_utc": null,
-      "freshness": {
-        "status": "unverified",
-        "age_hours": null
-      },
-      "error": null
-    },
-    "cwa/tamsui_tides": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:20.990237+00:00",
-      "issued_at_utc": null,
-      "freshness": {
-        "status": "unverified",
-        "age_hours": null
-      },
-      "error": null
-    },
-    "takamatsu/snow_ensemble": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:22.615469+00:00",
-      "issued_at_utc": null,
-      "freshness": {
-        "status": "unverified",
-        "age_hours": null
-      },
-      "error": null
-    },
-    "jma/tokyo_twoweek_issued": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:22.764429+00:00",
-      "issued_at_utc": null,
-      "freshness": {
-        "status": "unverified",
-        "age_hours": null
-      },
-      "error": null
-    },
-    "nict/report_latest": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:21.904428+00:00",
-      "issued_at_utc": null,
-      "freshness": {
-        "status": "unverified",
-        "age_hours": null
-      },
-      "error": null
-    },
-    "jma/takamatsu_twoweek_issued": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:23.112429+00:00",
-      "issued_at_utc": null,
-      "freshness": {
-        "status": "unverified",
-        "age_hours": null
-      },
-      "error": null
-    },
-    "gtsm/blueearth_status": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:22.612956+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:16.398129+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -819,7 +413,7 @@
     "wra/inundation_warning": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:19.263924+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:15.972177+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -827,10 +421,10 @@
       },
       "error": null
     },
-    "tokyo_minato/hourly_tide_2026": {
+    "wra/river_level_warning": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:23.385117+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:15.976580+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -838,10 +432,21 @@
       },
       "error": null
     },
-    "hong_kong/temperature_ensemble": {
+    "cwa/official_warning_bucket": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:22.830079+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:16.515121+00:00",
+      "issued_at_utc": "2026-12-22T08:34:04+00:00",
+      "freshness": {
+        "status": "stale",
+        "age_hours": 11.59
+      },
+      "error": null
+    },
+    "hong_kong/ec46": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:16.398288+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -849,10 +454,10 @@
       },
       "error": null
     },
-    "hong_kong/aifs_ensemble": {
+    "hko/flood_information": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:23.082518+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:16.162179+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -860,10 +465,10 @@
       },
       "error": null
     },
-    "tokyo_minato/official_tide": {
+    "cwa/warnings": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:23.586675+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:16.172761+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -871,10 +476,10 @@
       },
       "error": null
     },
-    "takamatsu/hourly_tide_2026": {
+    "hong_kong/ec46_members": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:23.863368+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:16.445347+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -882,10 +487,10 @@
       },
       "error": null
     },
-    "takamatsu/official_tide": {
+    "taipei/ifs_monsoon": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:23.869201+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:17.534937+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -893,10 +498,10 @@
       },
       "error": null
     },
-    "tokyo_minato/temperature_ensemble": {
+    "cwa/tide_index": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:23.834049+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:16.521169+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -904,10 +509,230 @@
       },
       "error": null
     },
-    "hko/tide_0": {
+    "jma/dust": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:24.068937+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:17.436378+00:00",
+      "issued_at_utc": null,
+      "freshness": {
+        "status": "unverified",
+        "age_hours": null
+      },
+      "error": null
+    },
+    "jma/warning_feed": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:17.606075+00:00",
+      "issued_at_utc": "2026-12-22T20:02:42+00:00",
+      "freshness": {
+        "status": "current",
+        "age_hours": 0.11
+      },
+      "error": null
+    },
+    "hong_kong/glofas_unvalidated": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:17.082904+00:00",
+      "issued_at_utc": null,
+      "freshness": {
+        "status": "unverified",
+        "age_hours": null
+      },
+      "error": null
+    },
+    "tokyo_minato/ifs_monsoon": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:17.729103+00:00",
+      "issued_at_utc": null,
+      "freshness": {
+        "status": "unverified",
+        "age_hours": null
+      },
+      "error": null
+    },
+    "swpc/alerts": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:17.710163+00:00",
+      "issued_at_utc": null,
+      "freshness": {
+        "status": "unverified",
+        "age_hours": null
+      },
+      "error": null
+    },
+    "swpc/three_day": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:17.827640+00:00",
+      "issued_at_utc": "2026-12-22T12:30:00+00:00",
+      "freshness": {
+        "status": "current",
+        "age_hours": 7.65
+      },
+      "error": null
+    },
+    "swpc/geomag": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:17.868381+00:00",
+      "issued_at_utc": "2026-12-21T22:05:00+00:00",
+      "freshness": {
+        "status": "current",
+        "age_hours": 22.07
+      },
+      "error": null
+    },
+    "swpc/outlook_27_day": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:17.908283+00:00",
+      "issued_at_utc": "2026-12-21T01:03:00+00:00",
+      "freshness": {
+        "status": "current",
+        "age_hours": 43.1
+      },
+      "error": null
+    },
+    "cwa/tide_page": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:16.963070+00:00",
+      "issued_at_utc": null,
+      "freshness": {
+        "status": "unverified",
+        "age_hours": null
+      },
+      "error": null
+    },
+    "taipei/glofas_unvalidated": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:17.597363+00:00",
+      "issued_at_utc": null,
+      "freshness": {
+        "status": "unverified",
+        "age_hours": null
+      },
+      "error": null
+    },
+    "jtwc/outlook": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:17.952250+00:00",
+      "issued_at_utc": null,
+      "freshness": {
+        "status": "unverified",
+        "age_hours": null
+      },
+      "error": null
+    },
+    "cwa/tamsui_tides": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:17.257901+00:00",
+      "issued_at_utc": null,
+      "freshness": {
+        "status": "unverified",
+        "age_hours": null
+      },
+      "error": null
+    },
+    "tokyo_minato/ec46": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:17.784025+00:00",
+      "issued_at_utc": null,
+      "freshness": {
+        "status": "unverified",
+        "age_hours": null
+      },
+      "error": null
+    },
+    "nict/report_latest": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:17.686172+00:00",
+      "issued_at_utc": null,
+      "freshness": {
+        "status": "unverified",
+        "age_hours": null
+      },
+      "error": null
+    },
+    "jma/tokyo_twoweek_issued": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:18.370982+00:00",
+      "issued_at_utc": null,
+      "freshness": {
+        "status": "unverified",
+        "age_hours": null
+      },
+      "error": null
+    },
+    "jma/takamatsu_twoweek_issued": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:18.551103+00:00",
+      "issued_at_utc": null,
+      "freshness": {
+        "status": "unverified",
+        "age_hours": null
+      },
+      "error": null
+    },
+    "tokyo_minato/glofas_unvalidated": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:18.426169+00:00",
+      "issued_at_utc": null,
+      "freshness": {
+        "status": "unverified",
+        "age_hours": null
+      },
+      "error": null
+    },
+    "takamatsu/ifs_monsoon": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:19.019065+00:00",
+      "issued_at_utc": null,
+      "freshness": {
+        "status": "unverified",
+        "age_hours": null
+      },
+      "error": null
+    },
+    "tokyo_minato/ec46_members": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:18.215798+00:00",
+      "issued_at_utc": null,
+      "freshness": {
+        "status": "unverified",
+        "age_hours": null
+      },
+      "error": null
+    },
+    "gtsm/blueearth_status": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:18.120682+00:00",
+      "issued_at_utc": null,
+      "freshness": {
+        "status": "unverified",
+        "age_hours": null
+      },
+      "error": null
+    },
+    "takamatsu/glofas_unvalidated": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:19.064582+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -918,31 +743,64 @@
     "hko/extended_min": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:25.050176+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:19.930825+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "current",
-        "age_hours": 16.993507278055556,
+        "age_hours": 11.0806998725,
         "basis": "HTTP Last-Modified, not verified issuance"
+      },
+      "error": null
+    },
+    "hong_kong/marine_reference": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:19.339676+00:00",
+      "issued_at_utc": null,
+      "freshness": {
+        "status": "unverified",
+        "age_hours": null
+      },
+      "error": null
+    },
+    "taipei/marine_reference": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:19.682911+00:00",
+      "issued_at_utc": null,
+      "freshness": {
+        "status": "unverified",
+        "age_hours": null
+      },
+      "error": null
+    },
+    "tokyo_minato/marine_reference": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:19.949289+00:00",
+      "issued_at_utc": null,
+      "freshness": {
+        "status": "unverified",
+        "age_hours": null
       },
       "error": null
     },
     "hko/extended_max": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:25.049984+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:20.613792+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "current",
-        "age_hours": 17.0054517225,
+        "age_hours": 11.087366539166666,
         "basis": "HTTP Last-Modified, not verified issuance"
       },
       "error": null
     },
-    "hko/tide_extremes_0": {
+    "tokyo_minato/hourly_tide_2026": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:24.230056+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:20.613877+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -950,10 +808,10 @@
       },
       "error": null
     },
-    "tokyo_minato/pollen": {
+    "takamatsu/marine_reference": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:25.050216+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:20.279388+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -961,10 +819,10 @@
       },
       "error": null
     },
-    "takamatsu/pollen": {
+    "tokyo_minato/official_tide": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:25.056713+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:20.795218+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -972,10 +830,32 @@
       },
       "error": null
     },
-    "tokyo_minato/aifs_ensemble": {
+    "takamatsu/hourly_tide_2026": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:24.606153+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:21.017985+00:00",
+      "issued_at_utc": null,
+      "freshness": {
+        "status": "unverified",
+        "age_hours": null
+      },
+      "error": null
+    },
+    "hong_kong/snow_ensemble": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:20.558813+00:00",
+      "issued_at_utc": null,
+      "freshness": {
+        "status": "unverified",
+        "age_hours": null
+      },
+      "error": null
+    },
+    "takamatsu/official_tide": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:21.177939+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -986,29 +866,7 @@
     "jma/tokyo_twoweek_guidance": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:22.630106+00:00",
-      "issued_at_utc": null,
-      "freshness": {
-        "status": "unverified",
-        "age_hours": null
-      },
-      "error": null
-    },
-    "pollen/publication_config": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:25.210373+00:00",
-      "issued_at_utc": null,
-      "freshness": {
-        "status": "unverified",
-        "age_hours": null
-      },
-      "error": null
-    },
-    "hko/tide_1": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:24.825429+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:18.360307+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -1019,7 +877,84 @@
     "jma/takamatsu_twoweek_guidance": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:23.007152+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:18.514530+00:00",
+      "issued_at_utc": null,
+      "freshness": {
+        "status": "unverified",
+        "age_hours": null
+      },
+      "error": null
+    },
+    "taipei/snow_ensemble": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:20.893599+00:00",
+      "issued_at_utc": null,
+      "freshness": {
+        "status": "unverified",
+        "age_hours": null
+      },
+      "error": null
+    },
+    "hko/tide_extremes_0": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:21.397751+00:00",
+      "issued_at_utc": null,
+      "freshness": {
+        "status": "unverified",
+        "age_hours": null
+      },
+      "error": null
+    },
+    "hko/tide_0": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:21.396151+00:00",
+      "issued_at_utc": null,
+      "freshness": {
+        "status": "unverified",
+        "age_hours": null
+      },
+      "error": null
+    },
+    "tokyo_minato/snow_ensemble": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:21.344453+00:00",
+      "issued_at_utc": null,
+      "freshness": {
+        "status": "unverified",
+        "age_hours": null
+      },
+      "error": null
+    },
+    "tokyo_minato/pollen": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:21.841734+00:00",
+      "issued_at_utc": null,
+      "freshness": {
+        "status": "unverified",
+        "age_hours": null
+      },
+      "error": null
+    },
+    "hko/tide_1": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:21.523025+00:00",
+      "issued_at_utc": null,
+      "freshness": {
+        "status": "unverified",
+        "age_hours": null
+      },
+      "error": null
+    },
+    "takamatsu/pollen": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:22.120853+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -1030,7 +965,51 @@
     "hko/tide_extremes_1": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:25.050070+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:21.840760+00:00",
+      "issued_at_utc": null,
+      "freshness": {
+        "status": "unverified",
+        "age_hours": null
+      },
+      "error": null
+    },
+    "takamatsu/snow_ensemble": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:21.673421+00:00",
+      "issued_at_utc": null,
+      "freshness": {
+        "status": "unverified",
+        "age_hours": null
+      },
+      "error": null
+    },
+    "pollen/publication_config": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:22.170316+00:00",
+      "issued_at_utc": null,
+      "freshness": {
+        "status": "unverified",
+        "age_hours": null
+      },
+      "error": null
+    },
+    "hong_kong/aifs_ensemble": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:22.449312+00:00",
+      "issued_at_utc": null,
+      "freshness": {
+        "status": "unverified",
+        "age_hours": null
+      },
+      "error": null
+    },
+    "hong_kong/temperature_ensemble": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:22.112552+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -1041,7 +1020,7 @@
     "cwa/tamsui_hourly_tide": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:23.353241+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:19.930898+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -1052,7 +1031,7 @@
     "wra/inundation_public_index": {
       "ok": false,
       "http_status": null,
-      "fetched_at_utc": "2026-12-22T02:05:33.084176+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:28.258052+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -1066,7 +1045,7 @@
     "hong_kong/aifs_single": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:49.652144+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:49.767011+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -1074,32 +1053,10 @@
       },
       "error": null
     },
-    "regional/pearl_river_delta": {
+    "tokyo_minato/aifs_ensemble": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:49.737869+00:00",
-      "issued_at_utc": null,
-      "freshness": {
-        "status": "unverified",
-        "age_hours": null
-      },
-      "error": null
-    },
-    "regional/taiwan": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:50.301149+00:00",
-      "issued_at_utc": null,
-      "freshness": {
-        "status": "unverified",
-        "age_hours": null
-      },
-      "error": null
-    },
-    "regional/luzon_strait": {
-      "ok": true,
-      "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:50.873914+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:49.810683+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -1110,7 +1067,51 @@
     "tokyo_minato/aifs_single": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:51.422822+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:51.043362+00:00",
+      "issued_at_utc": null,
+      "freshness": {
+        "status": "unverified",
+        "age_hours": null
+      },
+      "error": null
+    },
+    "regional/pearl_river_delta": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:51.119467+00:00",
+      "issued_at_utc": null,
+      "freshness": {
+        "status": "unverified",
+        "age_hours": null
+      },
+      "error": null
+    },
+    "tokyo_minato/temperature_ensemble": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:51.351014+00:00",
+      "issued_at_utc": null,
+      "freshness": {
+        "status": "unverified",
+        "age_hours": null
+      },
+      "error": null
+    },
+    "regional/taiwan": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:52.046205+00:00",
+      "issued_at_utc": null,
+      "freshness": {
+        "status": "unverified",
+        "age_hours": null
+      },
+      "error": null
+    },
+    "regional/luzon_strait": {
+      "ok": true,
+      "http_status": 200,
+      "fetched_at_utc": "2026-12-22T20:09:52.626338+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -1121,7 +1122,7 @@
     "regional/tokaido": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:51.445014+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:52.978346+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -1132,7 +1133,7 @@
     "regional/ulaanbaatar": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:51.544226+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:53.583381+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -1143,7 +1144,7 @@
     "regional/manchuria": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:52.000251+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:53.907738+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -1154,7 +1155,7 @@
     "regional/sea_of_japan": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:52.100217+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:54.504642+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -1165,7 +1166,7 @@
     "regional/east_china_sea": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:52.564843+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:54.826859+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -1176,7 +1177,7 @@
     "regional/okhotsk": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:52.674192+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:55.423132+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -1187,7 +1188,7 @@
     "hong_kong/weathernext3": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:53.120647+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:55.778420+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -1198,7 +1199,7 @@
     "taipei/weathernext3": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:53.248972+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:56.372253+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -1209,7 +1210,7 @@
     "tokyo_minato/weathernext3": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:53.588229+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:56.566667+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -1220,7 +1221,7 @@
     "takamatsu/weathernext3": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:53.724524+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:57.140813+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -1231,7 +1232,7 @@
     "noaa/coastal": {
       "ok": true,
       "http_status": null,
-      "fetched_at_utc": "2026-12-22T02:05:54.197755+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:57.932402+00:00",
       "issued_at_utc": null,
       "freshness": null,
       "error": null
@@ -1239,46 +1240,49 @@
     "ecmwf_opendata/cyclone_bufr_oper": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:19.413438+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:27.930487+00:00",
       "issued_at_utc": null,
       "freshness": null,
       "error": null,
       "status": "no_regional_tracks",
-      "model_initialized_at_utc": "2026-12-21T18:00:00+00:00"
+      "model_initialized_at_utc": "2026-12-22T12:00:00+00:00"
     },
     "ecmwf_opendata/cyclone_bufr_enfo": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:19.409907+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:39.097810+00:00",
       "issued_at_utc": null,
       "freshness": null,
       "error": null,
       "status": "available",
-      "model_initialized_at_utc": "2026-12-21T18:00:00+00:00"
+      "model_initialized_at_utc": "2026-12-22T06:00:00+00:00"
     },
     "ncdr/wra_river_active_relay": {
-      "ok": true,
+      "ok": false,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:55.568044+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:58.685129+00:00",
       "issued_at_utc": null,
       "freshness": null,
-      "error": null
+      "error": {
+        "code": "NCDR_RIVER_NOT_QUALIFIED",
+        "message": "active feed stale or high-water retrieval limit exceeded"
+      }
     },
     "jma/tokyo_warning_xml": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:55.574386+00:00",
-      "issued_at_utc": "2026-12-22T01:57:00+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:58.689255+00:00",
+      "issued_at_utc": "2026-12-22T19:58:00+00:00",
       "freshness": {
         "status": "current",
-        "age_hours": 0.14
+        "age_hours": 0.19
       },
       "error": null
     },
     "nict/report_body": {
       "ok": true,
       "http_status": 200,
-      "fetched_at_utc": "2026-12-22T02:05:55.611504+00:00",
+      "fetched_at_utc": "2026-12-22T20:09:58.768091+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -1289,7 +1293,7 @@
     "ecmwf/cyclone_product": {
       "ok": false,
       "http_status": 404,
-      "fetched_at_utc": "2026-12-22T02:06:03.120410+00:00",
+      "fetched_at_utc": "2026-12-22T20:10:04.245544+00:00",
       "issued_at_utc": null,
       "freshness": {
         "status": "unverified",
@@ -1306,7 +1310,7 @@
     "chart_ready": true,
     "chart_aifs_ready": true,
     "chart_official_ready": true,
-    "prepared_at_utc": "2026-12-22T02:06:06.697906+00:00",
+    "prepared_at_utc": "2026-12-22T20:10:07.253194+00:00",
     "execution": "GitHub Actions",
     "chart_coverage": {
       "Tokyo Minato Ward": {
@@ -1315,7 +1319,7 @@
         "rendered_segments": 1,
         "forecast_first_utc": "2026-12-21T00:00:00+00:00",
         "forecast_last_utc": "2027-01-21T18:00:00+00:00",
-        "model": "ecmwf_ifs_9km+ecmwf_ifs025_ensemble_mean+ecmwf_ec46_ensemble_mean_36km"
+        "model": "ecmwf_ifs_9km+ecmwf_ec46_ensemble_mean_36km"
       },
       "Hong Kong": {
         "high_days": 14,
@@ -1323,53 +1327,53 @@
         "rendered_segments": 1,
         "forecast_first_utc": "2026-12-21T00:00:00+00:00",
         "forecast_last_utc": "2027-01-21T18:00:00+00:00",
-        "model": "ecmwf_ifs_9km+ecmwf_ifs025_ensemble_mean+ecmwf_ec46_ensemble_mean_36km"
+        "model": "ecmwf_ifs_9km+ecmwf_ec46_ensemble_mean_36km"
       },
       "emoji_composited": 28
     },
     "chart": {
       "path": "latest/chart.png",
-      "bytes": 305988,
-      "sha256": "b2731d05cfdf544c48b76b58f4594e782ab580a61710eea2eecc76756e34d738"
+      "bytes": 296875,
+      "sha256": "a218a2e0923a71bb5de8951043ba70736b2f919c59d1cd148d2e99785a3645a4"
     },
     "chart_svg": {
       "path": "latest/chart.svg",
-      "bytes": 333353,
-      "sha256": "3ca6f17cfc01e801b7a6d087f016b230463584e3d7fca44912b79876ef6092ac"
+      "bytes": 334105,
+      "sha256": "d44b32ed2a098198207d5b11888684962dbd1bd05cec2d8cb7daf2a2adbe170d"
     },
     "chart_aifs_coverage": {
       "Tokyo Minato Ward": {
-        "high_days": 13,
+        "high_days": 14,
         "noon_to_noon_nights": 14,
         "rendered_segments": 1,
         "forecast_first_utc": "2026-12-22T00:00:00+00:00",
-        "forecast_last_utc": "2027-01-05T23:00:00+00:00",
+        "forecast_last_utc": "2027-01-06T12:00:00+00:00",
         "model": "ecmwf_aifs025_ensemble_mean"
       },
       "Hong Kong": {
-        "high_days": 13,
+        "high_days": 14,
         "noon_to_noon_nights": 14,
         "rendered_segments": 1,
         "forecast_first_utc": "2026-12-22T00:00:00+00:00",
-        "forecast_last_utc": "2027-01-05T23:00:00+00:00",
+        "forecast_last_utc": "2027-01-06T12:00:00+00:00",
         "model": "ecmwf_aifs025_ensemble_mean"
       },
       "emoji_composited": 28
     },
     "chart_aifs": {
       "path": "latest/chart_aifs.png",
-      "bytes": 294178,
-      "sha256": "e23f0d1d6c9f8c6725eca0b944e337fec903c333556944e3d06bb7e43542199a"
+      "bytes": 294293,
+      "sha256": "7365957ff316bdb856b4b505e222945acf9290bda515d156329837ca0a9941d2"
     },
     "chart_aifs_svg": {
       "path": "latest/chart_aifs.svg",
-      "bytes": 334647,
-      "sha256": "f8e279f3f243c97b02ed1e071dcae2487e56deab5d4548cc8ff50b53e39d764d"
+      "bytes": 343393,
+      "sha256": "dc2c6547c028be9399230951f53d0bf4a29251a2390e7de02b3d58fc7b3c677f"
     },
     "official_outlook": {
       "path": "latest/official_outlook.json",
-      "bytes": 60007,
-      "sha256": "823931db99377d8ac71e6fc89b757861a90e5d0a866e2b67f00d1bbc26d44030"
+      "bytes": 61753,
+      "sha256": "7f5fcbaafd89974aa4f69ad7775aa66c2351f10f3bf5c80fe22503a770138155"
     },
     "chart_official_coverage": {
       "points": 40,
@@ -1379,8 +1383,8 @@
       ],
       "hko_daily_points": 18,
       "annotation_counts": {
-        "official_weather": 16,
-        "ifs_weather_reference": 12,
+        "official_weather": 15,
+        "ifs_weather_reference": 13,
         "ifs_confidence_reference": 28,
         "jma_precipitation_reliability": 5
       },
@@ -1396,23 +1400,23 @@
     },
     "chart_official": {
       "path": "latest/chart_official.png",
-      "bytes": 280020,
-      "sha256": "18abe7c9f8f4cc54cdd707525ca708b17f630203206c9747ead5586bd762eb16"
+      "bytes": 276423,
+      "sha256": "1f130345481303d8ffad4f38565dc0fca846c7ca73d2d58200abd5b9e2aacf02"
     },
     "chart_official_svg": {
       "path": "latest/chart_official.svg",
-      "bytes": 287455,
-      "sha256": "64ac9f89074b8194b6ad1a8fbcf82acb9a6ec07ccd829f67cfddc7b67a6653ff"
+      "bytes": 293847,
+      "sha256": "dfd9ad13c5d341412c93cc642ba0478b778d391dfd785a8f16e6bafa4a1563cc"
     },
     "table1": {
       "path": "latest/table1.md",
-      "bytes": 1007,
-      "sha256": "e8910405baa860da6449cf81d859544514e46aa5f1c658cc37ab88396bcf4315"
+      "bytes": 1577,
+      "sha256": "0f2a93fd9d4c13f5fa3e5c3c02304606c6ef8760111fa2402eef0513cfbdacef"
     },
     "table2": {
       "path": "latest/table2.md",
-      "bytes": 561,
-      "sha256": "f3108799b41becdf162cfd7816e2425c7a127d283ab4eab5543f79ffe06d5ed1"
+      "bytes": 559,
+      "sha256": "d3b0c3cc5027a4b1cc1456eda0c4dad38ac38a80ddc3a3d648482a44349a1f45"
     },
     "tables_ready": true,
     "table3": {
@@ -1422,14 +1426,14 @@
     },
     "table4": {
       "path": "latest/table4.md",
-      "bytes": 3396,
-      "sha256": "e73359cca52dd9a55299e881b26f2cf32d94416a762af2b0c59a8980ec2761f5"
+      "bytes": 3657,
+      "sha256": "f3c1ca782299eb320bec44640833908842be9f903939de0f4f703a68fe359fe8"
     },
     "outlook_ready": true,
     "validation": {
       "path": "latest/validation.json",
-      "bytes": 18404,
-      "sha256": "ac510bbff2d674210a47291c8b0c892c522c68cde65cd8295f45896020496b3a"
+      "bytes": 18679,
+      "sha256": "97582592fc22f10453cb0a520dfd53fc0c78b3a683ca037c1131cda01b8d80d7"
     },
     "validation_ready": true
   }
