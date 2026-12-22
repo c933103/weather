@@ -171,3 +171,29 @@ class TestHighWater(unittest.TestCase):
         self.assertFalse(summary["fresh"])
         self.assertEqual(list(summary["wra_urls"].values()), [url])
         self.assertEqual(list(parse_atom(data, now)["wra_urls"].values()), [urban])
+
+class TestPublicTransportReceipt(unittest.TestCase):
+    def test_only_bounded_public_cache_timestamp_headers_are_retained(self):
+        from email.message import Message
+        from unittest.mock import MagicMock, patch
+        from qualify_ncdr_wra import get, ACTIVE
+        response = MagicMock()
+        response.status = 200
+        response.read.return_value = b"<feed/>"
+        for age, expected in (("0", 0), ("42", 42), ("-1", None), ("99999999999999", None)):
+            headers = Message()
+            headers["Content-Type"] = "application/atom+xml"
+            headers["Date"] = "Tue, 22 Dec 2026 20:09:59 GMT"
+            headers["Last-Modified"] = "bad-date"
+            headers["Age"] = age
+            headers["Set-Cookie"] = "test-only"
+            response.headers = headers
+            opener = MagicMock()
+            opener.open.return_value.__enter__.return_value = response
+            with patch("qualify_ncdr_wra.build_opener", return_value=opener):
+                data, meta = get(ACTIVE, high_water=True)
+            self.assertEqual(data, b"<feed/>")
+            self.assertEqual(meta["http_date_utc"], "2026-12-22T20:09:59+00:00")
+            self.assertEqual(meta.get("http_age_seconds"), expected)
+            self.assertNotIn("http_last_modified_utc", meta)
+            self.assertNotIn("Set-Cookie", meta)

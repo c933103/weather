@@ -1,0 +1,50 @@
+......EEEE..............E
+======================================================================
+ERROR: test_rejection_distinguishes_feed_freshness_from_bounded_fanout (test_ncdr_river_relay.TestRelay.test_rejection_distinguishes_feed_freshness_from_bounded_fanout) (n=1, delta=datetime.timedelta(days=-1, seconds=79200))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/wra2030/baseline-test/tests/test_ncdr_river_relay.py", line 221, in test_rejection_distinguishes_feed_freshness_from_bounded_fanout
+    self.assertEqual(result["transport_receipt"],
+                     ~~~~~~^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'transport_receipt'
+
+======================================================================
+ERROR: test_rejection_distinguishes_feed_freshness_from_bounded_fanout (test_ncdr_river_relay.TestRelay.test_rejection_distinguishes_feed_freshness_from_bounded_fanout) (n=1, delta=datetime.timedelta(seconds=360))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/wra2030/baseline-test/tests/test_ncdr_river_relay.py", line 221, in test_rejection_distinguishes_feed_freshness_from_bounded_fanout
+    self.assertEqual(result["transport_receipt"],
+                     ~~~~~~^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'transport_receipt'
+
+======================================================================
+ERROR: test_rejection_distinguishes_feed_freshness_from_bounded_fanout (test_ncdr_river_relay.TestRelay.test_rejection_distinguishes_feed_freshness_from_bounded_fanout) (n=5, delta=datetime.timedelta(0))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/wra2030/baseline-test/tests/test_ncdr_river_relay.py", line 221, in test_rejection_distinguishes_feed_freshness_from_bounded_fanout
+    self.assertEqual(result["transport_receipt"],
+                     ~~~~~~^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'transport_receipt'
+
+======================================================================
+ERROR: test_rejection_distinguishes_feed_freshness_from_bounded_fanout (test_ncdr_river_relay.TestRelay.test_rejection_distinguishes_feed_freshness_from_bounded_fanout) (n=5, delta=datetime.timedelta(days=-1, seconds=79200))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/wra2030/baseline-test/tests/test_ncdr_river_relay.py", line 221, in test_rejection_distinguishes_feed_freshness_from_bounded_fanout
+    self.assertEqual(result["transport_receipt"],
+                     ~~~~~~^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'transport_receipt'
+
+======================================================================
+ERROR: test_only_bounded_public_cache_timestamp_headers_are_retained (test_ncdr_wra_qualification.TestPublicTransportReceipt.test_only_bounded_public_cache_timestamp_headers_are_retained)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/wra2030/baseline-test/tests/test_ncdr_wra_qualification.py", line 196, in test_only_bounded_public_cache_timestamp_headers_are_retained
+    self.assertEqual(meta["http_date_utc"], "2026-12-22T20:09:59+00:00")
+                     ~~~~^^^^^^^^^^^^^^^^^
+KeyError: 'http_date_utc'
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.016s
+
+FAILED (errors=5)
