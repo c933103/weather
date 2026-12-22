@@ -99,6 +99,20 @@ def report_date(now):
     return local.date() + dt.timedelta(days=int(local.hour >= 6))
 
 
+def collection_day(now, explicit_day, event):
+    """Keep morning push artifacts useful for recovering the current edition.
+
+    Push builds never publish latest/. Preserve the default next-edition
+    behaviour for dispatches, scheduled jobs and afternoon smoke tests.
+    """
+    if explicit_day:
+        return dt.date.fromisoformat(explicit_day)
+    local = now.astimezone(JST)
+    if event == 'push' and 6 <= local.hour < 12:
+        return local.date()
+    return report_date(now)
+
+
 def audit_hourly(hourly, fields, start, hours=24):
     """Require exactly the expected hours, with no duplicates, NaNs or nulls."""
     values = hourly or {}
@@ -1591,7 +1605,7 @@ def main():
     parser.add_argument('--collector-commit', help='Verified Git commit of this local checkout or release archive; do not set in Actions.')
     parser.add_argument('--out-dir', type=Path, default=Path('output'))
     args = parser.parse_args()
-    day = dt.date.fromisoformat(args.target_date_jst) if args.target_date_jst else report_date(dt.datetime.now(UTC))
+    day = collection_day(dt.datetime.now(UTC), args.target_date_jst, os.getenv('GITHUB_EVENT_NAME'))
     try:
         collector_identity(args.collector_commit)
     except ValueError as exc:
