@@ -455,12 +455,143 @@ def _supplement_public_municipal_cwa(cwa, web, source, now, end):
             "warnings": [*cwa["warnings"], *additions]}
 
 
+HKO_WARNING_SUMMARY = "hko/warning_summary"
+HKO_WARNING_DETAIL = "hko/warnings"
+# Use capture time, not issueTime, for the age of an event-driven snapshot.
+# The collector takes its batch clock before sending requests.
+HKO_SNAPSHOT_SKEW = dt.timedelta(minutes=5)
+HKO_ACTIVE_ACTIONS = frozenset(("ISSUE", "REISSUE", "EXTEND", "UPDATE"))
+HKO_SIMPLE_CODES = frozenset(("WFROST", "WHOT", "WCOLD", "WMSGNL", "WFNTSA",
+                              "WL", "WTMW", "WTS"))
+HKO_SUBTYPES = {
+    "WFIRE": {"WFIREY": "Yellow Fire Danger Warning", "WFIRER": "Red Fire Danger Warning"},
+    "WRAIN": {"WRAINA": "Amber Rainstorm Warning Signal", "WRAINR": "Red Rainstorm Warning Signal",
+              "WRAINB": "Black Rainstorm Warning Signal"},
+    "WTCSGNL": {"TC1": "Standby Signal No. 1", "TC3": "Strong Wind Signal No. 3",
+                "TC8NE": "No. 8 Northeast Gale or Storm Signal",
+                "TC8SE": "No. 8 Southeast Gale or Storm Signal",
+                "TC8NW": "No. 8 Northwest Gale or Storm Signal",
+                "TC8SW": "No. 8 Southwest Gale or Storm Signal",
+                "TC9": "Increasing Gale or Storm Signal No. 9", "TC10": "Hurricane Signal No. 10"},
+}
+
+
+def _hko_time(value):
+    # HKO documents offset-qualified timestamps. A naive date must not be
+    # silently interpreted in UTC with the generic provider helper.
+    if not isinstance(value, str):
+        return None
+    try:
+        stamp = dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return stamp.astimezone(UTC) if stamp.tzinfo is not None else None
+
+
+def _hko_capture(source, as_of):
+    if not isinstance(source, dict) or source.get("ok") is not True:
+        return None, "missing"
+    fetched = _hko_time(source.get("fetched_at_utc"))
+    if fetched is None or fetched > as_of + HKO_SNAPSHOT_SKEW:
+        return None, "invalid"
+    freshness = source.get("freshness")
+    if ((isinstance(freshness, dict) and freshness.get("status") == "stale") or
+            fetched < as_of - HKO_SNAPSHOT_SKEW):
+        return fetched, "stale"
+    return fetched, "ready"
+
+
+def _hko_detail(source, as_of, family, code, earliest):
+    fetched, status = _hko_capture(source, as_of)
+    payload = source.get("response") if status == "ready" else None
+    rows = payload.get("details") if isinstance(payload, dict) else None
+    if not isinstance(rows, list):
+        return {}
+    by_time = {}
+    for row in rows:
+        if not isinstance(row, dict) or row.get("warningStatementCode") != family:
+            continue
+        if family in HKO_SUBTYPES and row.get("subtype") != code:
+            continue
+        if family not in HKO_SUBTYPES and row.get("subtype") not in (None, "", code):
+            continue
+        stamp = _hko_time(row.get("updateTime"))
+        contents = row.get("contents")
+        if (stamp is None or not earliest <= stamp <= fetched or
+                not isinstance(contents, list) or
+                not contents or not all(isinstance(text, str) and text.strip() for text in contents)):
+            continue
+        by_time.setdefault(stamp, set()).add(tuple(contents))
+    if not by_time:
+        return {}
+    stamp = max(by_time)
+    if len(by_time[stamp]) != 1:
+        return {}
+    return {"detail": {"source": HKO_WARNING_DETAIL, "updated_at_utc": stamp.isoformat(),
+                       "contents": list(next(iter(by_time[stamp])))}}
+
+
+def parse_hko_warnings(summary, detail, as_of):
+    """Read HKO's contemporaneous summary once; detail only supplies wording."""
+    fetched, status = _hko_capture(summary, as_of)
+    out = {"status": status, "source": HKO_WARNING_SUMMARY, "active": [], "cancelled": [],
+           "expired": [], "issued_at_utc": None, "fetched_at_utc": fetched.isoformat() if fetched else None}
+    if status != "ready":
+        return {**out, "reason": "HKO summary capture unavailable or outside the collection window"}
+    payload = summary.get("response")
+    if not isinstance(payload, dict):
+        return {**out, "status": "invalid", "reason": "HKO summary must be a JSON object"}
+    invalid = []
+    issues = []
+    for family, row in payload.items():
+        if not isinstance(family, str) or not isinstance(row, dict):
+            invalid.append(str(family))
+            continue
+        code, action, name = (row.get(k) for k in ("code", "actionCode", "name"))
+        if not isinstance(code, str) or not isinstance(action, str) or not isinstance(name, str) or not name.strip():
+            invalid.append(family)
+            continue
+        allowed = HKO_SUBTYPES.get(family)
+        code_ok = code in allowed if allowed is not None else family in HKO_SIMPLE_CODES and code == family
+        # TC cancellations may use a distinct code per the HKO specification.
+        if family == "WTCSGNL" and code == "CANCEL":
+            code_ok = action == "CANCEL"
+        issued, updated = (_hko_time(row.get(k)) for k in ("issueTime", "updateTime"))
+        expiry = _hko_time(row.get("expireTime"))
+        invalid_expiry = row.get("expireTime") is not None and (expiry is None or (issued and expiry < issued))
+        if (not code_ok or (action not in HKO_ACTIVE_ACTIONS and action != "CANCEL") or
+                issued is None or updated is None or max(issued, updated) > fetched or invalid_expiry):
+            invalid.append(family)
+            continue
+        issues.append(issued)
+        entry = {"statement_code": family, "code": code,
+                 "name": (allowed or {}).get(code, name.strip()), "status": action,
+                 "issued_at_utc": issued.isoformat(), "updated_at_utc": updated.isoformat(),
+                 "expires_at_utc": expiry.isoformat() if expiry else None,
+                 "source": HKO_WARNING_SUMMARY}
+        if action == "CANCEL":
+            out["cancelled"].append(entry)
+        elif expiry is not None and expiry <= fetched:
+            out["expired"].append(entry)
+        else:
+            # HKO can report updateTime earlier than issueTime. Detail must
+            # not belong to an earlier warning episode in either ordering.
+            out["active"].append({**entry, **_hko_detail(detail, as_of, family, code, max(issued, updated))})
+    if issues:
+        out["issued_at_utc"] = max(issues).isoformat()
+    if invalid:
+        out.update(status="caution", reason="HKO summary has unqualified statements",
+                   unqualified_statement_codes=sorted(invalid))
+    return out
+
+
 def summarize(sources, as_of_utc, window_end_utc, *, report_start_utc=None):
     from ncdr_river_relay import SOURCE_KEY, positive_taipei_warnings
     now, end = _time(as_of_utc), _time(window_end_utc)
     if now is None or end is None:
         raise ValueError("official hazard clock/window missing")
-    cities = {}
+    cities = {"hong_kong": parse_hko_warnings(
+        sources.get(HKO_WARNING_SUMMARY), sources.get(HKO_WARNING_DETAIL), now)}
     for city, (name, code) in JMA_AREAS.items():
         current = parse_jma_xml(sources.get(f"jma/{name}_warning_xml"), code, now)
         fallback = parse_jma_json(sources.get(f"jma/{name}_warnings"), code, now)
