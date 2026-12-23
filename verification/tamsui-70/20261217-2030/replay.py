@@ -9,6 +9,9 @@ root = E.fromstring(src)
 dates = root.findall('.//{*}Daily')
 def stamp(v): return dt.datetime.fromisoformat(v)
 lower, upper = [stamp(root.findtext('.//{*}Temporal/{*}'+name)) for name in ('StartTime','EndTime')]
+sent = root.find('{*}Sent')
+assert sent is not None and sent.text
+issued = stamp(sent.text)
 day = dt.timedelta(days=1)
 items = []
 for date in dates:
@@ -26,17 +29,31 @@ for time, _, node in items:
         vals.insert(0,time.strftime('%m/%d'))
     html.append('<tr>'+''.join(f'<td>{v}</td>' for v in vals)+'</tr>')
 html = {'ok': True, 'response':'<table>'+''.join(html)+'</table>'}
+
+def structural_source(start):
+    # Isolate coverage and boundary-witness checks from issuance freshness.
+    # Production still receives and validates the untouched provider timestamp.
+    sent.text = (start-dt.timedelta(hours=1)).isoformat()
+    return E.tostring(root,encoding='unicode')
+
 for i in range(31):
     s=lower+dt.timedelta(hours=5)+i*day
     t=s+day
+    fresh_src=structural_source(s)
     if t > upper:
-        assert collect.cwa_tide_datastore({'ok':True,'response':src},s,t) is None
+        assert collect.cwa_tide_datastore({'ok':True,'response':fresh_src},s,t) is None
         stats['outside_validity']+=1
         continue
+    original=collect.cwa_tide_datastore({'ok':True,'response':src},s,t)
+    issuance_qualified=s-dt.timedelta(hours=36) <= issued < s
+    assert (original is not None) == issuance_qualified
+    stats['original_issuance_qualified' if issuance_qualified else 'original_issuance_rejected']+=1
     want=[x for x in items if s<=x[0]<t]
-    xml=collect.cwa_tide_datastore({'ok':True,'response':src},s,t)
+    xml=collect.cwa_tide_datastore({'ok':True,'response':fresh_src},s,t)
     h=collect.cwa_tides(html,s,t)
     assert xml is not None and xml==h['events'] and h['ready']
+    if issuance_qualified:
+        assert original == xml
     assert [stamp(x['time']) for x in xml]==[x[0] for x in want]
     stats[f'complete_{len(xml)}_extrema']+=1
     for size in (1,2):
@@ -51,4 +68,3 @@ for i in range(31):
             finally:
                 for _,date,node in dropped: date.append(node)
 print(json.dumps(stats,sort_keys=True))
-
