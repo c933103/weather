@@ -823,6 +823,28 @@ def warning_feed_entries(text):
     return entries
 
 
+def collect_wra_sources(sources):
+    """KML templates say nothing about the availability of either CAP product."""
+    from ncdr_river_relay import DISTRICT_KEY, DISTRICT_QUALIFIED, SOURCE_KEY, collect_wra_relays
+    if 'wra/river_level_warning' not in sources and not (
+            DISTRICT_QUALIFIED and 'wra/inundation_warning' in sources):
+        return
+    try:
+        relays = collect_wra_relays()
+    except Exception as exc:
+        # An optional relay must not interrupt the four-city collection.
+        products = {SOURCE_KEY: 'RIVER'}
+        if DISTRICT_QUALIFIED:
+            products[DISTRICT_KEY] = 'DISTRICT'
+        relays = {key: {'ok': False, 'http_status': None, 'response': None,
+                        'fetched_at_utc': iso_now(),
+                        'error': {'code': f'NCDR_{product}_ADAPTER_ERROR', 'message': str(exc)[:300]}}
+                  for key, product in products.items()}
+    for key, relay in relays.items():
+        sources[key] = relay
+        print(json.dumps({'source': key, 'http': relay['http_status'], 'ok': relay['ok']}), flush=True)
+
+
 def compact_official(sources):
     """Keep report evidence small; complete pages remain in the raw artifact."""
     result = {}
@@ -1269,19 +1291,7 @@ def collect(day, out, *, local_commit=None):
             root['sources'][name] = source
             print(json.dumps({'source': name, 'http': source.get('http_status'),
                               'status': source['status']}), flush=True)
-    # A configured WRA KML is evidence, not verified current Taipei coverage.
-    # Collect the existing positive-only relay independently of its contents.
-    from ncdr_river_relay import SOURCE_KEY, collect_wra_river_relay
-    if 'wra/river_level_warning' in root['sources']:
-        try:
-            relay = collect_wra_river_relay()
-        except Exception as exc:
-            # An optional alert relay must not interrupt the four-city collection.
-            relay = {'ok': False, 'http_status': None, 'response': None,
-                     'fetched_at_utc': iso_now(),
-                     'error': {'code': 'NCDR_RIVER_ADAPTER_ERROR', 'message': str(exc)[:300]}}
-        root['sources'][SOURCE_KEY] = relay
-        print(json.dumps({'source': SOURCE_KEY, 'http': relay['http_status'], 'ok': relay['ok']}), flush=True)
+    collect_wra_sources(root['sources'])
     # A live official Atom feed is an independent fallback for stale bosai JSON.
     entries = warning_feed_entries(root['sources']['jma/warning_feed'].get('response'))
     for region, label in [('tokyo', '東京都'), ('kagawa', '香川県')]:

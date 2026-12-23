@@ -207,6 +207,29 @@ def _pressure(digest):
     return f'{fmt(mean)} ({delta:+.1f})'
 
 
+def _district_notice(warning):
+    """Display CAP validity in Taipei time, independent of numerical city data."""
+    from zoneinfo import ZoneInfo
+    from qualify_ncdr_wra import cap_url, clock, TAIPEI_DISTRICT_CODES
+    try:
+        url = warning['source_url']
+        name = warning['name'].strip().replace('台', '臺')
+        level = warning['level']
+        if (not cap_url(url) or level not in ('一', '二') or
+                TAIPEI_DISTRICT_CODES.get(name.removeprefix('臺北市')) != warning['geocode'] or
+                not warning['geocode']):
+            return None
+        tz = ZoneInfo('Asia/Taipei')
+        start = clock(warning['effective_utc']).astimezone(tz)
+        end = clock(warning['valid_to_utc']).astimezone(tz)
+        if not start <= clock(warning['valid_at_utc']) < end:
+            return None
+        return (f"{name} 淹水{level}級警戒（条件付き、[水利署CAP・NCDR中継]({url})、"
+                f"台北時間 {start:%Y-%m-%d %H:%M:%S}～{end:%Y-%m-%d %H:%M:%S}）")
+    except (AttributeError, KeyError, TypeError, ValueError, OverflowError):
+        return None
+
+
 def _tokki_floor(c, digest, official=None):
     """The mechanical 特記 floor: digest hazard flags + visibility + snow.
 
@@ -247,18 +270,28 @@ def _tokki_floor(c, digest, official=None):
             tokens.append('公式警報一部未検証')
         if official.get('unknown_area_warnings'):
             tokens.append('CWA未確定地域あり')
+        from ncdr_river_relay import DISTRICT_KEY, DISTRICT_QUALIFIED, SOURCE_KEY
         for kind, label in (('urban_inundation', '淹水'),
                             ('river_level', '河川水位')):
             water = official.get(kind)
             if isinstance(water, dict):
                 for warning in water.get('warnings') or []:
+                    if warning.get('source') == DISTRICT_KEY:
+                        if DISTRICT_QUALIFIED and kind == 'urban_inundation':
+                            notice = _district_notice(warning)
+                            if notice:
+                                tokens.append(notice)
+                        continue
                     level = warning.get('level')
                     text = f"{label}{level}級警戒" if level else f"{label}警戒・級別未確認"
-                    if warning.get('source') == 'ncdr/wra_river_active_relay':
+                    if warning.get('source') == SOURCE_KEY:
                         text += '（NCDR中継）'
                     tokens.append(text)
+                if DISTRICT_QUALIFIED and water.get('relay_state') == 'unassessed_geography':
+                    tokens.append('淹水警戒の対象区に未確認情報あり')
                 if water.get('status') != 'ready':
-                    if water.get('source') == 'ncdr/wra_river_active_relay':
+                    if water.get('source') == SOURCE_KEY or (
+                            DISTRICT_QUALIFIED and water.get('source') == DISTRICT_KEY):
                         tokens.append(f"{label}警戒の網羅性未検証")
                     else:
                         tokens.append(f"{label}情報未検証")

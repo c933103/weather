@@ -586,7 +586,8 @@ def parse_hko_warnings(summary, detail, as_of):
 
 
 def summarize(sources, as_of_utc, window_end_utc, *, report_start_utc=None):
-    from ncdr_river_relay import SOURCE_KEY, positive_taipei_warnings
+    from ncdr_river_relay import (DISTRICT_KEY, DISTRICT_QUALIFIED, SOURCE_KEY,
+                                  district_assessment, positive_taipei_warnings)
     now, end = _time(as_of_utc), _time(window_end_utc)
     if now is None or end is None:
         raise ValueError("official hazard clock/window missing")
@@ -624,13 +625,28 @@ def summarize(sources, as_of_utc, window_end_utc, *, report_start_utc=None):
         river = {**river, "primary_status": river["status"], "status": "caution",
                  "source": SOURCE_KEY, "warnings": relayed, "taipei_applicability": True,
                  "reason": "verified NCDR CAP positives only; primary coverage is still unavailable"}
+    if DISTRICT_QUALIFIED:
+        district = district_assessment(
+            sources.get(DISTRICT_KEY), max(now, report) if report else now,
+            collection_as_of=now if report else None)
+        urban["relay_state"] = district["state"]
+        if "district_conflict_count" in district:
+            urban["district_conflict_count"] = district["district_conflict_count"]
+        if "adapter_error" in district:
+            urban["relay_error"] = district["adapter_error"]
+        if district["warnings"]:
+            urban = {**urban, "primary_status": urban["status"], "status": "caution",
+                     "source": DISTRICT_KEY, "warnings": district["warnings"],
+                     "taipei_applicability": True,
+                     "reason": "conditional WRA warnings only; citywide coverage unverified"}
     cwa_city = [x for x in cwa["warnings"] if x.get("applies_taipei")]
     cities["taipei"] = {
         "status": cwa["status"], "source": cwa["source"], "active": cwa_city,
         **({"supplemental_sources": cwa["supplemental_sources"]} if cwa.get("supplemental_sources") else {}),
         "unknown_area_warnings": sum(x.get("applies_taipei") is None for x in cwa["warnings"]),
         "urban_inundation": {"status": urban["status"], "warnings": [
-            x for x in urban["warnings"] if x.get("applies_taipei")]},
+            x for x in urban["warnings"] if x.get("applies_taipei")],
+            **{k: urban[k] for k in ("source", "relay_state", "district_conflict_count") if k in urban}},
         "river_level": {"status": river["status"], "warnings": [
             x for x in river["warnings"] if x.get("applies_taipei")],
             **({"source": river["source"]} if river.get("source") else {})}}
