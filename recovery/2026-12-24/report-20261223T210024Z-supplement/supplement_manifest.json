@@ -1,0 +1,26 @@
+{
+  "schema": "east_asia_weather_agent_supplement_manifest_v1",
+  "target_date_jst": "2026-12-24",
+  "window_start_utc": "2026-12-23T21:00:00Z",
+  "window_end_utc": "2026-12-24T21:00:00Z",
+  "execution": "reporting agent web recovery, not Actions",
+  "collector_commit": null,
+  "workflow_run_id": null,
+  "collection_time_note": "Retrieved in the 2026-12-24 morning reporting run; exact HTTP retrieval timestamp not exposed by web search. Report assembly checkpoint 2026-12-23T21:00:24Z.",
+  "source_bundle_commit": "dd3bac7acbc2f7a321e132dcaa19800dd5f89354",
+  "files": {
+    "official_supplement.json": {
+      "path": "official_supplement.json",
+      "bytes": 2496,
+      "sha256": "ce9ee512b57e3780443773e089e5b3427e954d8ddfd2a0708778871ecc64842d"
+    }
+  },
+  "missing": [
+    "STOFS coastal residuals",
+    "complete municipal CWA warning inventory",
+    "current WRA inundation and river warnings",
+    "fresh JMA inundation point pixels",
+    "HKO original probability graphic visual interpretation",
+    "complete cyclone regional impact geometry"
+  ]
+}
