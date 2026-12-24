@@ -26,12 +26,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = 0abb5a42fa1868242986abf184c2661fdc4d9dfd
+          test "$(git rev-parse HEAD^)" = 1046f1b26030a34f7621622b4cf3b1051b1f18e6
           diff -u <(printf '%s\n' .github/workflows/cwa-tide-file-diagnostic.yml scripts/qualify-cwa-public-catalog.py | sort) <(git diff --name-only HEAD^ HEAD | sort)
           test "$(git hash-object scripts/collect.py)" = d5d7e73a2ad4870bdf74d3cc2b22459bf9ae77b3
           test "$(git hash-object scripts/ifs_cyclone.py)" = 0a1cd17f554eface3e1a0dcb70b3e859202559c5
           test "$(git hash-object scripts/official_hazards.py)" = e540d61cd7e08b898f6b2b30d14e1d281498b98c
-          test "$(git hash-object scripts/qualify-cwa-public-catalog.py)" = 7b34032d50cb8bd6be9d6e392281d7f9a5e437e3
+          test "$(git hash-object scripts/qualify-cwa-public-catalog.py)" = 3a8f5c127fea063fc2ce3f41e2edb29998f47e10
           python3 scripts/qualify-cwa-public-catalog.py --self-test
       - name: Inspect explicitly published public catalog JSON with no private credential
         run: python3 scripts/qualify-cwa-public-catalog.py run

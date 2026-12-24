@@ -88,6 +88,33 @@ def repeat(x):
     if isinstance(x,dict):return [x]
     if isinstance(x,list) and all(isinstance(y,dict) for y in x):return x
     raise ValueError('invalid repeated element')
+def objects_at(node,*path):
+    nodes=repeat(node)
+    for key in path:
+        nxt=[]
+        for item in nodes:
+            nxt.extend(repeat(item[key]))
+        nodes=nxt
+    return nodes
+def one_at(node,*path):
+    things=objects_at(node,*path)
+    if len(things)!=1:raise ValueError('expected singleton metadata element')
+    return things[0]
+def sanitized_path_shapes(doc):
+    paths=[]
+    def walk(node,path):
+        if isinstance(node,list):
+            for x in node:walk(x,path+('[]',))
+        elif isinstance(node,dict):
+            if str(node.get('LocationId'))=='65000100':
+                paths.append({'kind':'target_location','path':list(path)})
+            if 'Temporal' in node and 'WeatherElements' in node:
+                paths.append({'kind':'resource_metadata','path':list(path),
+                              'fields':sorted(k for k in node if re.fullmatch(r'[A-Za-z][A-Za-z0-9_]{0,60}',k))})
+            for k,v in node.items():
+                if isinstance(v,(dict,list)) and re.fullmatch(r'[A-Za-z][A-Za-z0-9_]{0,60}',k):walk(v,path+(k,))
+    walk(doc,())
+    return paths
 def as_int(v):
     if type(v)==int:return v
     if isinstance(v,str) and re.fullmatch(r'-?\d+',v):return int(v)
@@ -102,18 +129,18 @@ def events_qualified(doc,start,end,trace):
     if not start-dt.timedelta(hours=36)<=issued<start:return None
     trace['stage']='resource'
     eligible=[]
-    for resource in repeat(r['Resources']['Resource']):
-        locations=[x for x in repeat(resource['Data']['TideForecasts']['Location']) if str(x.get('LocationId'))=='65000100']
+    for resource in objects_at(r,'Resources','Resource'):
+        locations=[x for x in objects_at(resource,'Data','TideForecasts','Location') if str(x.get('LocationId'))=='65000100']
         if not locations:continue
-        metadata=resource['Metadata']
+        metadata=one_at(resource,'Metadata')
         trace['metadata_fields']=sorted(k for k in metadata if re.fullmatch(r'[A-Za-z][A-Za-z0-9_]{0,60}',k))
         trace['stage']='temporal'
-        temporal=metadata['Temporal']
+        temporal=one_at(metadata,'Temporal')
         vs=stamp(temporal['StartTime']);ve=stamp(temporal['EndTime'])
         trace['valid_start_utc']=vs.isoformat();trace['valid_end_utc']=ve.isoformat()
         if not vs<=start<end<=ve:continue
         trace['stage']='units'
-        elements=repeat(metadata['WeatherElements']['WeatherElement'])
+        elements=objects_at(metadata,'WeatherElements','WeatherElement')
         units=[x['Units'] for x in elements if x.get('TagName')=='TideHeights']
         trace['tide_units']=units if all(isinstance(x,str) and len(x)<10 for x in units) else []
         if units!=['cm']:continue
@@ -127,7 +154,7 @@ def events_qualified(doc,start,end,trace):
     while day<=last:required.add(day);day+=dt.timedelta(days=1)
     first_neighbor=min(required)-dt.timedelta(days=1);last_neighbor=max(required)+dt.timedelta(days=1)
     seen_days=set();out={}
-    for daily in repeat(loc['TimePeriods']['Daily']):
+    for daily in objects_at(loc,'TimePeriods','Daily'):
         date=dt.date.fromisoformat(daily['Date'])
         if not first_neighbor<=date<=last_neighbor:continue
         times=repeat(daily['Time'])
@@ -139,7 +166,7 @@ def events_qualified(doc,start,end,trace):
             if not vs<=when<ve:continue
             kind={'滿潮':'high','乾潮':'low'}.get(event['Tide'])
             if kind is None:return None
-            heights=event['TideHeights']
+            heights=one_at(event,'TideHeights')
             row={'time':when.isoformat(),'kind':kind,**{k:as_int(heights[v]) for k,v in collect.CWA_TIDE_DATUM_FIELDS.items()}}
             if when in out:return None
             out[when]=row
@@ -154,6 +181,7 @@ def compare_catalog(body,receipt):
     if not now<start:receipt['qualification_reason']='EDITION_CLOSED';return False
     trace={};receipt['qualification_trace']=trace
     doc=json.loads(body,object_pairs_hook=strict_pairs)
+    receipt['schema_paths']=sanitized_path_shapes(doc)
     events=events_qualified(doc,start,end,trace)
     if not events:receipt['qualification_reason']='OFFICIAL_JSON_UNQUALIFIED';return False
     receipt['catalog_events']=events
@@ -223,7 +251,17 @@ def selftest():
         if change=='duplicate':l['TimePeriods']['Daily'][1]['Time'].append(l['TimePeriods']['Daily'][1]['Time'][0])
         if change=='wrong_kind':l['TimePeriods']['Daily'][1]['Time'][1]['Tide']='unknown'
         assert events_qualified(t,st,en,{}) is None,change
-    print('Catalog identity, ambiguity, station identity, official issue/units, coverage, time/datum rejection and exact bracket controls passed.')
+    wrapped=copy.deepcopy(testdoc)
+    root=wrapped['cwaopendata'];resource=root['Resources']['Resource'][0]
+    resource['Data']=[resource['Data']]
+    resource['Metadata']=[resource['Metadata']]
+    root['Resources']=[root['Resources']]
+    assert events_qualified(wrapped,st,en,{})==result
+    resource['Metadata']*=2
+    try:events_qualified(wrapped,st,en,{})
+    except ValueError:pass
+    else:raise AssertionError('duplicate metadata accepted')
+    print('Catalog identity, ambiguity, station identity, strict array wrappers, official issue/units, coverage, time/datum rejection and exact bracket controls passed.')
 if __name__=='__main__':
     if sys.argv[1:]==['--self-test']:selftest()
     elif sys.argv[1:]==['run']:sys.exit(run())
