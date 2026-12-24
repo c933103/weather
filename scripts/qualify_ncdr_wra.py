@@ -202,23 +202,38 @@ def retry_delay(value, now):
     return max(1, delay) if delay <= 60 else None
 
 
-def get(url, *, is_cap=False, high_water=False, socket_timeout=10, max_backoff=60):
+def get(url, *, is_cap=False, high_water=False, socket_timeout=10, max_backoff=60,
+        max_bytes=MAX_BYTES, deadline=None):
     feeds = {ACTIVE, HIGH_WATER_ARCHIVE} if high_water else {ACTIVE, ARCHIVE, TAIPEI}
     if (is_cap and not cap_url(url, high_water=high_water)) or (not is_cap and url not in feeds):
         raise ValueError("unexpected source URL")
+    limit = min(max_bytes, MAX_BYTES)
+    if limit <= 0:
+        raise ValueError("invalid payload limit")
+
+    def backoff(delay):
+        if deadline is not None and time.monotonic() + delay >= deadline:
+            raise TimeoutError("CAP retry outside deadline")
+        time.sleep(delay)
+
     for attempt in range(2):
+        timeout = socket_timeout
+        if deadline is not None:
+            timeout = min(timeout, deadline - time.monotonic())
+            if timeout <= 0:
+                raise TimeoutError("CAP deadline exceeded")
         try:
             with build_opener(NoRedirects()).open(Request(url, headers={
                     "User-Agent": "Weather NCDR qualification / c933103/weather",
                     "Accept": "application/atom+xml,application/cap+xml,application/xml,text/xml",
-            }), timeout=socket_timeout) as response:
+            }), timeout=timeout) as response:
                 mime = response.headers.get_content_type()
                 allowed = {"application/xml", "text/xml",
                            "application/cap+xml" if is_cap else "application/atom+xml"}
                 if response.status != 200 or mime not in allowed:
                     raise ValueError(f"unexpected HTTP status or XML MIME: {response.status} {mime}")
-                data = response.read(MAX_BYTES + 1)
-                if len(data) > MAX_BYTES:
+                data = response.read(limit + 1)
+                if len(data) > limit:
                     raise ValueError("payload too large")
                 # A CAP publication time does not prove when the current
                 # Atom index was last refreshed. Retain only bounded public
@@ -241,11 +256,11 @@ def get(url, *, is_cap=False, high_water=False, socket_timeout=10, max_backoff=6
                 if error.code not in {429, 503} or attempt or delay is None or delay > max_backoff:
                     raise RuntimeError(f"NCDR HTTP {error.code}: {url}") from None
                 print(f"NCDR HTTP {error.code} for {url}; retrying once after {delay}s", flush=True)
-            time.sleep(delay)
+            backoff(delay)
         except (URLError, TimeoutError) as error:
             if attempt:
                 raise RuntimeError(f"NCDR transport failure: {url}") from error
-            time.sleep(1)
+            backoff(1)
 
 
 def main():
