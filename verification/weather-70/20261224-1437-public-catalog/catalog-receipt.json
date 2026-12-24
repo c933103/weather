@@ -1,0 +1,10 @@
+{
+  "scope": "public official catalog JSON resource only; not authenticated XML File API qualification",
+  "time_utc": "2026-12-24T14:37:13.524195+00:00",
+  "head": "bcf274dd90b6b3f79c6cad0a5099ede10f0e0d1e",
+  "catalog_http": 200,
+  "catalog_sha256": "311eaeae52436f7f6dd1c72cf34baf8ca986ae819486befff96423f695fdf41a",
+  "public_resource_selected": true,
+  "failure_stage": "resource",
+  "error_type": "ValueError"
+}
