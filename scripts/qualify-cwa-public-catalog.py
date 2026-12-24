@@ -1,6 +1,7 @@
 """Probe only the agency's explicitly published low-volume JSON file resource; no credentials or production writes."""
 import datetime as dt,hashlib,html.parser,json,os,re,sys,urllib.parse,urllib.request
 from pathlib import Path
+import collect
 CATALOG='https://data.gov.tw/dataset/7038'
 class Links(html.parser.HTMLParser):
     def __init__(self):super().__init__();self.links=[];self.current=None
@@ -77,6 +78,93 @@ def summarize(doc):
                 if isinstance(v,(dict,list)):walk(v,path)
     walk(doc)
     return {'root_fields':sorted(k for k in doc if re.fullmatch(r'[A-Za-z][A-Za-z0-9_]{0,60}',k)) if isinstance(doc,dict) else [],'object_count':count,'issued':issued,'envelopes':envelopes,'tamsui':found}
+def strict_pairs(pairs):
+    result={}
+    for k,v in pairs:
+        if k in result:raise ValueError('duplicate JSON key')
+        result[k]=v
+    return result
+def repeat(x):
+    if isinstance(x,dict):return [x]
+    if isinstance(x,list) and all(isinstance(y,dict) for y in x):return x
+    raise ValueError('invalid repeated element')
+def as_int(v):
+    if type(v)==int:return v
+    if isinstance(v,str) and re.fullmatch(r'-?\d+',v):return int(v)
+    raise ValueError('invalid height')
+def stamp(v):
+    return collect._cwa_tide_timestamp(v)
+def events_qualified(doc,start,end,trace):
+    r=doc['cwaopendata']
+    trace['stage']='envelope'
+    if not isinstance(r,dict) or r['Dataid']!='F-A0021-001' or r['Status']!='Actual' or r['MsgType']!='Issue' or r['Scope']!='Public':return None
+    issued=stamp(r['Sent']);trace['issued_at_utc']=issued.isoformat()
+    if not start-dt.timedelta(hours=36)<=issued<start:return None
+    trace['stage']='resource'
+    eligible=[]
+    for resource in repeat(r['Resources']['Resource']):
+        locations=[x for x in repeat(resource['Data']['TideForecasts']['Location']) if str(x.get('LocationId'))=='65000100']
+        if not locations:continue
+        metadata=resource['Metadata']
+        trace['metadata_fields']=sorted(k for k in metadata if re.fullmatch(r'[A-Za-z][A-Za-z0-9_]{0,60}',k))
+        trace['stage']='temporal'
+        temporal=metadata['Temporal']
+        vs=stamp(temporal['StartTime']);ve=stamp(temporal['EndTime'])
+        trace['valid_start_utc']=vs.isoformat();trace['valid_end_utc']=ve.isoformat()
+        if not vs<=start<end<=ve:continue
+        trace['stage']='units'
+        elements=repeat(metadata['WeatherElements']['WeatherElement'])
+        units=[x['Units'] for x in elements if x.get('TagName')=='TideHeights']
+        trace['tide_units']=units if all(isinstance(x,str) and len(x)<10 for x in units) else []
+        if units!=['cm']:continue
+        eligible.extend((x,vs,ve) for x in locations)
+    trace['eligible_resource_locations']=len(eligible)
+    if len(eligible)!=1:return None
+    loc,vs,ve=eligible[0];trace['stage']='daily'
+    tz=collect.ZoneInfo('Asia/Taipei')
+    day=start.astimezone(tz).date();last=(end-dt.timedelta(microseconds=1)).astimezone(tz).date()
+    required=set()
+    while day<=last:required.add(day);day+=dt.timedelta(days=1)
+    first_neighbor=min(required)-dt.timedelta(days=1);last_neighbor=max(required)+dt.timedelta(days=1)
+    seen_days=set();out={}
+    for daily in repeat(loc['TimePeriods']['Daily']):
+        date=dt.date.fromisoformat(daily['Date'])
+        if not first_neighbor<=date<=last_neighbor:continue
+        times=repeat(daily['Time'])
+        if date in seen_days or not times:return None
+        seen_days.add(date)
+        for event in times:
+            when=stamp(event['DateTime'])
+            if when.astimezone(tz).date()!=date:return None
+            if not vs<=when<ve:continue
+            kind={'滿潮':'high','乾潮':'low'}.get(event['Tide'])
+            if kind is None:return None
+            heights=event['TideHeights']
+            row={'time':when.isoformat(),'kind':kind,**{k:as_int(heights[v]) for k,v in collect.CWA_TIDE_DATUM_FIELDS.items()}}
+            if when in out:return None
+            out[when]=row
+    trace['seen_days']=sorted(x.isoformat() for x in seen_days)
+    if not required<=seen_days:return None
+    trace['stage']='bracket'
+    return collect._qualified_tamsui_window(out.values(),start,end)
+def compare_catalog(body,receipt):
+    now=dt.datetime.now(collect.UTC);day=collect.collection_day(now,None,'workflow_dispatch')
+    start=dt.datetime.combine(day,dt.time(6),collect.JST).astimezone(collect.UTC);end=start+dt.timedelta(hours=24)
+    receipt.update(report_day_jst=day.isoformat(),window_start_utc=start.isoformat(),window_end_utc=end.isoformat(),qualified=False)
+    if not now<start:receipt['qualification_reason']='EDITION_CLOSED';return False
+    trace={};receipt['qualification_trace']=trace
+    doc=json.loads(body,object_pairs_hook=strict_pairs)
+    events=events_qualified(doc,start,end,trace)
+    if not events:receipt['qualification_reason']='OFFICIAL_JSON_UNQUALIFIED';return False
+    receipt['catalog_events']=events
+    public=collect.request('https://www.cwa.gov.tw/V8/C/M/Fishery/tide_30day_MOD/T500010.html',retries=0,timeout=12,record_completion=True)
+    public_events=collect.cwa_tides(public,start,end)
+    receipt['public_table_http']=public.get('http_status')
+    receipt['public_table_ready']=public_events.get('ready') is True
+    receipt['public_table_events']=public_events.get('events') if public_events.get('ready') else []
+    receipt['qualified']=bool(receipt['public_table_events']==events and dt.datetime.now(collect.UTC)<start)
+    if not receipt['qualified']:receipt['qualification_reason']='PUBLIC_TABLE_MISMATCH_OR_EDITION_CLOSED'
+    return receipt['qualified']
 def run():
     if os.getenv('GITHUB_REPOSITORY')!='c933103/weather' or os.getenv('GITHUB_REF')!='refs/heads/fix/cwa-tamsui-extrema-fallback-20261216' or os.getenv('RUNNER_ENVIRONMENT')!='github-hosted' or os.getenv('GITHUB_EVENT_NAME')!='push':raise RuntimeError('wrong diagnostic scope')
     out=Path('tide-diagnostic');out.mkdir(exist_ok=True)
@@ -86,7 +174,7 @@ def run():
         b,status,host=retrieve(CATALOG,3*1024*1024);receipt['catalog_http']=status;receipt['catalog_sha256']=hashlib.sha256(b).hexdigest()
         step='select';resource=select(b.decode('utf-8'));receipt['public_resource_selected']=True
         step='resource';b,status,host=retrieve(resource,32*1024*1024);receipt['resource_http']=status;receipt['resource_final_host']=host;receipt['resource_bytes']=len(b);receipt['resource_sha256']=hashlib.sha256(b).hexdigest()
-        step='schema';receipt['schema']=summarize(json.loads(b));code=0
+        step='schema';receipt['schema']=summarize(json.loads(b));step='qualify';code=0 if compare_catalog(b,receipt) else 2
     except Exception as e:
         # No raw provider body, URL query, token, or exception message.
         receipt['failure_stage']=step;receipt['error_type']=type(e).__name__
@@ -107,7 +195,35 @@ def selftest():
     assert redirected_allowed('https://opendata.cwa.gov.tw/fileapi','https://'+CWA_FILE_HOST+'/Forecast/file?signed=example')
     for url in ('http://'+CWA_FILE_HOST+'/x','https://'+CWA_FILE_HOST+'.example.com/x','https://untrusted.example/x','https://user@'+CWA_FILE_HOST+'/x','https://'+CWA_FILE_HOST+':81/x'):
         assert not redirected_allowed('https://opendata.cwa.gov.tw/fileapi',url)
-    print('Catalog identity, ambiguity, station identity, bounded explicit redirect and data minimization controls passed.')
+    try:json.loads('{"x":1,"x":2}',object_pairs_hook=strict_pairs)
+    except ValueError:pass
+    else:raise AssertionError('duplicate JSON key accepted')
+    for invalid in (True,1.5,'2.0','-1cm',None):
+        try:as_int(invalid)
+        except ValueError:pass
+        else:raise AssertionError('bad height accepted')
+    assert as_int('-17')==-17 and as_int(5)==5
+    # Two UTC-day window brackets with actual signed cm integer fields.
+    import copy
+    st=dt.datetime.fromisoformat('2026-12-24T21:00:00+00:00');en=st+dt.timedelta(days=1)
+    def fake(day,hour,tide):
+        return {'DateTime':f'{day}T{hour:02}:00:00+08:00','Tide':tide,'TideHeights':{'AboveTWVD':'-20','AboveLocalMSL':'-8','AboveChartDatum':'199'}}
+    def day(d,ts):return {'Date':d,'Time':[fake(d,h,t) for h,t in ts]}
+    loc={'LocationId':'65000100','TimePeriods':{'Daily':[day('2026-12-24',[(22,'滿潮')]),day('2026-12-25',[(4,'乾潮'),(10,'滿潮'),(16,'乾潮'),(22,'滿潮')]),day('2026-12-26',[(4,'乾潮'),(10,'滿潮')])]}}
+    resource={'Metadata':{'Temporal':{'StartTime':'2026-12-24T00:00:00+08:00','EndTime':'2027-01-24T00:00:00+08:00'},'WeatherElements':{'WeatherElement':[{'TagName':'TideHeights','Units':'cm'}]}},'Data':{'TideForecasts':{'Location':[loc]}}}
+    testdoc={'cwaopendata':{'Dataid':'F-A0021-001','Status':'Actual','MsgType':'Issue','Scope':'Public','Sent':'2026-12-24T00:07:03+08:00','Resources':{'Resource':[resource]}}}
+    result=events_qualified(testdoc,st,en,{})
+    assert result is not None and len(result)==4 and result[0]['height_twvd']==-20
+    for change in ('bad_id','stale','wrong_unit','missing_day','duplicate','wrong_kind'):
+        t=copy.deepcopy(testdoc);r=t['cwaopendata'];q=r['Resources']['Resource'][0];l=q['Data']['TideForecasts']['Location'][0]
+        if change=='bad_id':l['LocationId']='I02900'
+        if change=='stale':r['Sent']='2026-12-22T00:00:00+08:00'
+        if change=='wrong_unit':q['Metadata']['WeatherElements']['WeatherElement'][0]['Units']='m'
+        if change=='missing_day':l['TimePeriods']['Daily'].pop(1)
+        if change=='duplicate':l['TimePeriods']['Daily'][1]['Time'].append(l['TimePeriods']['Daily'][1]['Time'][0])
+        if change=='wrong_kind':l['TimePeriods']['Daily'][1]['Time'][1]['Tide']='unknown'
+        assert events_qualified(t,st,en,{}) is None,change
+    print('Catalog identity, ambiguity, station identity, official issue/units, coverage, time/datum rejection and exact bracket controls passed.')
 if __name__=='__main__':
     if sys.argv[1:]==['--self-test']:selftest()
     elif sys.argv[1:]==['run']:sys.exit(run())
