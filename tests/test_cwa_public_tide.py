@@ -10,7 +10,8 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import collect
 import compute
-from test_tamsui_datastore import START, END, ROWS, sources, TamsuiDatastoreTest
+from test_tamsui_datastore import START, END, ROWS, sources
+import test_tamsui_datastore as prior
 
 PUBLIC = collect.CWA_TIDE_PUBLIC_SOURCE
 
@@ -45,7 +46,7 @@ class PublicTideTest(unittest.TestCase):
         self.assertEqual(tide['event_source'], PUBLIC)
         self.assertEqual(tide['events'], events)
         self.assertEqual(compute.coastal_assessment({'astronomical_tide': tide})['official_tide']['event_source'], PUBLIC)
-        data['cwa/tamsui_tides'] = TamsuiDatastoreTest().html_source(ROWS)
+        data['cwa/tamsui_tides'] = prior.TamsuiDatastoreTest().html_source(ROWS)
         self.assertEqual(collect.tamsui_extrema(data, START, END)['event_source'], 'cwa/tamsui_tides')
 
     def test_fail_closed(self):
@@ -74,7 +75,7 @@ class PublicTideTest(unittest.TestCase):
                 self.assertIsNone(collect.cwa_public_tide_events({'ok':True,'response':doc},START,END))
 
     def test_transport_and_order(self):
-        good = TamsuiDatastoreTest().html_source(ROWS)
+        good = prior.TamsuiDatastoreTest().html_source(ROWS)
         bad = {'ok':False}
         with patch.dict('os.environ',{'CWA_API_KEY':'never-disclose'},clear=True):
             self.assertIn(PUBLIC,collect.build_jobs(START.date()))
@@ -99,8 +100,6 @@ class PublicTideTest(unittest.TestCase):
         with self.assertRaises(ValueError):json.loads('{"x":1,"x":2}',object_pairs_hook=collect._cwa_json_pairs)
 
     def test_inline_only_retains_target_and_never_preserves_resource_query(self):
-        now=dt.datetime.now(collect.UTC)
-        future=now+dt.timedelta(hours=1); end=future+dt.timedelta(days=1)
         url='https://opendata.cwa.gov.tw/fileapi/v1/opendataapi/F-A0021-001?Authorization=opaque'
         doc=fixture()
         # Probe with the historical issue window under a controlled clock.
@@ -113,6 +112,20 @@ class PublicTideTest(unittest.TestCase):
         self.assertEqual(retrieve.call_count,2)
         self.assertNotIn('opaque',json.dumps(result))
         self.assertEqual(len(collect.cwa_public_tide_events(result,START,END)),4)
+
+    def test_isolated_worker_never_receives_private_key_and_has_wall_deadline(self):
+        import subprocess
+        start=dt.datetime.now(collect.UTC)+dt.timedelta(hours=1)
+        end=start+dt.timedelta(days=1)
+        with patch.dict('os.environ', {'CWA_API_KEY':'private-key'}, clear=True):
+            with patch('subprocess.run', side_effect=subprocess.TimeoutExpired('test', 35)) as mock:
+                result=collect.request_cwa_public_tide(start,end)
+                kwargs=mock.call_args.kwargs
+        self.assertEqual(result['error']['code'],'CWA_TIDE_PUBLIC_WALL_DEADLINE')
+        self.assertNotIn('CWA_API_KEY',kwargs['env'])
+        self.assertNotIn('private-key',kwargs['input'])
+        self.assertLessEqual(kwargs['timeout'],35)
+        self.assertEqual(collect.request_cwa_public_tide(start-dt.timedelta(hours=2),end)['error']['code'],'CWA_TIDE_EDITION_CLOSED')
 
 if __name__=='__main__':
     unittest.main()
