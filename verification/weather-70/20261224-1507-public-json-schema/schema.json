@@ -1,0 +1,363 @@
+{
+  "scope": "public official catalog JSON resource only; not authenticated XML File API qualification",
+  "time_utc": "2026-12-24T15:07:34.507427+00:00",
+  "head": "0abb5a42fa1868242986abf184c2661fdc4d9dfd",
+  "catalog_http": 200,
+  "catalog_sha256": "0fb61cd30839a61c1d69ea290f2f3ea9b6e8940558b4604043a10d538e418871",
+  "public_resource_selected": true,
+  "resource_http": 200,
+  "resource_final_host": "cwaopendata.s3.ap-northeast-1.amazonaws.com",
+  "resource_bytes": 10016211,
+  "resource_sha256": "30005079885cdab03477dab4c04a1f7efdf51064d9ffb021bea38b635c5fe919",
+  "schema": {
+    "root_fields": [
+      "cwaopendata"
+    ],
+    "object_count": 73183,
+    "issued": [
+      {
+        "name": "Sent",
+        "time": "2026-12-24T00:07:03+08:00"
+      }
+    ],
+    "envelopes": [
+      {
+        "Dataid": "F-A0021-001",
+        "Sent": "2026-12-24T00:07:03+08:00",
+        "Status": "Actual",
+        "Scope": "Public",
+        "MsgType": "Issue"
+      }
+    ],
+    "tamsui": [
+      {
+        "locationId": "65000100",
+        "fields": [
+          "Latitude",
+          "LocationId",
+          "LocationName",
+          "Longitude",
+          "TimePeriods"
+        ],
+        "days": [
+          {
+            "date": "2026-12-24",
+            "fields": [
+              "Date",
+              "LunarDate",
+              "TideRange",
+              "Time"
+            ]
+          },
+          {
+            "date": "2026-12-25",
+            "fields": [
+              "Date",
+              "LunarDate",
+              "TideRange",
+              "Time"
+            ]
+          },
+          {
+            "date": "2026-12-26",
+            "fields": [
+              "Date",
+              "LunarDate",
+              "TideRange",
+              "Time"
+            ]
+          },
+          {
+            "date": "2026-12-27",
+            "fields": [
+              "Date",
+              "LunarDate",
+              "TideRange",
+              "Time"
+            ]
+          },
+          {
+            "date": "2026-12-28",
+            "fields": [
+              "Date",
+              "LunarDate",
+              "TideRange",
+              "Time"
+            ]
+          },
+          {
+            "date": "2026-12-29",
+            "fields": [
+              "Date",
+              "LunarDate",
+              "TideRange",
+              "Time"
+            ]
+          },
+          {
+            "date": "2026-12-30",
+            "fields": [
+              "Date",
+              "LunarDate",
+              "TideRange",
+              "Time"
+            ]
+          },
+          {
+            "date": "2026-12-31",
+            "fields": [
+              "Date",
+              "LunarDate",
+              "TideRange",
+              "Time"
+            ]
+          },
+          {
+            "date": "2027-01-01",
+            "fields": [
+              "Date",
+              "LunarDate",
+              "TideRange",
+              "Time"
+            ]
+          },
+          {
+            "date": "2027-01-02",
+            "fields": [
+              "Date",
+              "LunarDate",
+              "TideRange",
+              "Time"
+            ]
+          },
+          {
+            "date": "2027-01-03",
+            "fields": [
+              "Date",
+              "LunarDate",
+              "TideRange",
+              "Time"
+            ]
+          },
+          {
+            "date": "2027-01-04",
+            "fields": [
+              "Date",
+              "LunarDate",
+              "TideRange",
+              "Time"
+            ]
+          },
+          {
+            "date": "2027-01-05",
+            "fields": [
+              "Date",
+              "LunarDate",
+              "TideRange",
+              "Time"
+            ]
+          },
+          {
+            "date": "2027-01-06",
+            "fields": [
+              "Date",
+              "LunarDate",
+              "TideRange",
+              "Time"
+            ]
+          },
+          {
+            "date": "2027-01-07",
+            "fields": [
+              "Date",
+              "LunarDate",
+              "TideRange",
+              "Time"
+            ]
+          },
+          {
+            "date": "2027-01-08",
+            "fields": [
+              "Date",
+              "LunarDate",
+              "TideRange",
+              "Time"
+            ]
+          },
+          {
+            "date": "2027-01-09",
+            "fields": [
+              "Date",
+              "LunarDate",
+              "TideRange",
+              "Time"
+            ]
+          },
+          {
+            "date": "2027-01-10",
+            "fields": [
+              "Date",
+              "LunarDate",
+              "TideRange",
+              "Time"
+            ]
+          },
+          {
+            "date": "2027-01-11",
+            "fields": [
+              "Date",
+              "LunarDate",
+              "TideRange",
+              "Time"
+            ]
+          },
+          {
+            "date": "2027-01-12",
+            "fields": [
+              "Date",
+              "LunarDate",
+              "TideRange",
+              "Time"
+            ]
+          },
+          {
+            "date": "2027-01-13",
+            "fields": [
+              "Date",
+              "LunarDate",
+              "TideRange",
+              "Time"
+            ]
+          },
+          {
+            "date": "2027-01-14",
+            "fields": [
+              "Date",
+              "LunarDate",
+              "TideRange",
+              "Time"
+            ]
+          },
+          {
+            "date": "2027-01-15",
+            "fields": [
+              "Date",
+              "LunarDate",
+              "TideRange",
+              "Time"
+            ]
+          },
+          {
+            "date": "2027-01-16",
+            "fields": [
+              "Date",
+              "LunarDate",
+              "TideRange",
+              "Time"
+            ]
+          },
+          {
+            "date": "2027-01-17",
+            "fields": [
+              "Date",
+              "LunarDate",
+              "TideRange",
+              "Time"
+            ]
+          },
+          {
+            "date": "2027-01-18",
+            "fields": [
+              "Date",
+              "LunarDate",
+              "TideRange",
+              "Time"
+            ]
+          },
+          {
+            "date": "2027-01-19",
+            "fields": [
+              "Date",
+              "LunarDate",
+              "TideRange",
+              "Time"
+            ]
+          },
+          {
+            "date": "2027-01-20",
+            "fields": [
+              "Date",
+              "LunarDate",
+              "TideRange",
+              "Time"
+            ]
+          },
+          {
+            "date": "2027-01-21",
+            "fields": [
+              "Date",
+              "LunarDate",
+              "TideRange",
+              "Time"
+            ]
+          },
+          {
+            "date": "2027-01-22",
+            "fields": [
+              "Date",
+              "LunarDate",
+              "TideRange",
+              "Time"
+            ]
+          },
+          {
+            "date": "2027-01-23",
+            "fields": [
+              "Date",
+              "LunarDate",
+              "TideRange",
+              "Time"
+            ]
+          },
+          {
+            "date": "2027-01-24",
+            "fields": [
+              "Date",
+              "LunarDate",
+              "TideRange",
+              "Time"
+            ]
+          }
+        ],
+        "nested_shapes": [
+          [
+            "AboveChartDatum",
+            "AboveLocalMSL",
+            "AboveTWVD"
+          ],
+          [
+            "Daily"
+          ],
+          [
+            "Date",
+            "LunarDate",
+            "TideRange",
+            "Time"
+          ],
+          [
+            "DateTime",
+            "Tide",
+            "TideHeights"
+          ],
+          [
+            "Latitude",
+            "LocationId",
+            "LocationName",
+            "Longitude",
+            "TimePeriods"
+          ]
+        ]
+      }
+    ]
+  }
+}
