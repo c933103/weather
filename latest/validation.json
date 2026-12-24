@@ -9,44 +9,44 @@
     },
     "cities": {
       "Hong Kong": {
-        "status": "caution",
-        "detail": "complete: hourly valid-time summaries; model initialization unverified; member-based statistics unavailable"
+        "status": "missing",
+        "detail": "missing: hourly valid-time summaries; model initialization unverified; member-based statistics unavailable"
       },
       "Taipei": {
-        "status": "caution",
-        "detail": "complete: hourly valid-time summaries; model initialization unverified; member-based statistics unavailable"
+        "status": "missing",
+        "detail": "missing: hourly valid-time summaries; model initialization unverified; member-based statistics unavailable"
       },
       "Tokyo Minato Ward": {
-        "status": "caution",
-        "detail": "complete: hourly valid-time summaries; model initialization unverified; member-based statistics unavailable"
+        "status": "missing",
+        "detail": "missing: hourly valid-time summaries; model initialization unverified; member-based statistics unavailable"
       },
       "Takamatsu": {
-        "status": "caution",
-        "detail": "complete: hourly valid-time summaries; model initialization unverified; member-based statistics unavailable"
+        "status": "missing",
+        "detail": "missing: hourly valid-time summaries; model initialization unverified; member-based statistics unavailable"
       }
     },
     "wbgt_reference": {
       "Hong Kong": {
-        "status": "caution",
-        "detail": "Liljegren diagnostic from hourly mean inputs; not instantaneous or a member mean"
+        "status": "missing",
+        "detail": "not assessed"
       },
       "Taipei": {
-        "status": "caution",
-        "detail": "Liljegren diagnostic from hourly mean inputs; not instantaneous or a member mean"
+        "status": "missing",
+        "detail": "not assessed"
       },
       "Tokyo Minato Ward": {
-        "status": "caution",
-        "detail": "Liljegren diagnostic from hourly mean inputs; not instantaneous or a member mean"
+        "status": "missing",
+        "detail": "not assessed"
       },
       "Takamatsu": {
-        "status": "caution",
-        "detail": "Liljegren diagnostic from hourly mean inputs; not instantaneous or a member mean"
+        "status": "missing",
+        "detail": "not assessed"
       }
     }
   },
   "schema": "east_asia_weather_validation_v1",
-  "generated_at_utc": "2026-12-22T20:10:13.378606+00:00",
-  "target_date_jst": "2026-12-23",
+  "generated_at_utc": "2026-12-24T00:13:36.082668+00:00",
+  "target_date_jst": "2026-12-24",
   "cities": {
     "Hong Kong": {
       "temperature": {
@@ -169,7 +169,7 @@
       },
       "fog": {
         "status": "ok",
-        "detail": "classification: none"
+        "detail": "low visibility corroborated by humidity / dew-point spread / low cloud at the same hours"
       },
       "frost": {
         "status": "ok",
@@ -192,8 +192,8 @@
         "detail": "no pollen block for this city (CAMS pollen is Europe-only: no claim either way)"
       },
       "official_warning": {
-        "status": "ok",
-        "detail": "0 exact-area official alerts; zero is a current warning snapshot, not a 24h safety forecast"
+        "status": "caution",
+        "detail": "municipal warning applicability: caution; not independently validated"
       },
       "wra_urban_warning": {
         "status": "caution",
@@ -372,8 +372,8 @@
     },
     "official_warnings": {
       "cwa": {
-        "status": "ok",
-        "detail": "ready: exact-area alerts and issue/valid times retained"
+        "status": "caution",
+        "detail": "caution: some active warnings have missing issue, expiry or exact area"
       },
       "wra_urban_inundation": {
         "status": "caution",
@@ -413,18 +413,17 @@
       }
     ],
     "new_source_failures": [
-      "ncdr/wra_river_active_relay",
       "wra/inundation_public_index"
     ],
     "quality_state": "partial",
     "quality_reasons": [
+      "cwa/tamsui_hourly_tide: no hourly rows for Danshuei station 1102 in this collection; that series is a retained reference only — Taipei's tide product is the official CWA high/low event table, which is ready.",
       "GloFAS grids have not been matched to applicable river reaches and flood thresholds.",
       "Urban inundation warning/risk feeds still need independent city-specific validation; rainfall and GloFAS point discharge alone do not establish inundation depth.",
       "Weathernews pollen numeric arrays were retrieved, but the public pages are closed for spring-season preparation; operational applicability remains unverified.",
       "Regional 3x3 sample grids provide actual 384h mean/spread guidance; official cyclone tracks and warnings must be combined with the grid at 06:00. The grid alone is not complete spatial cyclone coverage.",
       "jma/kagawa_warnings: stale source timestamp; not current evidence",
       "wra/inundation_public_index: request failed (None)",
-      "ncdr/wra_river_active_relay: request failed (200)",
       "ecmwf/cyclone_product: request failed (404)"
     ],
     "products_invalid": []
@@ -432,7 +431,7 @@
   "products": {
     "chart": {
       "status": "ok",
-      "detail": "PNG signature ok, 296875 bytes"
+      "detail": "PNG signature ok, 301706 bytes"
     },
     "chart_svg": {
       "status": "ok",
@@ -440,7 +439,7 @@
     },
     "chart_aifs": {
       "status": "ok",
-      "detail": "PNG signature ok, 294293 bytes"
+      "detail": "PNG signature ok, 288881 bytes"
     },
     "chart_aifs_svg": {
       "status": "ok",
@@ -448,7 +447,7 @@
     },
     "chart_official": {
       "status": "ok",
-      "detail": "PNG signature ok, 276423 bytes"
+      "detail": "PNG signature ok, 279615 bytes"
     },
     "chart_official_svg": {
       "status": "ok",
