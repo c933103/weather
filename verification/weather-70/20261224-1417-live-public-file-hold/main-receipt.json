@@ -1,0 +1,31 @@
+{
+  "dataHead": "a149f67dd3e0eb767e6cdd6c12a47dc82bb4b1eb",
+  "manifestBlob": "04651a94de6c8222b4f3633f8428cb7f59b6034c",
+  "target": "2026-12-24",
+  "collector": "6db6ea098284edfc75b25191dcb2f408bbb4c0f9",
+  "collection": "2026-12-24T00:12:43.173090+00:00",
+  "run": "51470461331",
+  "quality": {
+    "state": "partial",
+    "officialTidesReady": true,
+    "core": true,
+    "chart": true
+  },
+  "public": {
+    "ok": true,
+    "http_status": 200,
+    "fetched_at_utc": "2026-12-24T00:12:46.305336+00:00",
+    "issued_at_utc": null,
+    "freshness": {
+      "status": "unverified",
+      "age_hours": null
+    },
+    "error": null
+  },
+  "credentialConditionalJobPresence": {
+    "cwa/tide_api": false,
+    "cwa/official_warning_api": false,
+    "cwa/forecast": false
+  },
+  "note": "Actual published latest is Dec24 partial, 09:12 JST late; public Tamsui ready. Exact main source adds these three jobs iff CWA_API_KEY truthy; absence is corroborating evidence for this production collection, not proof of current secret settings."
+}

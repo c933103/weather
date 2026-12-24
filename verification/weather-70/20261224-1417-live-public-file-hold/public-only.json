@@ -1,0 +1,12 @@
+{
+  "source": "official Tamsui public table",
+  "day": "2026-12-25",
+  "start": "2026-12-24T21:00:00+00:00",
+  "end": "2026-12-25T21:00:00+00:00",
+  "retrieved": "2026-12-24T14:15:26.093843+00:00",
+  "status": null,
+  "ok": false,
+  "error_code": "NETWORK_ERROR",
+  "ready": false,
+  "events": []
+}
