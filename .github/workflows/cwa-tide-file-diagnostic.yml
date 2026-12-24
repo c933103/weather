@@ -1,0 +1,45 @@
+# Temporary read-only qualification for weather PR #70; no publication.
+name: Inspect CWA public catalog tide JSON resource
+on:
+  push:
+    branches: ['fix/cwa-tamsui-extrema-fallback-20261216']
+    paths: ['.github/workflows/cwa-tide-file-diagnostic.yml', 'scripts/qualify-cwa-public-catalog.py']
+permissions:
+  contents: read
+concurrency:
+  group: cwa-tide-file-diagnostic-pr70
+  cancel-in-progress: true
+jobs:
+  qualify:
+    if: github.repository == 'c933103/weather' && github.event_name == 'push' && github.ref == 'refs/heads/fix/cwa-tamsui-extrema-fallback-20261216'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - name: Require disposable hosted runner
+        if: runner.environment != 'github-hosted'
+        run: exit 2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact collector and diagnostic scope
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = bdfeae84f0cdd88eb0fcbe2e4ced02db95b84ce3
+          diff -u <(printf '%s\n' .github/workflows/cwa-tide-file-diagnostic.yml scripts/qualify-cwa-public-catalog.py | sort) <(git diff --name-only HEAD^ HEAD | sort)
+          test "$(git hash-object scripts/collect.py)" = d5d7e73a2ad4870bdf74d3cc2b22459bf9ae77b3
+          test "$(git hash-object scripts/ifs_cyclone.py)" = 0a1cd17f554eface3e1a0dcb70b3e859202559c5
+          test "$(git hash-object scripts/official_hazards.py)" = e540d61cd7e08b898f6b2b30d14e1d281498b98c
+          test "$(git hash-object scripts/qualify-cwa-public-catalog.py)" = c81c70e15289d3ea66db4744628513d9a7e90972
+          python3 scripts/qualify-cwa-public-catalog.py --self-test
+      - name: Inspect explicitly published public catalog JSON with no private credential
+        run: python3 scripts/qualify-cwa-public-catalog.py run
+      - name: Retain only sanitized qualification receipt
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: cwa-public-catalog-qualification-${{ github.sha }}
+          path: tide-diagnostic/receipt.json
+          if-no-files-found: warn
+          retention-days: 14
