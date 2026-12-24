@@ -1,0 +1,287 @@
+{
+  "head": "d5a7715642c635e03fdeb80c00c283f5faeec35d",
+  "start": "2026-12-24T21:00:00+00:00",
+  "end": "2026-12-25T21:00:00+00:00",
+  "source": {
+    "url": "https://data.gov.tw/dataset/7038",
+    "method": "GET",
+    "ok": true,
+    "http_status": 200,
+    "fetched_at_utc": "2026-12-24T15:36:19.548570+00:00",
+    "response": {
+      "cwaopendata": {
+        "Dataid": "F-A0021-001",
+        "Status": "Actual",
+        "MsgType": "Issue",
+        "Scope": "Public",
+        "Sent": "2026-12-23T16:07:03+00:00",
+        "Resources": {
+          "Resource": {
+            "Metadata": {
+              "Temporal": {
+                "StartTime": "2026-12-23T16:00:00+00:00",
+                "EndTime": "2027-01-23T16:00:00+00:00"
+              },
+              "WeatherElements": {
+                "WeatherElement": {
+                  "TagName": "TideHeights",
+                  "Units": "cm"
+                }
+              }
+            },
+            "Data": {
+              "TideForecasts": {
+                "Location": {
+                  "LocationId": "65000100",
+                  "TimePeriods": {
+                    "Daily": [
+                      {
+                        "Date": "2026-12-24",
+                        "Time": [
+                          {
+                            "DateTime": "2026-12-23T20:20:00+00:00",
+                            "Tide": "乾潮",
+                            "TideHeights": {
+                              "AboveTWVD": -192,
+                              "AboveLocalMSL": -183,
+                              "AboveChartDatum": 0
+                            }
+                          },
+                          {
+                            "DateTime": "2026-12-24T03:00:00+00:00",
+                            "Tide": "滿潮",
+                            "TideHeights": {
+                              "AboveTWVD": 154,
+                              "AboveLocalMSL": 162,
+                              "AboveChartDatum": 346
+                            }
+                          },
+                          {
+                            "DateTime": "2026-12-24T09:06:00+00:00",
+                            "Tide": "乾潮",
+                            "TideHeights": {
+                              "AboveTWVD": -84,
+                              "AboveLocalMSL": -75,
+                              "AboveChartDatum": 107
+                            }
+                          },
+                          {
+                            "DateTime": "2026-12-24T14:43:00+00:00",
+                            "Tide": "滿潮",
+                            "TideHeights": {
+                              "AboveTWVD": 120,
+                              "AboveLocalMSL": 128,
+                              "AboveChartDatum": 312
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "Date": "2026-12-25",
+                        "Time": [
+                          {
+                            "DateTime": "2026-12-24T21:09:00+00:00",
+                            "Tide": "乾潮",
+                            "TideHeights": {
+                              "AboveTWVD": -197,
+                              "AboveLocalMSL": -188,
+                              "AboveChartDatum": -5
+                            }
+                          },
+                          {
+                            "DateTime": "2026-12-25T03:48:00+00:00",
+                            "Tide": "滿潮",
+                            "TideHeights": {
+                              "AboveTWVD": 155,
+                              "AboveLocalMSL": 163,
+                              "AboveChartDatum": 347
+                            }
+                          },
+                          {
+                            "DateTime": "2026-12-25T09:54:00+00:00",
+                            "Tide": "乾潮",
+                            "TideHeights": {
+                              "AboveTWVD": -86,
+                              "AboveLocalMSL": -77,
+                              "AboveChartDatum": 105
+                            }
+                          },
+                          {
+                            "DateTime": "2026-12-25T15:31:00+00:00",
+                            "Tide": "滿潮",
+                            "TideHeights": {
+                              "AboveTWVD": 123,
+                              "AboveLocalMSL": 131,
+                              "AboveChartDatum": 315
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "Date": "2026-12-26",
+                        "Time": [
+                          {
+                            "DateTime": "2026-12-25T21:58:00+00:00",
+                            "Tide": "乾潮",
+                            "TideHeights": {
+                              "AboveTWVD": -195,
+                              "AboveLocalMSL": -187,
+                              "AboveChartDatum": -3
+                            }
+                          },
+                          {
+                            "DateTime": "2026-12-26T04:33:00+00:00",
+                            "Tide": "滿潮",
+                            "TideHeights": {
+                              "AboveTWVD": 152,
+                              "AboveLocalMSL": 159,
+                              "AboveChartDatum": 343
+                            }
+                          },
+                          {
+                            "DateTime": "2026-12-26T10:40:00+00:00",
+                            "Tide": "乾潮",
+                            "TideHeights": {
+                              "AboveTWVD": -89,
+                              "AboveLocalMSL": -80,
+                              "AboveChartDatum": 102
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "Date": "2026-12-27",
+                        "Time": [
+                          {
+                            "DateTime": "2026-12-26T16:20:00+00:00",
+                            "Tide": "滿潮",
+                            "TideHeights": {
+                              "AboveTWVD": 123,
+                              "AboveLocalMSL": 131,
+                              "AboveChartDatum": 314
+                            }
+                          },
+                          {
+                            "DateTime": "2026-12-26T22:46:00+00:00",
+                            "Tide": "乾潮",
+                            "TideHeights": {
+                              "AboveTWVD": -186,
+                              "AboveLocalMSL": -178,
+                              "AboveChartDatum": 5
+                            }
+                          },
+                          {
+                            "DateTime": "2026-12-27T05:18:00+00:00",
+                            "Tide": "滿潮",
+                            "TideHeights": {
+                              "AboveTWVD": 145,
+                              "AboveLocalMSL": 153,
+                              "AboveChartDatum": 336
+                            }
+                          },
+                          {
+                            "DateTime": "2026-12-27T11:26:00+00:00",
+                            "Tide": "乾潮",
+                            "TideHeights": {
+                              "AboveTWVD": -93,
+                              "AboveLocalMSL": -85,
+                              "AboveChartDatum": 98
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "error": null,
+    "issued_at_utc": "2026-12-23T16:07:03+00:00",
+    "model_initialized_at_utc": null,
+    "catalog_http_status": 200,
+    "catalog_sha256": "f1dbbb46107ab9fb75895c0fb52bd11b0c9c677604cacc657404a695cd63a054",
+    "upstream_bytes": 10016211,
+    "upstream_sha256": "30005079885cdab03477dab4c04a1f7efdf51064d9ffb021bea38b635c5fe919",
+    "upstream_host": "cwaopendata.s3.ap-northeast-1.amazonaws.com",
+    "response_completed_at_utc": "2026-12-24T15:36:25.310561+00:00"
+  },
+  "candidate": {
+    "station": "Tamsui (coastal reference for Taipei)",
+    "units": "cm",
+    "datums": [
+      "TWVD",
+      "local mean sea level",
+      "chart datum"
+    ],
+    "events": [
+      {
+        "time": "2026-12-24T21:09:00+00:00",
+        "kind": "low",
+        "height_twvd": -197,
+        "height_local_msl": -188,
+        "height_chart_datum": -5
+      },
+      {
+        "time": "2026-12-25T03:48:00+00:00",
+        "kind": "high",
+        "height_twvd": 155,
+        "height_local_msl": 163,
+        "height_chart_datum": 347
+      },
+      {
+        "time": "2026-12-25T09:54:00+00:00",
+        "kind": "low",
+        "height_twvd": -86,
+        "height_local_msl": -77,
+        "height_chart_datum": 105
+      },
+      {
+        "time": "2026-12-25T15:31:00+00:00",
+        "kind": "high",
+        "height_twvd": 123,
+        "height_local_msl": 131,
+        "height_chart_datum": 315
+      }
+    ],
+    "ready": true,
+    "hourly_ready": false,
+    "note": "CWA public catalog issued Tamsui JSON; hourly station 1102 remains reference only.",
+    "event_source": "cwa/tide_public_catalog"
+  },
+  "public_table_http": 200,
+  "public_table_events": [
+    {
+      "time": "2026-12-24T21:09:00+00:00",
+      "kind": "low",
+      "height_twvd": -197,
+      "height_local_msl": -188,
+      "height_chart_datum": -5
+    },
+    {
+      "time": "2026-12-25T03:48:00+00:00",
+      "kind": "high",
+      "height_twvd": 155,
+      "height_local_msl": 163,
+      "height_chart_datum": 347
+    },
+    {
+      "time": "2026-12-25T09:54:00+00:00",
+      "kind": "low",
+      "height_twvd": -86,
+      "height_local_msl": -77,
+      "height_chart_datum": 105
+    },
+    {
+      "time": "2026-12-25T15:31:00+00:00",
+      "kind": "high",
+      "height_twvd": 123,
+      "height_local_msl": 131,
+      "height_chart_datum": 315
+    }
+  ],
+  "qualified": true
+}
