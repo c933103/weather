@@ -1,0 +1,310 @@
+{
+  "schema": "east_asia_weather_agent_partial_v1",
+  "target_date_jst": "2026-12-25",
+  "window_start_utc": "2026-12-24T21:00:00+00:00",
+  "window_end_utc": "2026-12-25T21:00:00+00:00",
+  "collection_started_utc": "2026-12-24T20:06:25.399224+00:00",
+  "collection_completed_utc": "2026-12-24T20:08:19.067647+00:00",
+  "prepared_at_utc": "2026-12-24T20:08:34.890121+00:00",
+  "collection_timing": "same morning before 06:00 JST; raw file write timestamp used as collection completion bound; individual source timestamps and freshness retained",
+  "workflow_run_id": null,
+  "collector_commit": "6db6ea098284edfc75b25191dcb2f408bbb4c0f9",
+  "execution": "independent exact-main collector and original preparation; collection exit 0, preparation exit 0",
+  "source_data_head": "a149f67dd3e0eb767e6cdd6c12a47dc82bb4b1eb",
+  "quality": "partial",
+  "quality_detail": {
+    "ready": false,
+    "core_24h_ready": true,
+    "air_24h_ready": true,
+    "chart_320h_ready": true,
+    "reasons": [
+      "GloFAS grids have not been matched to applicable river reaches and flood thresholds.",
+      "Urban inundation warning/risk feeds still need independent city-specific validation; rainfall and GloFAS point discharge alone do not establish inundation depth.",
+      "Weathernews pollen numeric arrays were retrieved, but the public pages are closed for spring-season preparation; operational applicability remains unverified.",
+      "Regional 3x3 sample grids provide actual 384h mean/spread guidance; official cyclone tracks and warnings must be combined with the grid at 06:00. The grid alone is not complete spatial cyclone coverage.",
+      "jma/kagawa_warnings: stale source timestamp; not current evidence",
+      "cwa/warnings: request failed (404)",
+      "cwa/tide_index: request failed (404)",
+      "cwa/tide_page: request failed (404)",
+      "cwa/tamsui_tides: request failed (404)",
+      "wra/inundation_public_index: request failed (503)",
+      "ecmwf_opendata/cyclone_bufr_enfo: unavailable (None)",
+      "ecmwf/cyclone_product: request failed (404)",
+      "official_tides_ready: failed"
+    ],
+    "official_outlook_inputs": {
+      "hko_daily": true,
+      "hko_extended_graphics": true,
+      "jma_guidance": {
+        "tokyo": true,
+        "takamatsu": true
+      },
+      "jma_official_week2": {
+        "tokyo": true,
+        "takamatsu": true
+      }
+    },
+    "gfs_24h_ready": true,
+    "official_tides_ready": false,
+    "all_city_hourly_tides_ready": true,
+    "taipei_hourly_reference_ready": true,
+    "solar_3day_ready": true,
+    "coastal_surge_24h_ready": true,
+    "snow_probability_inputs_ready": true,
+    "pollen_numeric_coverage_ready": true,
+    "regional_384h_sample_inputs_ready": true,
+    "chart_confidence_inputs_ready": true,
+    "jtwc_warnings_ready": true,
+    "weathernext3": {
+      "Hong Kong": "retrieved",
+      "Taipei": "retrieved",
+      "Tokyo Minato Ward": "retrieved",
+      "Takamatsu": "retrieved"
+    },
+    "state": "partial"
+  },
+  "products": {
+    "calculation_ready": true,
+    "chart_ready": true,
+    "chart_aifs_ready": true,
+    "chart_official_ready": true,
+    "prepared_at_utc": "2026-12-24T20:08:34.890121+00:00",
+    "execution": "local",
+    "chart_coverage": {
+      "Tokyo Minato Ward": {
+        "high_days": 14,
+        "noon_to_noon_nights": 14,
+        "rendered_segments": 1,
+        "forecast_first_utc": "2026-12-23T00:00:00+00:00",
+        "forecast_last_utc": "2027-01-23T18:00:00+00:00",
+        "model": "ecmwf_ifs_9km+ecmwf_ec46_ensemble_mean_36km"
+      },
+      "Hong Kong": {
+        "high_days": 14,
+        "noon_to_noon_nights": 14,
+        "rendered_segments": 1,
+        "forecast_first_utc": "2026-12-23T00:00:00+00:00",
+        "forecast_last_utc": "2027-01-23T18:00:00+00:00",
+        "model": "ecmwf_ifs_9km+ecmwf_ec46_ensemble_mean_36km"
+      },
+      "emoji_composited": 28
+    },
+    "chart": {
+      "path": "latest/chart.png",
+      "bytes": 304232,
+      "sha256": "21021fc90a756e282868bc8e1ec15eefe529e10d4a0215d25afca1dd75cf0b23"
+    },
+    "chart_svg": {
+      "path": "latest/chart.svg",
+      "bytes": 340566,
+      "sha256": "d91f99d276ee5dd2e0dee0a36213f511429a308f91d3026e44485bfff6a05943"
+    },
+    "chart_aifs_coverage": {
+      "Tokyo Minato Ward": {
+        "high_days": 14,
+        "noon_to_noon_nights": 14,
+        "rendered_segments": 1,
+        "forecast_first_utc": "2026-12-24T00:00:00+00:00",
+        "forecast_last_utc": "2027-01-08T12:00:00+00:00",
+        "model": "ecmwf_aifs025_ensemble_mean"
+      },
+      "Hong Kong": {
+        "high_days": 14,
+        "noon_to_noon_nights": 14,
+        "rendered_segments": 1,
+        "forecast_first_utc": "2026-12-24T00:00:00+00:00",
+        "forecast_last_utc": "2027-01-08T12:00:00+00:00",
+        "model": "ecmwf_aifs025_ensemble_mean"
+      },
+      "emoji_composited": 28
+    },
+    "chart_aifs": {
+      "path": "latest/chart_aifs.png",
+      "bytes": 298948,
+      "sha256": "239099ab03f7c2ce6d44c174cffb6163ee086779f734587d26295577e0c72507"
+    },
+    "chart_aifs_svg": {
+      "path": "latest/chart_aifs.svg",
+      "bytes": 340062,
+      "sha256": "5045ec589b461e82a58e87f2a8da0ff90f65415c00dec0ddff9c95aa8b0ff420"
+    },
+    "official_outlook": {
+      "path": "latest/official_outlook.json",
+      "bytes": 62816,
+      "sha256": "0851196dc463ad42f387143a8006adbbc9d678ef0058b2c054917a1de0d9f63f"
+    },
+    "chart_official_coverage": {
+      "points": 42,
+      "stations": [
+        "東京（JMA）",
+        "香港（HKO）"
+      ],
+      "hko_daily_points": 18,
+      "annotation_counts": {
+        "official_weather": 15,
+        "ifs_weather_reference": 13,
+        "ifs_confidence_reference": 28,
+        "jma_precipitation_reliability": 5
+      },
+      "hko_extended_ready": true,
+      "jma_guidance_ready": {
+        "tokyo": true,
+        "takamatsu": true
+      },
+      "jma_official_week2_ready": {
+        "tokyo": true,
+        "takamatsu": true
+      }
+    },
+    "chart_official": {
+      "path": "latest/chart_official.png",
+      "bytes": 282640,
+      "sha256": "2f5f4587bc334c2ae37439fef66b7965bb99df65eb5e41ec1fcab5d0954580e2"
+    },
+    "chart_official_svg": {
+      "path": "latest/chart_official.svg",
+      "bytes": 295467,
+      "sha256": "aae15e45b89e04c51ad0543ba053a98a106738fc73480de59d51862253525f66"
+    },
+    "table1": {
+      "path": "latest/table1.md",
+      "bytes": 1753,
+      "sha256": "752cc69ae72d3fddc0296d34aac8fe08784bd532adf1ff7ed8d39a60a4f5753c"
+    },
+    "table2": {
+      "path": "latest/table2.md",
+      "bytes": 564,
+      "sha256": "38c24bdd1a22df9c8077c2f376638b6bc77b891b0e20be1cb18cf8f24f867f67"
+    },
+    "tables_ready": true,
+    "table3": {
+      "path": "latest/table3.md",
+      "bytes": 86,
+      "sha256": "7fddae2f6906b6fcf05dd96fbf678ea3810c3f86293e035bc0aea724cdf7d8be"
+    },
+    "table4": {
+      "path": "latest/table4.md",
+      "bytes": 3215,
+      "sha256": "179975a853b0b1cfdc60d7452f9b3006bdb776bf64f465282caf251b7baa577e"
+    },
+    "outlook_ready": true,
+    "validation": {
+      "path": "latest/validation.json",
+      "bytes": 18990,
+      "sha256": "dc70e35e4a384dd232597aab30271c5e57dcdd36101264aac68e96a33327045f"
+    },
+    "validation_ready": true
+  },
+  "raw_uncompressed": {
+    "filename": "2026-12-25_raw.json",
+    "bytes": 6779184,
+    "sha256": "6cd825205e7588abbaa005f91516a7f8d20da604e82cbe0ba3b8900dff5392f9"
+  },
+  "files": {
+    "2026-12-25_raw.json.gz": {
+      "path": "2026-12-25_raw.json.gz",
+      "bytes": 1123239,
+      "sha256": "316ab33d98df59d8ba16a45dba6424567303c678f5ebd3eda6b4d2bee3f35c24"
+    },
+    "calculated.json": {
+      "path": "calculated.json",
+      "bytes": 82204,
+      "sha256": "bbb1a677fba1ed219bac34db995cf321cdb261102e8329dadb2508048c92e073"
+    },
+    "chart.png": {
+      "path": "chart.png",
+      "bytes": 304232,
+      "sha256": "21021fc90a756e282868bc8e1ec15eefe529e10d4a0215d25afca1dd75cf0b23"
+    },
+    "chart.svg": {
+      "path": "chart.svg",
+      "bytes": 340566,
+      "sha256": "d91f99d276ee5dd2e0dee0a36213f511429a308f91d3026e44485bfff6a05943"
+    },
+    "chart_aifs.png": {
+      "path": "chart_aifs.png",
+      "bytes": 298948,
+      "sha256": "239099ab03f7c2ce6d44c174cffb6163ee086779f734587d26295577e0c72507"
+    },
+    "chart_aifs.svg": {
+      "path": "chart_aifs.svg",
+      "bytes": 340062,
+      "sha256": "5045ec589b461e82a58e87f2a8da0ff90f65415c00dec0ddff9c95aa8b0ff420"
+    },
+    "chart_official.png": {
+      "path": "chart_official.png",
+      "bytes": 282640,
+      "sha256": "2f5f4587bc334c2ae37439fef66b7965bb99df65eb5e41ec1fcab5d0954580e2"
+    },
+    "chart_official.svg": {
+      "path": "chart_official.svg",
+      "bytes": 295467,
+      "sha256": "aae15e45b89e04c51ad0543ba053a98a106738fc73480de59d51862253525f66"
+    },
+    "collector-manifest.json": {
+      "path": "collector-manifest.json",
+      "bytes": 39667,
+      "sha256": "18e230925291a69cb0479859a24aa5f7d4c93b56f1d9f92276ecd9de40fe7581"
+    },
+    "hong_kong.json": {
+      "path": "hong_kong.json",
+      "bytes": 718154,
+      "sha256": "0930f04d23904f13530f6ba5dcc699e3b5ece4b034bd2569cde1aa0cc09376a1"
+    },
+    "official.json": {
+      "path": "official.json",
+      "bytes": 389003,
+      "sha256": "c5ce8b40edf1a00e984373d19eb5d524ca6aa57e5830280121859194e5aee53a"
+    },
+    "official_outlook.json": {
+      "path": "official_outlook.json",
+      "bytes": 62816,
+      "sha256": "0851196dc463ad42f387143a8006adbbc9d678ef0058b2c054917a1de0d9f63f"
+    },
+    "regional.json": {
+      "path": "regional.json",
+      "bytes": 443794,
+      "sha256": "67c4e9a1b1284a105501e136f0d44f43bd20324509989d9089355493e44a77eb"
+    },
+    "table1.md": {
+      "path": "table1.md",
+      "bytes": 1753,
+      "sha256": "752cc69ae72d3fddc0296d34aac8fe08784bd532adf1ff7ed8d39a60a4f5753c"
+    },
+    "table2.md": {
+      "path": "table2.md",
+      "bytes": 564,
+      "sha256": "38c24bdd1a22df9c8077c2f376638b6bc77b891b0e20be1cb18cf8f24f867f67"
+    },
+    "table3.md": {
+      "path": "table3.md",
+      "bytes": 86,
+      "sha256": "7fddae2f6906b6fcf05dd96fbf678ea3810c3f86293e035bc0aea724cdf7d8be"
+    },
+    "table4.md": {
+      "path": "table4.md",
+      "bytes": 3215,
+      "sha256": "179975a853b0b1cfdc60d7452f9b3006bdb776bf64f465282caf251b7baa577e"
+    },
+    "taipei.json": {
+      "path": "taipei.json",
+      "bytes": 108449,
+      "sha256": "f3430abf74860ffa9e986bff9e76e1068084526a5253bc270d889863c9d5fff2"
+    },
+    "takamatsu.json": {
+      "path": "takamatsu.json",
+      "bytes": 100248,
+      "sha256": "a495303e04a13396bd4ce0822e5e2db83ea39677390cefd88c609128cc74a47f"
+    },
+    "tokyo_minato.json": {
+      "path": "tokyo_minato.json",
+      "bytes": 679100,
+      "sha256": "8b26254bb1bcf30093b24019a8fab2c4b48ff2fca68dbf2c85b3ea43b4bbba81"
+    },
+    "validation.json": {
+      "path": "validation.json",
+      "bytes": 18990,
+      "sha256": "dc70e35e4a384dd232597aab30271c5e57dcdd36101264aac68e96a33327045f"
+    }
+  }
+}
