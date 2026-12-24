@@ -18,12 +18,15 @@ def select(doc):
         if 'JSON' in txt.upper() and p.scheme=='https' and p.hostname=='opendata.cwa.gov.tw' and not p.username and not p.password and p.port in (443,None) and 'F-A0021-001' in u.upper():urls.add(u)
     if len(urls)!=1:raise ValueError('public resource ambiguous or missing')
     return urls.pop()
+class PublicResourceError(ValueError):
+    def __init__(self,reason,host=None,scheme=None): self.reason=reason;self.host=host;self.scheme=scheme
 def retrieve(url,limit):
     with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'weather-public-data-qualification/1'}),timeout=25) as r:
         old=urllib.parse.urlsplit(url);new=urllib.parse.urlsplit(r.geturl())
-        if (old.scheme,old.hostname)!=(new.scheme,new.hostname):raise ValueError('unexpected redirect host')
+        if (old.scheme,old.hostname)!=(new.scheme,new.hostname):
+            raise PublicResourceError('redirect_host',new.hostname if new.hostname and re.fullmatch(r'[a-z0-9.-]{1,120}',new.hostname) else None,new.scheme)
         b=r.read(limit+1)
-        if len(b)>limit:raise ValueError('body limit')
+        if len(b)>limit:raise PublicResourceError('body_limit')
         return b,r.status
 def summarize(doc):
     found=[];issued=[];count=0
@@ -72,6 +75,7 @@ def run():
         # No raw provider body, URL query, token, or exception message.
         receipt['failure_stage']=step;receipt['error_type']=type(e).__name__
         if isinstance(getattr(e,'code',None),int):receipt['http_error']=e.code
+        if isinstance(e,PublicResourceError):receipt.update(public_resource_error=e.reason,redirect_host=e.host,redirect_scheme=e.scheme)
     (out/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
     print('Public catalog qualification transport/schema',code==0,'stage',step)
     return code
