@@ -1,0 +1,24 @@
+{
+  "schema": "east_asia_report_supplement_manifest_v1",
+  "target_date_jst": "2026-12-25",
+  "window_start_utc": "2026-12-24T21:00:00Z",
+  "window_end_utc": "2026-12-25T21:00:00Z",
+  "collection_timing": "post-06 JST report verification",
+  "collector_commit": "6db6ea098284edfc75b25191dcb2f408bbb4c0f9",
+  "workflow_run_id": null,
+  "execution": "report agent public source verification",
+  "files": {
+    "official_supplement.json": {
+      "bytes": 2807,
+      "sha256": "d8ccbf0bff414fafa219e82eac448154780cb88d3b3444724d8c210cca127997"
+    }
+  },
+  "missing": [
+    "HKO radar bytes",
+    "HKO probability image bytes",
+    "CWA tide original and datum",
+    "current kikikuru tiles",
+    "current ensemble cyclone tracks",
+    "municipal cold warning CAP"
+  ]
+}

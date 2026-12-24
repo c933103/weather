@@ -1,0 +1,93 @@
+{
+  "schema": "east_asia_report_supplement_v1",
+  "target_date_jst": "2026-12-25",
+  "window_start_utc": "2026-12-24T21:00:00Z",
+  "window_end_utc": "2026-12-25T21:00:00Z",
+  "collection_timing": "post-06 JST report verification",
+  "base_data_commit": "0f34843ea497680c9fb04fab3c84cc986ea7e8ef",
+  "base_run": "agent-20261224T200625Z-partial",
+  "hko": {
+    "issued": "2026-12-25T02:45:00+08:00",
+    "source": "https://www.info.gov.hk/gia/wr/202612/25/P2026122500071p.htm",
+    "initial_c": 21,
+    "evening_low_c": 14,
+    "dec27_low_c": 9,
+    "radar": {
+      "status": "unavailable",
+      "attempts": [
+        "official JSON unavailable via web",
+        "official mirror JSON unavailable",
+        "local DNS resolution failed",
+        "timestamp JPEG unavailable"
+      ],
+      "source": "https://www.hko.gov.hk/en/wxinfo/radars/radar.htm"
+    }
+  },
+  "taipei_tide": {
+    "status": "secondary_transcription_only",
+    "datum": null,
+    "local_date": "2026-12-25",
+    "timezone": "Asia/Taipei",
+    "events": [
+      [
+        "05:09",
+        "low",
+        -188
+      ],
+      [
+        "11:48",
+        "high",
+        163
+      ],
+      [
+        "17:54",
+        "low",
+        -77
+      ],
+      [
+        "23:31",
+        "high",
+        131
+      ]
+    ],
+    "units": "cm",
+    "source_urls": [
+      "https://dudefishing.com/spot/%E6%B7%A1%E6%B0%B4%E6%B2%B3",
+      "https://www.goyeah.tw/tidal/%E6%96%B0%E5%8C%97%E5%B8%82%E6%B7%A1%E6%B0%B4%E5%8D%80?PageSpeed=noscript"
+    ],
+    "official_original": "not retrieved"
+  },
+  "jma": {
+    "regional_snow": {
+      "issued": "2026-12-24T14:00:00+09:00",
+      "source": "https://www.jma.go.jp/jma/press/2612/24a/20261224_1.pdf",
+      "period": "2026-12-26/2026-12-27",
+      "cold_anomaly_c_at_5500m": -10
+    },
+    "shikoku": {
+      "issued": "2026-12-25T05:10:52+09:00",
+      "source": "https://agora.ex.nii.ac.jp/cps/weather/report/index.html.ja",
+      "period": "26 evening through 27",
+      "hazard": "heavy snow mainly mountains, also some plains"
+    },
+    "takamatsu_warning": {
+      "source": "https://weather.yahoo.co.jp/weather/37/7200/37201.html",
+      "forecast_display_time": "2026-12-25T04:00:00+09:00",
+      "reported": "none",
+      "official_current_snapshot": "not verified"
+    },
+    "kikikuru": {
+      "status": "unavailable",
+      "reason": "saved snapshot target 2026-12-07; current time list inaccessible"
+    }
+  },
+  "missing": [
+    "HKO radar bytes",
+    "HKO probability image bytes",
+    "CWA tide original and datum",
+    "current kikikuru tiles",
+    "current ensemble cyclone tracks",
+    "municipal cold warning CAP"
+  ],
+  "notes": "Only newly retrieved normalized public facts; no re-publication of restricted images; baseline weather files remain in immutable recovery directory."
+}
