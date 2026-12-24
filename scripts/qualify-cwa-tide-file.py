@@ -81,16 +81,23 @@ def run():
     key=os.getenv('CWA_API_KEY')
     receipt['credential_available']=bool(key)
     write(result,receipt)
-    if not key:
-        receipt['reason']='EXISTING_CWA_CREDENTIAL_UNAVAILABLE';write(result,receipt);return 2
     if not start>now:
         receipt['reason']='EDITION_NOT_OPEN';write(result,receipt);return 2
     try:
         # Public source and configured File API are ordinary official reads.
         # No token is passed to the public request.
         public=collect.request(PUBLIC_URL,retries=0,timeout=12,record_completion=True)
+        pub=collect.cwa_tides(public,start,end)
+        receipt['public']=safe_source(public)
+        receipt['public_events']=events(pub.get('events')) if pub.get('ready') else []
+        receipt['public_ready']=bool(pub.get('ready'))
+        if not key:
+            receipt['reason']='EXISTING_CWA_CREDENTIAL_UNAVAILABLE'
+            write(result,receipt)
+            print('File API not contacted; public table ready:',receipt['public_ready'],'public status:',receipt['public']['http_status'])
+            return 2
         api=collect.request_cwa_tide_file(key,start,end)
-        receipt['public']=safe_source(public);receipt['file']=safe_source(api)
+        receipt['file']=safe_source(api)
         for field in ('issued_at_utc','fetched_at_utc','response_completed_at_utc'):
             v=api.get(field)
             if isinstance(v,str):
@@ -100,7 +107,6 @@ def run():
         if isinstance(v,int) and v>0:receipt['file']['upstream_bytes']=v
         v=api.get('upstream_sha256')
         if isinstance(v,str) and len(v)==64 and all(c in '0123456789abcdef' for c in v):receipt['file']['upstream_sha256']=v
-        pub=collect.cwa_tides(public,start,end)
         official=collect.cwa_tide_datastore(api,start,end)
         forced=collect.tamsui_extrema({'cwa/tamsui_tides':{'ok':False},'cwa/tide_api':api},start,end)
         receipt.update(compare(pub,official,forced))

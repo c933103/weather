@@ -26,12 +26,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = c584b7d40869b091f2fb4c5fc55a9c8cc05b6f62
+          test "$(git rev-parse HEAD^)" = 9947818ea48b05c2fc1d9d0cdfe84a4400ad0bd1
           diff -u <(printf '%s\n' .github/workflows/cwa-tide-file-diagnostic.yml scripts/qualify-cwa-tide-file.py | sort) <(git diff --name-only HEAD^ HEAD | sort)
           test "$(git hash-object scripts/collect.py)" = d5d7e73a2ad4870bdf74d3cc2b22459bf9ae77b3
           test "$(git hash-object scripts/ifs_cyclone.py)" = 0a1cd17f554eface3e1a0dcb70b3e859202559c5
           test "$(git hash-object scripts/official_hazards.py)" = e540d61cd7e08b898f6b2b30d14e1d281498b98c
-          test "$(git hash-object scripts/qualify-cwa-tide-file.py)" = 5b9d0711322781fecfadc19e5f274cc94cd4ff4d
+          test "$(git hash-object scripts/qualify-cwa-tide-file.py)" = d45e52b55ce6f09efe693f179c0f9b3531cf5352
           python3 scripts/qualify-cwa-tide-file.py --self-test
       - name: Ordinary upcoming edition File API and public table comparison
         env:
