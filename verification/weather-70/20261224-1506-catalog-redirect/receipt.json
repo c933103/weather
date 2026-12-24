@@ -1,0 +1,13 @@
+{
+  "scope": "public official catalog JSON resource only; not authenticated XML File API qualification",
+  "time_utc": "2026-12-24T14:39:32.090314+00:00",
+  "head": "667c051f072f6ce34da6f80a822206477f070963",
+  "catalog_http": 200,
+  "catalog_sha256": "15028d6074167de5508dd330068bdddb2ea35dfcf9ca1414017cbb44ce8485a4",
+  "public_resource_selected": true,
+  "failure_stage": "resource",
+  "error_type": "PublicResourceError",
+  "public_resource_error": "redirect_host",
+  "redirect_host": "cwaopendata.s3.ap-northeast-1.amazonaws.com",
+  "redirect_scheme": "https"
+}
