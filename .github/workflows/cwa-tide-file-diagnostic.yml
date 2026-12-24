@@ -1,5 +1,5 @@
 # Temporary read-only qualification for weather PR #70; no publication.
-name: Inspect CWA public catalog tide JSON resource
+name: Qualify actual collector public tide fallback
 on:
   push:
     branches: ['fix/cwa-tamsui-extrema-fallback-20261216']
@@ -26,15 +26,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = 1046f1b26030a34f7621622b4cf3b1051b1f18e6
-          diff -u <(printf '%s\n' .github/workflows/cwa-tide-file-diagnostic.yml scripts/qualify-cwa-public-catalog.py | sort) <(git diff --name-only HEAD^ HEAD | sort)
-          test "$(git hash-object scripts/collect.py)" = d5d7e73a2ad4870bdf74d3cc2b22459bf9ae77b3
+          test "$(git rev-parse HEAD^)" = cd26a02e9ad40d15fe37269a123d8724aa9dcd09
+          diff -u <(printf '%s\n' .github/workflows/cwa-tide-file-diagnostic.yml scripts/qualify-cwa-public-catalog.py scripts/collect.py scripts/compute.py tests/test_cwa_public_tide.py | sort) <(git diff --name-only HEAD^ HEAD | sort)
+          test "$(git hash-object scripts/collect.py)" = eeddde1a63a394dda2bfb0c21434b94d057e012b
           test "$(git hash-object scripts/ifs_cyclone.py)" = 0a1cd17f554eface3e1a0dcb70b3e859202559c5
           test "$(git hash-object scripts/official_hazards.py)" = e540d61cd7e08b898f6b2b30d14e1d281498b98c
-          test "$(git hash-object scripts/qualify-cwa-public-catalog.py)" = 3a8f5c127fea063fc2ce3f41e2edb29998f47e10
-          python3 scripts/qualify-cwa-public-catalog.py --self-test
+          test "$(git hash-object scripts/qualify-cwa-public-catalog.py)" = 44854f2ab27146eed6f95d6a5f0f469c5d757a7b
+          python3 -m py_compile scripts/collect.py scripts/compute.py scripts/qualify-cwa-public-catalog.py
       - name: Inspect explicitly published public catalog JSON with no private credential
-        run: python3 scripts/qualify-cwa-public-catalog.py run
+        run: python3 scripts/qualify-cwa-public-catalog.py
       - name: Retain only sanitized qualification receipt
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
