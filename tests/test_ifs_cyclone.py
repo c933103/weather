@@ -43,7 +43,13 @@ def offline_archive(cycle, timeout):
 # The real subprocess boundary is exercised by both full scheduled tests below.
 @contextlib.contextmanager
 def selection_fixture(*, side_effect=None, return_value=None, archive=offline_archive):
-    kwargs = {'side_effect': side_effect} if side_effect is not None else {'return_value': return_value}
+    iterator = iter(side_effect) if side_effect is not None and not callable(side_effect) else None
+    def transport(url):
+        value = side_effect(url) if callable(side_effect) else next(iterator) if iterator is not None else return_value
+        if isinstance(value, BaseException):
+            raise value
+        return (*value, url)
+    kwargs = {'side_effect': transport}
     def read(url, cycle, stream, timeout, *, source):
         if source == 'ecmwf_permanent_archive':
             attempt, payload = archive(cycle, timeout)
@@ -61,18 +67,19 @@ def worker_route_fixture(cycle, archive_selected, stalled=()):
         shim.write_text('''import io, json, os, pathlib, time, urllib.request, urllib.error
 class Response(io.BytesIO):
     status=200
-    def __init__(self,b):
-        super().__init__(b);self.headers={'Content-Length':str(len(b))}
+    def __init__(self,b,url):
+        super().__init__(b);self.headers={'Content-Length':str(len(b))};self.url=url
+    def geturl(self):return self.url
 def fetch(req,*a,**kw):
     routes=json.loads(os.environ['IFS_TEST_ROUTES'])
     url=req.full_url
     with open(os.environ['IFS_TEST_TRACE'],'a') as out: out.write(url+'\\n')
     value=routes.get(url,404)
     if value=='stall': time.sleep(60)
-    if value==200: return Response(b'')
-    if isinstance(value,str): return Response(pathlib.Path(value).read_bytes())
+    if value==200: return Response(b'',url)
+    if isinstance(value,str): return Response(pathlib.Path(value).read_bytes(),url)
     raise urllib.error.HTTPError(url,value,'offline fixture',{},None)
-urllib.request.urlopen=fetch
+urllib.request.OpenerDirector.open=lambda self,req,*a,**kw: fetch(req,*a,**kw)
 ''')
         routes={}
         recent=cycle.replace(hour=6)
@@ -331,10 +338,12 @@ class CollectionTests(unittest.TestCase):
         response.status = 200
         response.headers = {'Content-Length': str(len(body))}
         response.read.return_value = body[:first_end]
-        with patch('urllib.request.urlopen', return_value=response), patch('ifs_cyclone._bounded_product_read', side_effect=lambda url,cycle,stream,timeout,source: ifs._read_product(url,cycle,stream)):
+        response.geturl.return_value = f'{ifs.ORIGINS[0]}/{ifs.product_path(CYCLE, "oper")}'
+        with patch('urllib.request.OpenerDirector.open', return_value=response), patch('ifs_cyclone._bounded_product_read', side_effect=lambda url,cycle,stream,timeout,source: ifs._read_product(url,cycle,stream)):
             result = ifs.collect_tracks(CYCLE, 'oper')
         self.assertEqual(result['status'], 'malformed')
         self.assertIn('Content-Length', result['error']['message'])
+        self.assertEqual(result['final_url'], response.geturl.return_value)
 
     def test_mirror_walkback_and_mixed_failure(self):
         now = CYCLE.replace(hour=8)
@@ -505,6 +514,9 @@ class CollectionTests(unittest.TestCase):
             self.assertEqual(normalized['source'], expected_source)
             self.assertEqual(manifest['source_status'][name]['source'], expected_source)
             self.assertEqual(manifest['source_status'][name]['url'], official[name]['url'])
+            self.assertEqual(official[name]['final_url'], official[name]['url'])
+            self.assertEqual(manifest['source_status'][name]['final_url'], official[name]['final_url'])
+            self.assertEqual(normalized['final_url'], official[name]['final_url'])
             self.assertFalse({'04P', '12E'} & {s['storm_id'] for s in normalized['tracks']})
         ensemble = watch['ifs_cyclone_tracks']['enfo']['tracks']
         self.assertEqual(len(watch['ifs_cyclone_tracks']['oper']['tracks']), 1)
