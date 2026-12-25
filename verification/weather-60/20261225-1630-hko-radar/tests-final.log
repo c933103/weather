@@ -1,0 +1,16 @@
+test_denial_no_mirror (test_hko_radar.RadarTests.test_denial_no_mirror) ... ok
+test_duplicate_cadence_invalid_date (test_hko_radar.RadarTests.test_duplicate_cadence_invalid_date) ... ok
+test_exact_time (test_hko_radar.RadarTests.test_exact_time) ... ok
+test_latest_not_yet_available (test_hko_radar.RadarTests.test_latest_not_yet_available) ... ok
+test_mirror_only_for_ordinary_failure (test_hko_radar.RadarTests.test_mirror_only_for_ordinary_failure) ... ok
+test_naive_cutoff_and_bad_limit (test_hko_radar.RadarTests.test_naive_cutoff_and_bad_limit) ... ok
+test_shared_deadline_prevents_late_image_or_mirror_request (test_hko_radar.RadarTests.test_shared_deadline_prevents_late_image_or_mirror_request) ... ok
+test_stale_future_and_day (test_hko_radar.RadarTests.test_stale_future_and_day) ... ok
+test_unavailable_stale_index_no_image_request (test_hko_radar.RadarTests.test_unavailable_stale_index_no_image_request) ... ok
+test_valid_image_and_bad_image (test_hko_radar.RadarTests.test_valid_image_and_bad_image) ... ok
+test_wrong_variant_range_and_js (test_hko_radar.RadarTests.test_wrong_variant_range_and_js) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.054s
+
+OK

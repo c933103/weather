@@ -1,0 +1,30 @@
+{
+  "status": "qualified",
+  "product": "HKO 256 km radar, 3 km height",
+  "variant": "nradar",
+  "observation_hkt": "2026-12-26T00:24:00+08:00",
+  "cutoff_hkt": "2026-12-26T00:34:14+08:00",
+  "age_minutes_at_cutoff": 10.233333333333333,
+  "retrieved_utc": "2026-12-25T16:34:21.834199+00:00",
+  "index_url": "https://www.hko.gov.hk/wxinfo/radars/temp_json/nradar_img.json",
+  "index_sha256": "90400df462c1c4b12964bd4dbfaeccef4e325e44ebc51a0e7e6b2f2787c58b86",
+  "index_headers": {
+    "Date": "Fri, 25 Dec 2026 16:34:17 GMT",
+    "Last-Modified": "Fri, 25 Dec 2026 16:32:17 GMT",
+    "Content-Type": "application/json"
+  },
+  "image_url": "https://www.hko.gov.hk/wxinfo/radars/rad_256_png/2d256nradar_202612260024.jpg",
+  "image_headers": {
+    "Date": "Fri, 25 Dec 2026 16:34:21 GMT",
+    "Last-Modified": "Fri, 25 Dec 2026 16:28:42 GMT",
+    "Content-Type": "image/jpeg"
+  },
+  "image_sha256": "01a6546f63c662466221ae6be8d27f1a3c5c7cfd738217d4844d8ebc7c0b9b5b",
+  "image_bytes": 85276,
+  "image_dimensions": [
+    577,
+    400
+  ],
+  "attempts": [],
+  "redistribution": "private report only; public checkpoint metadata only"
+}
