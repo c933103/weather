@@ -1,0 +1,69 @@
+{
+  "older_days": 31,
+  "newer_days": 31,
+  "old_events": 120,
+  "new_events": 119,
+  "overlap": 116,
+  "identical": 116,
+  "differences": [],
+  "dec25_old": [
+    {
+      "time": "2026-12-24T21:09:00+00:00",
+      "kind": "low",
+      "height_twvd": -197,
+      "height_local_msl": -188,
+      "height_chart_datum": -5
+    },
+    {
+      "time": "2026-12-25T03:48:00+00:00",
+      "kind": "high",
+      "height_twvd": 155,
+      "height_local_msl": 163,
+      "height_chart_datum": 347
+    },
+    {
+      "time": "2026-12-25T09:54:00+00:00",
+      "kind": "low",
+      "height_twvd": -86,
+      "height_local_msl": -77,
+      "height_chart_datum": 105
+    },
+    {
+      "time": "2026-12-25T15:31:00+00:00",
+      "kind": "high",
+      "height_twvd": 123,
+      "height_local_msl": 131,
+      "height_chart_datum": 315
+    }
+  ],
+  "dec26_from_b": [
+    {
+      "time": "2026-12-25T21:58:00+00:00",
+      "kind": "low",
+      "height_twvd": -195,
+      "height_local_msl": -187,
+      "height_chart_datum": -3
+    },
+    {
+      "time": "2026-12-26T04:33:00+00:00",
+      "kind": "high",
+      "height_twvd": 152,
+      "height_local_msl": 159,
+      "height_chart_datum": 343
+    },
+    {
+      "time": "2026-12-26T10:40:00+00:00",
+      "kind": "low",
+      "height_twvd": -89,
+      "height_local_msl": -80,
+      "height_chart_datum": 102
+    },
+    {
+      "time": "2026-12-26T16:20:00+00:00",
+      "kind": "high",
+      "height_twvd": 123,
+      "height_local_msl": 131,
+      "height_chart_datum": 314
+    }
+  ]
+}

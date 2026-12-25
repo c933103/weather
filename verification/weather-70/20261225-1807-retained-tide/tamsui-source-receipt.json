@@ -1,0 +1,17 @@
+{
+  "url": "https://www.cwa.gov.tw/V8/C/M/Fishery/tide_30day_MOD/T500010.html",
+  "method": "GET",
+  "ok": true,
+  "http_status": 200,
+  "response_content_type": "text/html; charset=UTF-8",
+  "last_modified_header": "Thu, 24 Dec 2026 16:08:02 GMT",
+  "fetched_at_utc": "2026-12-25T00:06:00.842473+00:00",
+  "issued_at_utc": null,
+  "freshness": {
+    "status": "unverified",
+    "age_hours": null
+  },
+  "html_sha256": "cb91404edce04010f1933e818992116dbce2519afcf665e9a71a6df2be3dd0ef",
+  "html_bytes": 44241,
+  "archive_sha256": "7b2103e43f95b28aa081a5ce2e5cc14465973ddcab3f4f9d8faa9b4af549df19"
+}
