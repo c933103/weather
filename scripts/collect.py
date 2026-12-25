@@ -1217,7 +1217,8 @@ def _request_cwa_tide_file_inline(token, start, end):
         'Accept': 'application/xml, text/xml, application/octet-stream',
     })
     try:
-        with urllib.request.urlopen(req, timeout=min(remaining, 8)) as response:
+        opener = urllib.request.build_opener(TideFileRedirect(token))
+        with opener.open(req, timeout=min(remaining, 8)) as response:
             source['http_status'] = response.status
             if response.status != 200:
                 raise ValueError('CWA_XML_NOT_FULL_RESPONSE')
@@ -1353,6 +1354,24 @@ class PublicRedirect(urllib.request.HTTPRedirectHandler):
             n = urllib.parse.urlsplit(newurl)
             raise PublicResourceError('redirect_host', n.hostname if n.hostname and re.fullmatch('[a-z0-9.-]{1,120}', n.hostname) else None, n.scheme)
         return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+class TideFileRedirect(PublicRedirect):
+    """Close intermediate XML bodies and allow only the CWA file delivery hop."""
+    max_redirections = 1
+
+    def __init__(self, token):
+        super().__init__()
+        self._token = token
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        dest = urllib.parse.urlsplit(newurl)
+        if (dest.netloc.lower() not in (CWA_FILE_HOST, CWA_FILE_HOST + ':443')
+                or self._token in urllib.parse.unquote_plus(newurl)
+                or any(key.lower() == 'authorization' for key, _ in
+                       urllib.parse.parse_qsl(dest.query, keep_blank_values=True))):
+            raise ValueError('CWA_XML_REDIRECT_REJECTED')
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
 
 def _retrieve_cwa_public(url, limit):
     opener = urllib.request.build_opener(PublicRedirect())

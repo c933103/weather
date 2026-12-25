@@ -453,6 +453,43 @@ class TamsuiDatastoreTest(unittest.TestCase):
         self.assertIn('65000200', retained)
         self.assertFalse(select({'cwa/tide_api': {'ok': True, 'response': retained}})['ready'])
 
+    def test_xml_redirect_closes_intermediate_before_following(self):
+        from unittest.mock import Mock
+        from email.message import Message
+        class Clock(dt.datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return (START - dt.timedelta(minutes=30)).astimezone(tz)
+
+        allowed = 'https://' + collect.CWA_FILE_HOST + '/tide.xml?signature=synthetic'
+        for status in (301, 302, 303, 307, 308):
+            for target in (allowed, 'https://invalid.example/tide.xml',
+                           allowed + '&Authorization=fixture-only'):
+                with self.subTest(status=status, target=target):
+                    body = Mock()
+                    body.read.side_effect = AssertionError('intermediate body drained')
+                    headers = Message()
+                    headers['Location'] = target
+                    headers['Content-Length'] = '999999999'
+                    calls = []
+                    def respond(opener, request, **kwargs):
+                        calls.append(request.full_url)
+                        if len(calls) == 1:
+                            request.timeout = kwargs['timeout']
+                            return opener.error('http', request, body, status, 'redirect', headers)
+                        self.assertTrue(body.close.called)
+                        raise urllib.error.HTTPError(request.full_url, 403, 'denied', {}, io.BytesIO())
+                    with (patch('collect.dt.datetime', Clock),
+                          patch('urllib.request.OpenerDirector.open', respond),
+                          patch('urllib.request.urlopen', side_effect=AssertionError('default opener'))):
+                        result = collect._request_cwa_tide_file_inline('fixture-only', START, END)
+                    body.close.assert_called_once()
+                    body.read.assert_not_called()
+                    self.assertEqual(calls[1:], [allowed] if target == allowed else [])
+                    self.assertFalse(result['ok'])
+                    self.assertNotIn('fixture-only', json.dumps(result))
+                    self.assertNotIn('signature=', json.dumps(result))
+
     def test_file_http_boundary_records_checksum_and_rejects_partial(self):
         real_datetime = dt.datetime
         class EditionClock(real_datetime):
@@ -468,7 +505,7 @@ class TamsuiDatastoreTest(unittest.TestCase):
         for status in (200, 206):
             with (self.subTest(status=status),
                   patch('collect.dt.datetime', EditionClock),
-                  patch('collect.urllib.request.urlopen', return_value=Response(status)) as request):
+                  patch('urllib.request.OpenerDirector.open', return_value=Response(status)) as request):
                 result = collect._request_cwa_tide_file_inline('fixture-only', START, END)
                 req = request.call_args.args[0]
                 self.assertEqual(collect.urllib.parse.urlsplit(req.full_url).path,
