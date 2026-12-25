@@ -1,0 +1,30 @@
+{
+  "repository": "c933103/weather",
+  "workflow_run": {
+    "id": 51690884858,
+    "name": "Collect and compute East Asia forecast",
+    "event": "schedule",
+    "head_branch": "main",
+    "head_sha": "6db6ea098284edfc75b25191dcb2f408bbb4c0f9",
+    "path": ".github/workflows/collect.yml",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-25T00:03:47Z",
+    "updated_at": "2026-12-25T00:07:10Z"
+  },
+  "artifact": {
+    "id": 17811441467,
+    "name": "weather-raw-51690884858",
+    "size_in_bytes": 2681390,
+    "digest": "sha256:7b2103e43f95b28aa081a5ce2e5cc14465973ddcab3f4f9d8faa9b4af549df19",
+    "expired": false,
+    "created_at": "2026-12-25T00:06:57Z",
+    "workflow_run": {
+      "id": 51690884858,
+      "repository_id": 1449198441,
+      "head_repository_id": 1449198441,
+      "head_branch": "main",
+      "head_sha": "6db6ea098284edfc75b25191dcb2f408bbb4c0f9"
+    }
+  }
+}

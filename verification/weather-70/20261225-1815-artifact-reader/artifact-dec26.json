@@ -1,0 +1,78 @@
+{
+  "source_modified_at_utc": "2026-12-24T16:08:02+00:00",
+  "source_fetched_at_utc": "2026-12-25T00:06:00.842473+00:00",
+  "source_first_taipei_date": "2026-12-25",
+  "source_last_taipei_date": "2027-01-24",
+  "source_days": 31,
+  "target_date_jst": "2026-12-26",
+  "window_start_utc": "2026-12-25T21:00:00+00:00",
+  "window_end_utc": "2026-12-26T21:00:00+00:00",
+  "source_url": "https://www.cwa.gov.tw/V8/C/M/Fishery/tide_30day_MOD/T500010.html",
+  "source_age_hours_at_cutoff": 28.866,
+  "retrieval_age_hours_at_cutoff": 20.9,
+  "route": "retained_official_tamsui_forecast",
+  "source_fresh_for_edition": false,
+  "canonical_ready": false,
+  "units": "cm",
+  "datums": [
+    "TWVD",
+    "local mean sea level",
+    "chart datum"
+  ],
+  "events": [
+    {
+      "time": "2026-12-25T21:58:00+00:00",
+      "kind": "low",
+      "height_twvd": -195,
+      "height_local_msl": -187,
+      "height_chart_datum": -3
+    },
+    {
+      "time": "2026-12-26T04:33:00+00:00",
+      "kind": "high",
+      "height_twvd": 152,
+      "height_local_msl": 159,
+      "height_chart_datum": 343
+    },
+    {
+      "time": "2026-12-26T10:40:00+00:00",
+      "kind": "low",
+      "height_twvd": -89,
+      "height_local_msl": -80,
+      "height_chart_datum": 102
+    },
+    {
+      "time": "2026-12-26T16:20:00+00:00",
+      "kind": "high",
+      "height_twvd": 123,
+      "height_local_msl": 131,
+      "height_chart_datum": 314
+    }
+  ],
+  "edge_before": {
+    "time": "2026-12-25T15:31:00+00:00",
+    "kind": "high",
+    "height_twvd": 123,
+    "height_local_msl": 131,
+    "height_chart_datum": 315
+  },
+  "edge_after": {
+    "time": "2026-12-26T22:46:00+00:00",
+    "kind": "low",
+    "height_twvd": -186,
+    "height_local_msl": -178,
+    "height_chart_datum": 5
+  },
+  "status": "qualified_preissued_forecast",
+  "note": "Use only after fresh official district source fails. Original HTTP Last-Modified is not verified issuance time; report as retained forecast, not current source or canonical completion.",
+  "provenance": {
+    "previous_source_edition_jst": "2026-12-25",
+    "workflow_run_id": "51690884858",
+    "collector_commit": "6db6ea098284edfc75b25191dcb2f408bbb4c0f9",
+    "artifact_id": 17811441467,
+    "artifact_sha256": "7b2103e43f95b28aa081a5ce2e5cc14465973ddcab3f4f9d8faa9b4af549df19",
+    "raw_sha256": "bd7e47d0ebdce5937a15ac18739fc13369e4d9f68bcb56b37fca8c387a7f9a74",
+    "public_html_sha256": "cb91404edce04010f1933e818992116dbce2519afcf665e9a71a6df2be3dd0ef",
+    "public_html_utf8_bytes": 44241
+  }
+}
