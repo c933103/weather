@@ -1,0 +1,232 @@
+{
+  "schema": "east_asia_weather_report_supplement_v1",
+  "target_date_jst": "2026-12-26",
+  "window_start_utc": "2026-12-25T21:00:00Z",
+  "window_end_utc": "2026-12-26T21:00:00Z",
+  "compiled_at_utc": "2026-12-25T21:05:23Z",
+  "collection_window_utc": [
+    "2026-12-25T20:59:18Z",
+    "2026-12-25T21:05:23Z"
+  ],
+  "base_commit": "f0b8cdb8cae3a61b86e63c91d68e3336aaa60e79",
+  "base_path": "recovery/2026-12-26/20261225T200716Z-dot-0506",
+  "collector_commit": "7c944de2e8cb1cbc495dcd21ac89291fada38009",
+  "execution": "report agent; supplementary normalized public-source facts; no new numeric model collection",
+  "hko_warning": {
+    "source": "https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=warnsum&lang=en",
+    "response": {
+      "WCOLD": {
+        "name": "Cold Weather Warning",
+        "code": "WCOLD",
+        "actionCode": "REISSUE",
+        "issueTime": "2026-12-25T16:20:00+08:00",
+        "updateTime": "2026-12-26T00:00:00+08:00"
+      },
+      "WMSGNL": {
+        "name": "Strong Monsoon Signal",
+        "code": "WMSGNL",
+        "actionCode": "ISSUE",
+        "issueTime": "2026-12-25T10:00:00+08:00",
+        "updateTime": "2026-12-25T10:00:00+08:00"
+      }
+    }
+  },
+  "tamsui": {
+    "source": "https://www.cwa.gov.tw/V8/C/M/Fishery/tide_30day_MOD/T500010.html",
+    "source_crawl_date": "2026-12-25",
+    "update_at_edition_unverified": true,
+    "units": "cm",
+    "datums": [
+      "TWVD",
+      "local mean sea level",
+      "chart datum"
+    ],
+    "events": [
+      [
+        "2026-12-26T05:58:00+08:00",
+        "low",
+        -195,
+        -187,
+        -3
+      ],
+      [
+        "2026-12-26T12:33:00+08:00",
+        "high",
+        152,
+        159,
+        343
+      ],
+      [
+        "2026-12-26T18:40:00+08:00",
+        "low",
+        -89,
+        -80,
+        102
+      ],
+      [
+        "2026-12-27T00:20:00+08:00",
+        "high",
+        123,
+        131,
+        314
+      ]
+    ],
+    "edges": [
+      [
+        "2026-12-25T23:31:00+08:00",
+        "high",
+        123,
+        131,
+        315
+      ],
+      [
+        "2026-12-27T06:46:00+08:00",
+        "low",
+        -186,
+        -178,
+        5
+      ]
+    ]
+  },
+  "jtwc": {
+    "source": "https://www.metoc.navy.mil/jtwc/products/abpwweb.txt",
+    "issued_utc": "2026-12-25T18:00:00Z",
+    "valid_until_utc": "2026-12-26T06:00:00Z",
+    "wnp": {
+      "cyclones": "none",
+      "disturbances": "none",
+      "subtropical": "none"
+    }
+  },
+  "swpc": {
+    "source": "https://services.swpc.noaa.gov/text/3-day-forecast.txt",
+    "issued_utc": "2026-12-25T12:30:00Z",
+    "observed_previous_24h_max_kp": 6,
+    "dates_utc": [
+      "2026-12-25",
+      "2026-12-26",
+      "2026-12-27"
+    ],
+    "kp_3h": [
+      [
+        3.33,
+        2.67,
+        3.33,
+        4,
+        2.67,
+        2.33,
+        2.33,
+        2.33
+      ],
+      [
+        2.67,
+        3,
+        2.33,
+        2,
+        2,
+        2.33,
+        2.33,
+        2.33
+      ],
+      [
+        2,
+        3.67,
+        1.67,
+        0.67,
+        0.67,
+        1,
+        3.67,
+        2.67
+      ]
+    ],
+    "r1r2_pct": [
+      5,
+      5,
+      10
+    ],
+    "r3plus_pct": [
+      1,
+      1,
+      1
+    ],
+    "s1plus_pct": [
+      1,
+      1,
+      1
+    ]
+  },
+  "older_same_edition_artifact": {
+    "run": 51827574118,
+    "artifact": 17864733241,
+    "collection_utc": "2026-12-25T18:16:51.748654Z",
+    "sha256": "2adeb4f3e52c6092f830cbe0c18dc6ee0a4335da5cfeb7decd2599fb11dde361",
+    "verified_internal_files": 19,
+    "hko_quarry_bay_extrema_m": [
+      [
+        "2026-12-26T05:18:00+08:00",
+        0.24
+      ],
+      [
+        "2026-12-26T12:24:00+08:00",
+        1.54
+      ],
+      [
+        "2026-12-26T15:39:00+08:00",
+        1.32
+      ],
+      [
+        "2026-12-26T22:49:00+08:00",
+        2.71
+      ]
+    ],
+    "stofs_model_init_utc": "2026-12-25T06:00:00Z",
+    "max_residual_m": {
+      "hong_kong": 0.236,
+      "taipei": 0.179,
+      "tokyo": 0.04,
+      "takamatsu": 0.021
+    },
+    "cwa_advisories": [
+      {
+        "name": "strong wind",
+        "issued": "2026-12-25T22:22:00+08:00",
+        "valid_until": "2026-12-26T23:00:00+08:00",
+        "orange": "Penghu",
+        "yellow": "New Taipei and other coastal counties"
+      },
+      {
+        "name": "heavy rain",
+        "issued": "2026-12-25T23:15:00+08:00",
+        "valid_until": "2026-12-26T11:00:00+08:00",
+        "areas": "north coast, Hualien mountain areas"
+      },
+      {
+        "name": "cold",
+        "issued": "2026-12-25T22:31:00+08:00",
+        "valid_until": "2026-12-27T01:00:00+08:00",
+        "orange": "parts north of and including Taichung, Yilan",
+        "city_applicability": "uncertain for Taipei City"
+      },
+      {
+        "name": "swell",
+        "issued": "2026-12-25T23:25:00+08:00",
+        "valid_until": "2026-12-26T09:25:00+08:00",
+        "observed_wave_m": 3.6,
+        "station": "Pengjia Islet"
+      }
+    ]
+  },
+  "missing": [
+    "HKO radar original at cutoff (DNS failure, web JSON/mirror/direct image inaccessible)",
+    "fresh CWA warning original",
+    "fresh WRA CAP and timestamped KML",
+    "HKO probability graphic bytes",
+    "precise cyclone regional geometry/wind/rain/marine coverage"
+  ],
+  "validation": {
+    "base_17_files_and_joined_archive_sha256_match": true,
+    "archive_inner_entries_not_rechecked": true,
+    "charts_png_sha256_match": true,
+    "base_canonical_ready": false
+  }
+}
