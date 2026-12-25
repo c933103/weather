@@ -1,0 +1,13 @@
+# Bounded whole-stream acquisition diagnostic (Dec 25 12:30 UTC)
+ 
+This is an isolated offline experiment for #6, not a production patch. Reuses the exact native decoder and primary/archival qualification in scripts/ifs_cyclone.py blob d9ae0748df44de91f197a59f39c5c1948d8039ff (main a19578e549dcd6d043f5e2c2b1bfba9443af598f). Real native ecCodes 2.50.2 decodes genuine Dec 23 12Z ECMWF BUFR (1,015,516 bytes, SHA256 49bdc9f435b0acc2244e62f59bb8f41826aa82176f877bfaa0bb04a07eb58d6b). All network reads are mocked in fresh subprocesses; no external network. Fixture already preserved in earlier evidence, available at https://ecmwf-static-datasets.s3.amazonaws.com/tropical-cyclone-tracks/2026/12/ecm_wf_ifs-ens_od_enfo_tf_20261223T120000Z_20270107T120000Z_360h.bufr (CC BY 4.0 https://doi.org/10.5281/zenodo.24303920).
+
+The diagnostic charges the existing 12s archive allowance only during actual archive subprocesses, caps each primary read/qualification by the existing 12s maximum, and additionally applies a caller supplied whole-stream absolute elapsed cutoff to every subprocess. Expiry is recorded as unavailable and unattempted sources are explicitly distinguished from HTTP 404. Newest-first order and the existing archive eligibility predicate are reused. It is not the actual collector cutoff: the diagnostic caller budgets of 22s and 3s are test controls, not proposed production timing. The current production orchestrator still uses futures without an explicit deadline, and production retention of the first empty/rate-limit status, stream coverage, worker scheduling, stdout size, cutoff allocation and publication must be exercised before an implementation may qualify.
+
+Four actual subprocess experiments:
+- Newest archive 404, prior first primary stalls 12.5s: prior archive recovered in 14.187s; 51 messages and 12 regional tracks, exact genuine digest.
+- Same case with 3s caller deadline: terminated in 3.006s, unavailable with no validated cycle and remaining sources explicitly unattempted, not false all-clear.
+- Newest valid primary delayed 8s: accepts the newest valid exact object in 9.525s without archive calls (a blanket 6s cap would lose it).
+- Prior first primary returns explicit 403: no archive request for that cycle, no cycle selected. No access restrictions bypassed.
+
+Reproduce with the exact adapter copied as ifs_cyclone.py, fixture at ../project-0330/ecmwf/archive-2312.bufr, and project-pinned ecCodes in PYTHONPATH: python replay-cutoff.py. The exact adapter and fixture are not duplicated in this evidence directory. No merge, deploy, report republish or schedule change.
