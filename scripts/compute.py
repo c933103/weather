@@ -1263,7 +1263,7 @@ def compute_bundle(raw):
         if source is not None:
             ifs_cyclone_tracks[stream] = {**(source.get('response') or {}),
                                           **{key: source.get(key) for key in (
-                                              'status', 'url', 'http_status', 'requested_cycle_utc', 'error', 'source')}}
+                                              'status', 'url', 'final_url', 'http_status', 'requested_cycle_utc', 'error', 'source')}}
     track_checks = {}
     for prefix in ('gfs/cyclone_check_', 'ecmwf_opendata/cyclone_check_'):
         for name, source in sources.items():

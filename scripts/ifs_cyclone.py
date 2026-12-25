@@ -4,6 +4,7 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import http.client
+import io
 import json
 import re
 import subprocess
@@ -13,6 +14,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from urllib.parse import unquote, urlsplit, urlunsplit
 from pathlib import Path
 
 UTC = dt.timezone.utc
@@ -255,18 +257,66 @@ def _in_region(storm):
         in_bounds(point) for member in storm['members'] for point in member['points'])
 
 
+def _approved_product_url(url):
+    """Keep product retrieval on the configured HTTPS provider origins."""
+    try:
+        parts = urlsplit(url)
+        decoded_path = unquote(parts.path)
+        return (not any(segment in ('.', '..') for segment in decoded_path.split('/'))
+                and '\\' not in decoded_path and parts.scheme == 'https' and parts.username is None
+                and parts.password is None and not parts.fragment
+                and any(parts.netloc == origin.netloc
+                        and parts.path.startswith(origin.path.rstrip('/') + '/')
+                        for origin in map(urlsplit, (*ORIGINS, ARCHIVE_ORIGIN))))
+    except (ValueError, TypeError):
+        return False
+
+
+def _safe_source_url(url):
+    if not _approved_product_url(url):
+        return None
+    parts = urlsplit(url)
+    return urlunsplit((parts.scheme, parts.netloc, parts.path, '', ''))
+
+
+class ProductResponseSizeError(ValueError):
+    def __init__(self, final_url):
+        super().__init__('BUFR response size differs from HTTP Content-Length')
+        self.final_url = final_url
+
+
+class ProductRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def http_error_302(self, req, fp, code, msg, headers):
+        # urllib normally drains the intermediate body before following it.
+        fp.close()
+        with io.BytesIO() as empty:
+            return super().http_error_302(req, empty, code, msg, headers)
+
+    http_error_301 = http_error_303 = http_error_307 = http_error_308 = http_error_302
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not _approved_product_url(newurl):
+            raise urllib.error.URLError('redirect outside approved ECMWF HTTPS origins')
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def _fetch(url):
+    if not _approved_product_url(url):
+        raise urllib.error.URLError('initial URL outside approved ECMWF HTTPS origins')
     request = urllib.request.Request(url, headers={
         'User-Agent': 'EastAsiaWeatherDaily/3.0 (github.com/c933103/weather)',
         'Accept': 'application/octet-stream,*/*',
     })
-    with urllib.request.urlopen(request, timeout=12) as response:
+    with urllib.request.build_opener(ProductRedirectHandler()).open(request, timeout=12) as response:
+        final_url = _safe_source_url(response.geturl())
+        if not final_url:
+            raise urllib.error.URLError('response outside approved ECMWF HTTPS origins')
         body = response.read(MAX_BYTES + 1)
         size = response.headers.get('Content-Length')
         if (response.status == 200 and size is not None
                 and len(body) <= MAX_BYTES and int(size) != len(body)):
-            raise ValueError('BUFR response size differs from HTTP Content-Length')
-        return response.status, body
+            raise ProductResponseSizeError(final_url)
+        return response.status, body, final_url
 
 
 def _read_product(url, cycle, stream, model='ifs'):
@@ -274,11 +324,16 @@ def _read_product(url, cycle, stream, model='ifs'):
               'requested_cycle_utc': cycle.isoformat(), 'requested_model': model,
               'fetched_at_utc': dt.datetime.now(UTC).isoformat()}
     try:
-        result['http_status'], body = _fetch(url)
+        result['http_status'], body, result['final_url'] = _fetch(url)
     except ValueError as exc:
+        if isinstance(exc, ProductResponseSizeError):
+            result['final_url'] = exc.final_url
         return {**result, 'http_status': 200, 'status': 'malformed', 'detail': str(exc)}, None
     except urllib.error.HTTPError as exc:
         result['http_status'] = exc.code
+        final_url = _safe_source_url(exc.geturl())
+        if final_url:
+            result['final_url'] = final_url
         exc.close()
     except (urllib.error.URLError, OSError, http.client.HTTPException) as exc:
         result['detail'] = str(exc)[:300]
