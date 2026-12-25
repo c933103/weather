@@ -1,0 +1,512 @@
+[
+  {
+    "name": "archive-after-newer-missing",
+    "status": "available",
+    "cycle": "2026-12-23T12:00:00+00:00",
+    "message_count": 51,
+    "regional_tracks": 12,
+    "sha": "49bdc9f435b0acc2244e62f59bb8f41826aa82176f877bfaa0bb04a07eb58d6b",
+    "attempts": [
+      {
+        "url": "https://data.ecmwf.int/forecasts/20261223/18z/ifs/0p25/enfo/20261223180000-144h-enfo-tf.bufr",
+        "http_status": 404,
+        "status": "unpublished",
+        "requested_cycle_utc": "2026-12-23T18:00:00+00:00",
+        "requested_model": "ifs",
+        "fetched_at_utc": "2026-12-25T14:33:31.237035+00:00",
+        "source": "ecmwf_open_data",
+        "attempted": true
+      },
+      {
+        "url": "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com/20261223/18z/ifs/0p25/enfo/20261223180000-144h-enfo-tf.bufr",
+        "http_status": 404,
+        "status": "unpublished",
+        "requested_cycle_utc": "2026-12-23T18:00:00+00:00",
+        "requested_model": "ifs",
+        "fetched_at_utc": "2026-12-25T14:33:31.320994+00:00",
+        "source": "ecmwf_open_data",
+        "attempted": true
+      },
+      {
+        "url": "https://ecmwf-static-datasets.s3.amazonaws.com/tropical-cyclone-tracks/2026/12/ecm_wf_ifs-ens_od_enfo_tf_20261223T180000Z_20261229T180000Z_144h.bufr",
+        "http_status": 404,
+        "status": "unpublished",
+        "requested_cycle_utc": "2026-12-23T18:00:00+00:00",
+        "requested_model": "ifs",
+        "fetched_at_utc": "2026-12-25T14:33:31.404469+00:00",
+        "source": "ecmwf_permanent_archive",
+        "attempted": true
+      },
+      {
+        "url": "https://data.ecmwf.int/forecasts/20261223/12z/ifs/0p25/enfo/20261223120000-360h-enfo-tf.bufr",
+        "http_status": 404,
+        "status": "unpublished",
+        "requested_cycle_utc": "2026-12-23T12:00:00+00:00",
+        "requested_model": "ifs",
+        "fetched_at_utc": "2026-12-25T14:33:31.473248+00:00",
+        "source": "ecmwf_open_data",
+        "attempted": true
+      },
+      {
+        "url": "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com/20261223/12z/ifs/0p25/enfo/20261223120000-360h-enfo-tf.bufr",
+        "http_status": 404,
+        "status": "unpublished",
+        "requested_cycle_utc": "2026-12-23T12:00:00+00:00",
+        "requested_model": "ifs",
+        "fetched_at_utc": "2026-12-25T14:33:31.551922+00:00",
+        "source": "ecmwf_open_data",
+        "attempted": true
+      },
+      {
+        "url": "https://ecmwf-static-datasets.s3.amazonaws.com/tropical-cyclone-tracks/2026/12/ecm_wf_ifs-ens_od_enfo_tf_20261223T120000Z_20270107T120000Z_360h.bufr",
+        "http_status": 200,
+        "status": "available",
+        "requested_cycle_utc": "2026-12-23T12:00:00+00:00",
+        "requested_model": "ifs",
+        "fetched_at_utc": "2026-12-25T14:33:31.613974+00:00",
+        "source": "ecmwf_permanent_archive",
+        "attempted": true
+      }
+    ],
+    "requests": [
+      "https://data.ecmwf.int/forecasts/20261223/18z/ifs/0p25/enfo/20261223180000-144h-enfo-tf.bufr",
+      "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com/20261223/18z/ifs/0p25/enfo/20261223180000-144h-enfo-tf.bufr",
+      "https://ecmwf-static-datasets.s3.amazonaws.com/tropical-cyclone-tracks/2026/12/ecm_wf_ifs-ens_od_enfo_tf_20261223T180000Z_20261229T180000Z_144h.bufr",
+      "https://data.ecmwf.int/forecasts/20261223/12z/ifs/0p25/enfo/20261223120000-360h-enfo-tf.bufr",
+      "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com/20261223/12z/ifs/0p25/enfo/20261223120000-360h-enfo-tf.bufr",
+      "https://ecmwf-static-datasets.s3.amazonaws.com/tropical-cyclone-tracks/2026/12/ecm_wf_ifs-ens_od_enfo_tf_20261223T120000Z_20270107T120000Z_360h.bufr"
+    ],
+    "elapsed": 1.8665491459978512,
+    "budget": 8
+  },
+  {
+    "name": "empty-then-rate-limited",
+    "status": "unavailable",
+    "cycle": null,
+    "message_count": null,
+    "regional_tracks": 0,
+    "sha": null,
+    "attempts": [
+      {
+        "url": "https://data.ecmwf.int/forecasts/20261223/12z/ifs/0p25/enfo/20261223120000-360h-enfo-tf.bufr",
+        "http_status": 200,
+        "status": "empty",
+        "requested_cycle_utc": "2026-12-23T12:00:00+00:00",
+        "requested_model": "ifs",
+        "fetched_at_utc": "2026-12-25T14:33:33.104786+00:00",
+        "source": "ecmwf_open_data",
+        "attempted": true
+      },
+      {
+        "url": "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com/20261223/12z/ifs/0p25/enfo/20261223120000-360h-enfo-tf.bufr",
+        "http_status": 429,
+        "status": "unavailable",
+        "requested_cycle_utc": "2026-12-23T12:00:00+00:00",
+        "requested_model": "ifs",
+        "fetched_at_utc": "2026-12-25T14:33:33.172107+00:00",
+        "source": "ecmwf_open_data",
+        "attempted": true
+      }
+    ],
+    "requests": [
+      "https://data.ecmwf.int/forecasts/20261223/12z/ifs/0p25/enfo/20261223120000-360h-enfo-tf.bufr",
+      "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com/20261223/12z/ifs/0p25/enfo/20261223120000-360h-enfo-tf.bufr"
+    ],
+    "elapsed": 0.13259577999997418,
+    "budget": 8
+  },
+  {
+    "name": "all-empty-retained",
+    "status": "empty",
+    "cycle": null,
+    "message_count": 0,
+    "regional_tracks": 0,
+    "sha": null,
+    "attempts": [
+      {
+        "url": "https://data.ecmwf.int/forecasts/20261223/12z/ifs/0p25/enfo/20261223120000-360h-enfo-tf.bufr",
+        "http_status": 200,
+        "status": "empty",
+        "requested_cycle_utc": "2026-12-23T12:00:00+00:00",
+        "requested_model": "ifs",
+        "fetched_at_utc": "2026-12-25T14:33:33.233384+00:00",
+        "source": "ecmwf_open_data",
+        "attempted": true
+      },
+      {
+        "url": "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com/20261223/12z/ifs/0p25/enfo/20261223120000-360h-enfo-tf.bufr",
+        "http_status": 404,
+        "status": "unpublished",
+        "requested_cycle_utc": "2026-12-23T12:00:00+00:00",
+        "requested_model": "ifs",
+        "fetched_at_utc": "2026-12-25T14:33:33.294470+00:00",
+        "source": "ecmwf_open_data",
+        "attempted": true
+      },
+      {
+        "url": "https://ecmwf-static-datasets.s3.amazonaws.com/tropical-cyclone-tracks/2026/12/ecm_wf_ifs-ens_od_enfo_tf_20261223T120000Z_20270107T120000Z_360h.bufr",
+        "http_status": 404,
+        "status": "unpublished",
+        "requested_cycle_utc": "2026-12-23T12:00:00+00:00",
+        "requested_model": "ifs",
+        "fetched_at_utc": "2026-12-25T14:33:33.362659+00:00",
+        "source": "ecmwf_permanent_archive",
+        "attempted": true
+      },
+      {
+        "url": "https://data.ecmwf.int/forecasts/20261223/06z/ifs/0p25/enfo/20261223060000-144h-enfo-tf.bufr",
+        "http_status": 404,
+        "status": "unpublished",
+        "requested_cycle_utc": "2026-12-23T06:00:00+00:00",
+        "requested_model": "ifs",
+        "fetched_at_utc": "2026-12-25T14:33:33.425784+00:00",
+        "source": "ecmwf_open_data",
+        "attempted": true
+      },
+      {
+        "url": "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com/20261223/06z/ifs/0p25/enfo/20261223060000-144h-enfo-tf.bufr",
+        "http_status": 404,
+        "status": "unpublished",
+        "requested_cycle_utc": "2026-12-23T06:00:00+00:00",
+        "requested_model": "ifs",
+        "fetched_at_utc": "2026-12-25T14:33:33.486295+00:00",
+        "source": "ecmwf_open_data",
+        "attempted": true
+      },
+      {
+        "url": "https://ecmwf-static-datasets.s3.amazonaws.com/tropical-cyclone-tracks/2026/12/ecm_wf_ifs-ens_od_enfo_tf_20261223T060000Z_20261229T060000Z_144h.bufr",
+        "http_status": 404,
+        "status": "unpublished",
+        "requested_cycle_utc": "2026-12-23T06:00:00+00:00",
+        "requested_model": "ifs",
+        "fetched_at_utc": "2026-12-25T14:33:33.557656+00:00",
+        "source": "ecmwf_permanent_archive",
+        "attempted": true
+      },
+      {
+        "url": "https://data.ecmwf.int/forecasts/20261223/00z/ifs/0p25/enfo/20261223000000-360h-enfo-tf.bufr",
+        "http_status": 404,
+        "status": "unpublished",
+        "requested_cycle_utc": "2026-12-23T00:00:00+00:00",
+        "requested_model": "ifs",
+        "fetched_at_utc": "2026-12-25T14:33:33.620104+00:00",
+        "source": "ecmwf_open_data",
+        "attempted": true
+      },
+      {
+        "url": "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com/20261223/00z/ifs/0p25/enfo/20261223000000-360h-enfo-tf.bufr",
+        "http_status": 404,
+        "status": "unpublished",
+        "requested_cycle_utc": "2026-12-23T00:00:00+00:00",
+        "requested_model": "ifs",
+        "fetched_at_utc": "2026-12-25T14:33:33.682174+00:00",
+        "source": "ecmwf_open_data",
+        "attempted": true
+      },
+      {
+        "url": "https://ecmwf-static-datasets.s3.amazonaws.com/tropical-cyclone-tracks/2026/12/ecm_wf_ifs-ens_od_enfo_tf_20261223T000000Z_20270107T000000Z_360h.bufr",
+        "http_status": 404,
+        "status": "unpublished",
+        "requested_cycle_utc": "2026-12-23T00:00:00+00:00",
+        "requested_model": "ifs",
+        "fetched_at_utc": "2026-12-25T14:33:33.751567+00:00",
+        "source": "ecmwf_permanent_archive",
+        "attempted": true
+      },
+      {
+        "url": "https://data.ecmwf.int/forecasts/20261222/18z/ifs/0p25/enfo/20261222180000-144h-enfo-tf.bufr",
+        "http_status": 404,
+        "status": "unpublished",
+        "requested_cycle_utc": "2026-12-22T18:00:00+00:00",
+        "requested_model": "ifs",
+        "fetched_at_utc": "2026-12-25T14:33:33.817388+00:00",
+        "source": "ecmwf_open_data",
+        "attempted": true
+      },
+      {
+        "url": "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com/20261222/18z/ifs/0p25/enfo/20261222180000-144h-enfo-tf.bufr",
+        "http_status": 404,
+        "status": "unpublished",
+        "requested_cycle_utc": "2026-12-22T18:00:00+00:00",
+        "requested_model": "ifs",
+        "fetched_at_utc": "2026-12-25T14:33:33.881181+00:00",
+        "source": "ecmwf_open_data",
+        "attempted": true
+      },
+      {
+        "url": "https://ecmwf-static-datasets.s3.amazonaws.com/tropical-cyclone-tracks/2026/12/ecm_wf_ifs-ens_od_enfo_tf_20261222T180000Z_20261228T180000Z_144h.bufr",
+        "http_status": 404,
+        "status": "unpublished",
+        "requested_cycle_utc": "2026-12-22T18:00:00+00:00",
+        "requested_model": "ifs",
+        "fetched_at_utc": "2026-12-25T14:33:33.932994+00:00",
+        "source": "ecmwf_permanent_archive",
+        "attempted": true
+      }
+    ],
+    "requests": [
+      "https://data.ecmwf.int/forecasts/20261223/12z/ifs/0p25/enfo/20261223120000-360h-enfo-tf.bufr",
+      "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com/20261223/12z/ifs/0p25/enfo/20261223120000-360h-enfo-tf.bufr",
+      "https://ecmwf-static-datasets.s3.amazonaws.com/tropical-cyclone-tracks/2026/12/ecm_wf_ifs-ens_od_enfo_tf_20261223T120000Z_20270107T120000Z_360h.bufr",
+      "https://data.ecmwf.int/forecasts/20261223/06z/ifs/0p25/enfo/20261223060000-144h-enfo-tf.bufr",
+      "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com/20261223/06z/ifs/0p25/enfo/20261223060000-144h-enfo-tf.bufr",
+      "https://ecmwf-static-datasets.s3.amazonaws.com/tropical-cyclone-tracks/2026/12/ecm_wf_ifs-ens_od_enfo_tf_20261223T060000Z_20261229T060000Z_144h.bufr",
+      "https://data.ecmwf.int/forecasts/20261223/00z/ifs/0p25/enfo/20261223000000-360h-enfo-tf.bufr",
+      "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com/20261223/00z/ifs/0p25/enfo/20261223000000-360h-enfo-tf.bufr",
+      "https://ecmwf-static-datasets.s3.amazonaws.com/tropical-cyclone-tracks/2026/12/ecm_wf_ifs-ens_od_enfo_tf_20261223T000000Z_20270107T000000Z_360h.bufr",
+      "https://data.ecmwf.int/forecasts/20261222/18z/ifs/0p25/enfo/20261222180000-144h-enfo-tf.bufr",
+      "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com/20261222/18z/ifs/0p25/enfo/20261222180000-144h-enfo-tf.bufr",
+      "https://ecmwf-static-datasets.s3.amazonaws.com/tropical-cyclone-tracks/2026/12/ecm_wf_ifs-ens_od_enfo_tf_20261222T180000Z_20261228T180000Z_144h.bufr"
+    ],
+    "elapsed": 0.7567116409991286,
+    "budget": 8
+  },
+  {
+    "name": "no-archive-after-403",
+    "status": "unavailable",
+    "cycle": null,
+    "message_count": null,
+    "regional_tracks": 0,
+    "sha": null,
+    "attempts": [
+      {
+        "url": "https://data.ecmwf.int/forecasts/20261223/12z/ifs/0p25/enfo/20261223120000-360h-enfo-tf.bufr",
+        "http_status": 403,
+        "status": "unavailable",
+        "requested_cycle_utc": "2026-12-23T12:00:00+00:00",
+        "requested_model": "ifs",
+        "fetched_at_utc": "2026-12-25T14:33:34.001128+00:00",
+        "source": "ecmwf_open_data",
+        "attempted": true
+      },
+      {
+        "url": "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com/20261223/12z/ifs/0p25/enfo/20261223120000-360h-enfo-tf.bufr",
+        "http_status": 404,
+        "status": "unpublished",
+        "requested_cycle_utc": "2026-12-23T12:00:00+00:00",
+        "requested_model": "ifs",
+        "fetched_at_utc": "2026-12-25T14:33:34.057513+00:00",
+        "source": "ecmwf_open_data",
+        "attempted": true
+      },
+      {
+        "url": "https://data.ecmwf.int/forecasts/20261223/06z/ifs/0p25/enfo/20261223060000-144h-enfo-tf.bufr",
+        "http_status": 404,
+        "status": "unpublished",
+        "requested_cycle_utc": "2026-12-23T06:00:00+00:00",
+        "requested_model": "ifs",
+        "fetched_at_utc": "2026-12-25T14:33:34.128655+00:00",
+        "source": "ecmwf_open_data",
+        "attempted": true
+      },
+      {
+        "url": "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com/20261223/06z/ifs/0p25/enfo/20261223060000-144h-enfo-tf.bufr",
+        "http_status": 404,
+        "status": "unpublished",
+        "requested_cycle_utc": "2026-12-23T06:00:00+00:00",
+        "requested_model": "ifs",
+        "fetched_at_utc": "2026-12-25T14:33:34.213912+00:00",
+        "source": "ecmwf_open_data",
+        "attempted": true
+      },
+      {
+        "url": "https://data.ecmwf.int/forecasts/20261223/00z/ifs/0p25/enfo/20261223000000-360h-enfo-tf.bufr",
+        "http_status": 404,
+        "status": "unpublished",
+        "requested_cycle_utc": "2026-12-23T00:00:00+00:00",
+        "requested_model": "ifs",
+        "fetched_at_utc": "2026-12-25T14:33:34.306277+00:00",
+        "source": "ecmwf_open_data",
+        "attempted": true
+      },
+      {
+        "url": "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com/20261223/00z/ifs/0p25/enfo/20261223000000-360h-enfo-tf.bufr",
+        "http_status": 404,
+        "status": "unpublished",
+        "requested_cycle_utc": "2026-12-23T00:00:00+00:00",
+        "requested_model": "ifs",
+        "fetched_at_utc": "2026-12-25T14:33:34.379324+00:00",
+        "source": "ecmwf_open_data",
+        "attempted": true
+      },
+      {
+        "url": "https://data.ecmwf.int/forecasts/20261222/18z/ifs/0p25/enfo/20261222180000-144h-enfo-tf.bufr",
+        "http_status": 404,
+        "status": "unpublished",
+        "requested_cycle_utc": "2026-12-22T18:00:00+00:00",
+        "requested_model": "ifs",
+        "fetched_at_utc": "2026-12-25T14:33:34.457224+00:00",
+        "source": "ecmwf_open_data",
+        "attempted": true
+      },
+      {
+        "url": "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com/20261222/18z/ifs/0p25/enfo/20261222180000-144h-enfo-tf.bufr",
+        "http_status": 404,
+        "status": "unpublished",
+        "requested_cycle_utc": "2026-12-22T18:00:00+00:00",
+        "requested_model": "ifs",
+        "fetched_at_utc": "2026-12-25T14:33:34.534222+00:00",
+        "source": "ecmwf_open_data",
+        "attempted": true
+      }
+    ],
+    "requests": [
+      "https://data.ecmwf.int/forecasts/20261223/12z/ifs/0p25/enfo/20261223120000-360h-enfo-tf.bufr",
+      "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com/20261223/12z/ifs/0p25/enfo/20261223120000-360h-enfo-tf.bufr",
+      "https://data.ecmwf.int/forecasts/20261223/06z/ifs/0p25/enfo/20261223060000-144h-enfo-tf.bufr",
+      "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com/20261223/06z/ifs/0p25/enfo/20261223060000-144h-enfo-tf.bufr",
+      "https://data.ecmwf.int/forecasts/20261223/00z/ifs/0p25/enfo/20261223000000-360h-enfo-tf.bufr",
+      "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com/20261223/00z/ifs/0p25/enfo/20261223000000-360h-enfo-tf.bufr",
+      "https://data.ecmwf.int/forecasts/20261222/18z/ifs/0p25/enfo/20261222180000-144h-enfo-tf.bufr",
+      "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com/20261222/18z/ifs/0p25/enfo/20261222180000-144h-enfo-tf.bufr"
+    ],
+    "elapsed": 0.60991747299704,
+    "budget": 8
+  },
+  {
+    "name": "cutoff-after-empty",
+    "status": "unavailable",
+    "cycle": null,
+    "message_count": null,
+    "regional_tracks": 0,
+    "sha": null,
+    "attempts": [
+      {
+        "url": "https://data.ecmwf.int/forecasts/20261223/12z/ifs/0p25/enfo/20261223120000-360h-enfo-tf.bufr",
+        "http_status": 200,
+        "status": "empty",
+        "requested_cycle_utc": "2026-12-23T12:00:00+00:00",
+        "requested_model": "ifs",
+        "fetched_at_utc": "2026-12-25T14:33:34.623803+00:00",
+        "source": "ecmwf_open_data",
+        "attempted": true
+      },
+      {
+        "url": "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com/20261223/12z/ifs/0p25/enfo/20261223120000-360h-enfo-tf.bufr",
+        "http_status": null,
+        "status": "unavailable",
+        "requested_cycle_utc": "2026-12-23T12:00:00+00:00",
+        "requested_model": "ifs",
+        "fetched_at_utc": "2026-12-25T14:33:34.634729+00:00",
+        "source": "ecmwf_open_data",
+        "detail": "Read wall-time budget exhausted",
+        "attempted": true
+      },
+      {
+        "url": "https://data.ecmwf.int/forecasts/20261223/06z/ifs/0p25/enfo/20261223060000-144h-enfo-tf.bufr",
+        "http_status": null,
+        "status": "unavailable",
+        "requested_cycle_utc": "2026-12-23T06:00:00+00:00",
+        "requested_model": "ifs",
+        "fetched_at_utc": "2026-12-25T14:33:36.057170+00:00",
+        "source": "ecmwf_open_data",
+        "detail": "Read deadline exhausted before request",
+        "attempted": false
+      }
+    ],
+    "requests": [
+      "https://data.ecmwf.int/forecasts/20261223/12z/ifs/0p25/enfo/20261223120000-360h-enfo-tf.bufr",
+      "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com/20261223/12z/ifs/0p25/enfo/20261223120000-360h-enfo-tf.bufr"
+    ],
+    "elapsed": 1.5062407109944616,
+    "budget": 1.5
+  },
+  {
+    "name": "oper-shared-cutoff",
+    "status": "unavailable",
+    "cycle": null,
+    "message_count": null,
+    "regional_tracks": 0,
+    "sha": null,
+    "attempts": [
+      {
+        "url": "https://data.ecmwf.int/forecasts/20261223/12z/ifs/0p25/oper/20261223120000-360h-oper-tf.bufr",
+        "http_status": null,
+        "status": "unavailable",
+        "requested_cycle_utc": "2026-12-23T12:00:00+00:00",
+        "requested_model": "ifs",
+        "fetched_at_utc": "2026-12-25T14:33:36.058287+00:00",
+        "source": "ecmwf_open_data",
+        "detail": "Read wall-time budget exhausted",
+        "attempted": true
+      },
+      {
+        "url": "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com/20261223/12z/ifs/0p25/oper/20261223120000-360h-oper-tf.bufr",
+        "http_status": null,
+        "status": "unavailable",
+        "requested_cycle_utc": "2026-12-23T12:00:00+00:00",
+        "requested_model": "ifs",
+        "fetched_at_utc": "2026-12-25T14:33:36.870169+00:00",
+        "source": "ecmwf_open_data",
+        "detail": "Read deadline exhausted before request",
+        "attempted": false
+      }
+    ],
+    "requests": [
+      "https://data.ecmwf.int/forecasts/20261223/12z/ifs/0p25/oper/20261223120000-360h-oper-tf.bufr"
+    ],
+    "elapsed": 0.8145426889968803,
+    "budget": 0.8
+  },
+  {
+    "name": "never-attempt-after-deadline",
+    "status": "unavailable",
+    "cycle": null,
+    "message_count": null,
+    "regional_tracks": 0,
+    "sha": null,
+    "attempts": [
+      {
+        "url": "https://data.ecmwf.int/forecasts/20261223/12z/ifs/0p25/enfo/20261223120000-360h-enfo-tf.bufr",
+        "http_status": null,
+        "status": "unavailable",
+        "requested_cycle_utc": "2026-12-23T12:00:00+00:00",
+        "requested_model": "ifs",
+        "fetched_at_utc": "2026-12-25T14:33:36.873392+00:00",
+        "source": "ecmwf_open_data",
+        "detail": "Read deadline exhausted before request",
+        "attempted": false
+      }
+    ],
+    "requests": [],
+    "elapsed": 0.00016223100101342425,
+    "budget": 0
+  },
+  {
+    "name": "primary-valid",
+    "status": "available",
+    "cycle": "2026-12-23T12:00:00+00:00",
+    "message_count": 51,
+    "regional_tracks": 12,
+    "sha": "49bdc9f435b0acc2244e62f59bb8f41826aa82176f877bfaa0bb04a07eb58d6b",
+    "attempts": [
+      {
+        "url": "https://data.ecmwf.int/forecasts/20261223/12z/ifs/0p25/enfo/20261223120000-360h-enfo-tf.bufr",
+        "http_status": 200,
+        "status": "available",
+        "requested_cycle_utc": "2026-12-23T12:00:00+00:00",
+        "requested_model": "ifs",
+        "fetched_at_utc": "2026-12-25T14:33:36.948587+00:00",
+        "source": "ecmwf_open_data",
+        "attempted": true
+      }
+    ],
+    "requests": [
+      "https://data.ecmwf.int/forecasts/20261223/12z/ifs/0p25/enfo/20261223120000-360h-enfo-tf.bufr"
+    ],
+    "elapsed": 1.33708394599671,
+    "budget": 8
+  },
+  {
+    "name": "shared-absolute-deadline",
+    "statuses": {
+      "oper": "unavailable",
+      "enfo": "unavailable"
+    },
+    "coverage": "incomplete",
+    "requests": [
+      "https://data.ecmwf.int/forecasts/20261223/12z/ifs/0p25/oper/20261223120000-360h-oper-tf.bufr"
+    ],
+    "elapsed": 0.8120037320040865
+  }
+]
