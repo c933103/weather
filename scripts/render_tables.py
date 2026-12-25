@@ -1061,7 +1061,8 @@ def _ecmwf_values(cw):
             info = f"{source['cycle_utc'].removesuffix('+00:00')}Z・抽出レコード{len(source.get('tracks') or [])}件"
         else:
             info = _BUFR_STATUS_LABELS.get(source.get('status'), '取得状況不明')
-        head += f'｜IFS BUFR {stream} {info}'
+        provenance = '（ECMWF恒久アーカイブ）' if source.get('source') == 'ecmwf_permanent_archive' else ''
+        head += f'｜IFS BUFR {stream} {info}{provenance}'
     has, gfs, ecm = _track_check_flags(cw)
     if has:
         head += (f"｜進路サンプル GFS {'有' if gfs else 'なし'}"
