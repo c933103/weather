@@ -1603,7 +1603,7 @@ def collect(day, out, *, local_commit=None):
     for stream in IFS_CYCLONE_STREAMS:
         name = IFS_CYCLONE_PREFIX + stream
         manifest['source_status'][name].update(
-            {k: root['sources'][name].get(k) for k in ('status', 'model_initialized_at_utc')})
+            {k: root['sources'][name].get(k) for k in ('status', 'model_initialized_at_utc', 'source', 'url')})
     (latest / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding='utf-8')
     print(json.dumps({'target_date_jst': day.isoformat(), 'quality': q, 'raw_file': str(raw_path)}, ensure_ascii=False), flush=True)
     return root

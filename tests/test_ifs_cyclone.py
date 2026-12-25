@@ -31,6 +31,11 @@ def capture(cycle, stream):
 def point(member, lead):
     return next(p for p in member['points'] if p['lead_hours'] == lead)
 
+def offline_archive(cycle, timeout):
+    return {'url': ifs.archive_product_url(cycle), 'http_status': 404,
+            'status': 'unpublished', 'requested_cycle_utc': cycle.isoformat(),
+            'source': 'ecmwf_permanent_archive'}, None
+
 
 class ReportCountSemanticsTests(unittest.TestCase):
     def test_overlapping_provider_tracks_are_reported_as_records_not_storms(self):
@@ -232,8 +237,9 @@ class CollectionTests(unittest.TestCase):
 
         for stream, body in bodies.items():
             with self.subTest(stream=stream):
-                with patch('ifs_cyclone._fetch',
-                           side_effect=[(200, b''), (404, b''), (200, body)]) as fetch:
+                with (patch('ifs_cyclone._fetch',
+                            side_effect=[(200, b''), (404, b''), (200, body)]) as fetch,
+                      patch('ifs_cyclone._archive_read', side_effect=offline_archive)):
                     result = ifs.collect_tracks(latest, stream)
                 self.assertEqual(fetch.call_count, 3)
                 self.assertEqual([a['status'] for a in result['attempts']][:2],
@@ -306,6 +312,12 @@ class CollectionTests(unittest.TestCase):
         self.assertEqual(result['response']['tracks'], [])
 
     def test_scheduled_entry_point_to_normalized_output(self):
+        self._scheduled_entry_point_to_normalized_output(False)
+
+    def test_scheduled_entry_point_preserves_archive_provenance(self):
+        self._scheduled_entry_point_to_normalized_output(True)
+
+    def _scheduled_entry_point_to_normalized_output(self, archive_selected):
         class CollectionClock(dt.datetime):
             @classmethod
             def now(cls, tz=None):
@@ -316,8 +328,23 @@ class CollectionTests(unittest.TestCase):
                 if url.endswith(ifs.product_path(CYCLE.replace(hour=6), stream)):
                     return 200, b''
                 if url.endswith(ifs.product_path(CYCLE, stream)):
+                    if archive_selected and stream == 'enfo':
+                        return 404, b''
                     return 200, capture(CYCLE, stream)
             return 404, b''
+
+        def archive_product(cycle, timeout):
+            if archive_selected and cycle == CYCLE:
+                body = capture(cycle, 'enfo')
+                storms = ifs.decode_tracks(body, cycle, 'enfo')
+                return {'url': ifs.archive_product_url(cycle), 'http_status': 200,
+                        'status': 'available', 'requested_cycle_utc': cycle.isoformat(),
+                        'requested_model': 'ifs', 'source': 'ecmwf_permanent_archive',
+                        'fetched_at_utc': cycle.isoformat()}, {
+                            'message_count': len(storms),
+                            'sha256': hashlib.sha256(body).hexdigest(),
+                            'tracks': [storm for storm in storms if ifs._in_region(storm)]}
+            return offline_archive(cycle, timeout)
 
         def offline_source(url, params=None, **kwargs):
             outlook = ('ABPW10 PGTW 210900\n'
@@ -342,6 +369,7 @@ class CollectionTests(unittest.TestCase):
                       'error': {'code': 'OFFLINE_FIXTURE_NO_HKO_GRAPHIC'},
                   }) as hko_graphic,
                   patch('ifs_cyclone._fetch', side_effect=offline_product),
+                  patch('ifs_cyclone._archive_read', side_effect=archive_product),
                   patch('coastal.collect_coastal', return_value={'ready': False}),
                   patch('collect.parse_warning_track', return_value=[{'test': True}]),
                   patch('collect.gfs_track_check', return_value=guided),
@@ -401,6 +429,10 @@ class CollectionTests(unittest.TestCase):
                              ('ecmwf_ifs_medium_range', count))
             self.assertEqual(normalized['cycle_utc'], CYCLE.isoformat())
             self.assertEqual(normalized['tracks'], official[name]['response']['tracks'])
+            expected_source = 'ecmwf_permanent_archive' if archive_selected and stream == 'enfo' else None
+            self.assertEqual(normalized['source'], expected_source)
+            self.assertEqual(manifest['source_status'][name]['source'], expected_source)
+            self.assertEqual(manifest['source_status'][name]['url'], official[name]['url'])
             self.assertFalse({'04P', '12E'} & {s['storm_id'] for s in normalized['tracks']})
         ensemble = watch['ifs_cyclone_tracks']['enfo']['tracks']
         self.assertEqual(len(watch['ifs_cyclone_tracks']['oper']['tracks']), 1)
@@ -411,5 +443,6 @@ class CollectionTests(unittest.TestCase):
         self.assertTrue(any(point(m, 0)['latitude'] is None for m in regional_storm['members']))
         self.assertIn('中期IFS BUFR', _ecmwf_analysis(watch))
         self.assertIn('IFS BUFR enfo 2026-11-21T00:00:00Z', _ecmwf_values(watch))
+        self.assertEqual('ECMWF恒久アーカイブ' in _ecmwf_values(watch), archive_selected)
         self.assertEqual(build_validation(raw, calculated)['hazards']['cyclone_verification']['status'],
                          'caution')
