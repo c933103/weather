@@ -1,3 +1,4 @@
+from contextlib import redirect_stdout
 import datetime as dt
 import io
 import json
@@ -7,9 +8,10 @@ from unittest.mock import patch
 from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"scripts"))
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request
 from PIL import Image
+import hko_radar
 from hko_radar import (
     HKT, RadarError, SameHostRedirect, collect, eligible_frames, fetch,
     parse_index, verify_image,
@@ -107,6 +109,29 @@ class RadarTests(unittest.TestCase):
         self.assertEqual(meta['timestamp_check'],'image_visual_check_required')
         self.assertEqual(meta['observation_hkt'],'2026-12-26T05:00:00+08:00')
         self.assertEqual(len(calls),3)
+
+    def test_worker_transport_error_reaches_direct_fallback(self):
+        calls = []
+
+        def run_worker(argv, **kwargs):
+            url, limit, timeout, kind = argv[-4:]
+            calls.append(kind)
+            if kind == 'application/json':
+                output = io.StringIO()
+                with redirect_stdout(output), patch.object(
+                    hko_radar, '_fetch_response', side_effect=URLError('network unavailable')
+                ):
+                    hko_radar._fetch_worker(url, limit, timeout, kind)
+                payload = output.getvalue().encode()
+            else:
+                payload = b'{"headers": {"Content-Type": "image/jpeg"}}\n' + self.image
+            return subprocess.CompletedProcess(argv, 0, payload)
+
+        with patch.object(hko_radar.subprocess, 'run', side_effect=run_worker):
+            raw, meta = collect(self.cutoff)
+        self.assertEqual(raw, self.image)
+        self.assertEqual(meta['source_route'], 'direct_cadence')
+        self.assertEqual(calls, ['application/json', 'application/json', 'image/jpeg'])
 
     def test_direct_fallback_exact_cadence_midnight_and_bound(self):
         cutoff=dt.datetime(2026,12,26,0,1,23,tzinfo=HKT)

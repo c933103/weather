@@ -110,7 +110,7 @@ def _fetch_worker(url, limit, timeout, expected_type):
     except RadarError as exc:
         print(json.dumps({'error': str(exc)}))
     except OSError:
-        print(json.dumps({'error': 'radar request failed'}))
+        print(json.dumps({'transport_error': True}))
     else:
         sys.stdout.buffer.write(json.dumps({'headers': headers}).encode() + b'\n')
         sys.stdout.buffer.write(payload)
@@ -136,6 +136,8 @@ def fetch(url: str, limit: int, timeout: float, expected_type: str):
     if 'http_status' in info:
         status = info['http_status']
         raise HTTPError(url, status, f'HTTP {status}', {}, None)
+    if info.get('transport_error'):
+        raise URLError('radar request failed')
     if 'error' in info:
         raise RadarError(info['error'])
     return payload, info['headers']
