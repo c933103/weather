@@ -45,8 +45,8 @@
     }
   },
   "schema": "east_asia_weather_validation_v1",
-  "generated_at_utc": "2026-12-25T00:06:56.033983+00:00",
-  "target_date_jst": "2026-12-25",
+  "generated_at_utc": "2026-12-25T23:56:29.055602+00:00",
+  "target_date_jst": "2026-12-26",
   "cities": {
     "Hong Kong": {
       "temperature": {
@@ -119,7 +119,7 @@
       },
       "official_warning": {
         "status": "ok",
-        "detail": "0 exact-area official alerts; zero is a current warning snapshot, not a 24h safety forecast"
+        "detail": "3 exact-area official alerts; zero is a current warning snapshot, not a 24h safety forecast"
       }
     },
     "Taipei": {
@@ -169,7 +169,7 @@
       },
       "fog": {
         "status": "ok",
-        "detail": "low visibility corroborated by humidity / dew-point spread / low cloud at the same hours"
+        "detail": "classification: mist"
       },
       "frost": {
         "status": "ok",
@@ -251,7 +251,7 @@
       },
       "fog": {
         "status": "ok",
-        "detail": "low visibility corroborated by humidity / dew-point spread / low cloud at the same hours"
+        "detail": "classification: none"
       },
       "frost": {
         "status": "ok",
@@ -275,7 +275,7 @@
       },
       "official_warning": {
         "status": "ok",
-        "detail": "0 exact-area official alerts; zero is a current warning snapshot, not a 24h safety forecast"
+        "detail": "2 exact-area official alerts; zero is a current warning snapshot, not a 24h safety forecast"
       }
     },
     "Takamatsu": {
@@ -325,7 +325,7 @@
       },
       "fog": {
         "status": "ok",
-        "detail": "classification: mist"
+        "detail": "classification: none"
       },
       "frost": {
         "status": "ok",
@@ -348,8 +348,8 @@
         "detail": "pollen state (in season / out of season / not yet published / unavailable) must be read from the source itself; none of these states is a zero"
       },
       "official_warning": {
-        "status": "caution",
-        "detail": "municipal warning applicability: caution; R8 JSON is per-phenomenon latest history, not a current full municipal snapshot; issue times can be old for ongoing event-driven warnings"
+        "status": "ok",
+        "detail": "3 exact-area official alerts; zero is a current warning snapshot, not a 24h safety forecast"
       }
     }
   },
@@ -364,7 +364,7 @@
     },
     "cyclone_verification": {
       "status": "caution",
-      "detail": "Regional IFS medium-range BUFR model trajectories retrieved; agreement with official warning tracks and EC46 ensemble tracks remain unverified. The deterministic and ensemble streams are from different cycles."
+      "detail": "Regional IFS medium-range BUFR model trajectories retrieved; agreement with official warning tracks and EC46 ensemble tracks remain unverified."
     },
     "space_weather": {
       "status": "ok",
@@ -373,7 +373,7 @@
     "official_warnings": {
       "cwa": {
         "status": "caution",
-        "detail": "caution: some active warnings have missing issue, expiry or exact area"
+        "detail": "caution: public CWA mirror supplied verified Taipei alerts; complete coverage not established"
       },
       "wra_urban_inundation": {
         "status": "caution",
@@ -421,7 +421,6 @@
       "Urban inundation warning/risk feeds still need independent city-specific validation; rainfall and GloFAS point discharge alone do not establish inundation depth.",
       "Weathernews pollen numeric arrays were retrieved, but the public pages are closed for spring-season preparation; operational applicability remains unverified.",
       "Regional 3x3 sample grids provide actual 384h mean/spread guidance; official cyclone tracks and warnings must be combined with the grid at 06:00. The grid alone is not complete spatial cyclone coverage.",
-      "jma/kagawa_warnings: stale source timestamp; not current evidence",
       "wra/inundation_public_index: request failed (None)",
       "ecmwf/cyclone_product: request failed (404)"
     ],
@@ -430,7 +429,7 @@
   "products": {
     "chart": {
       "status": "ok",
-      "detail": "PNG signature ok, 303502 bytes"
+      "detail": "PNG signature ok, 298484 bytes"
     },
     "chart_svg": {
       "status": "ok",
@@ -438,7 +437,7 @@
     },
     "chart_aifs": {
       "status": "ok",
-      "detail": "PNG signature ok, 292229 bytes"
+      "detail": "PNG signature ok, 288385 bytes"
     },
     "chart_aifs_svg": {
       "status": "ok",
@@ -446,7 +445,7 @@
     },
     "chart_official": {
       "status": "ok",
-      "detail": "PNG signature ok, 276896 bytes"
+      "detail": "PNG signature ok, 277259 bytes"
     },
     "chart_official_svg": {
       "status": "ok",
