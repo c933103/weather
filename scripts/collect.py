@@ -14,6 +14,7 @@ from email.utils import parsedate_to_datetime
 import hashlib
 import html
 import http.client
+import io
 from html.parser import HTMLParser
 from http.client import HTTPException
 import json
@@ -1337,6 +1338,15 @@ def _cwa_public_redirect_allowed(old, new):
 
 class PublicRedirect(urllib.request.HTTPRedirectHandler):
     max_redirections = 2
+
+    def http_error_302(self, req, fp, code, msg, headers):
+        # urllib drains intermediate responses with an unbounded read.
+        # Close the real body first, retaining its URL and hop validation.
+        fp.close()
+        with io.BytesIO() as empty:
+            return super().http_error_302(req, empty, code, msg, headers)
+
+    http_error_301 = http_error_303 = http_error_307 = http_error_308 = http_error_302
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         if not _cwa_public_redirect_allowed(req.full_url, newurl):

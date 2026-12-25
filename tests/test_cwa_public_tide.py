@@ -5,7 +5,7 @@ import json
 import sys
 from pathlib import Path
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import collect
@@ -33,6 +33,43 @@ def fixture():
 
 
 class PublicTideTest(unittest.TestCase):
+    def test_redirect_closes_original_without_reading_body(self):
+        for code in (301, 302, 303, 307, 308):
+            for length in (None, '9999999999'):
+                with self.subTest(code=code, length=length):
+                    handler = collect.PublicRedirect()
+                    handler.parent = Mock()
+                    req = collect.urllib.request.Request('https://opendata.cwa.gov.tw/start')
+                    req.timeout = 25
+                    fp = Mock()
+                    fp.read.side_effect = AssertionError('redirect body read')
+                    dest = 'https://' + collect.CWA_FILE_HOST + '/tides'
+                    headers = {'location': dest}
+                    if length:
+                        headers['content-length'] = length
+                    getattr(handler, 'http_error_' + str(code))(req, fp, code, 'redirect', headers)
+                    fp.read.assert_not_called()
+                    fp.close.assert_called_once()
+                    handler.parent.open.assert_called_once()
+                    self.assertEqual(handler.parent.open.call_args.args[0].full_url, dest)
+                    self.assertEqual(handler.parent.open.call_args.kwargs['timeout'], 25)
+
+    def test_redirect_rejects_disallowed_host_and_limits_hops(self):
+        handler = collect.PublicRedirect()
+        handler.parent = Mock()
+        for dest, error in [('https://example.org/other', collect.PublicResourceError),
+                            ('/more', collect.urllib.error.HTTPError)]:
+            with self.subTest(dest=dest):
+                req = collect.urllib.request.Request('https://data.gov.tw/start')
+                req.timeout = 25
+                req.redirect_dict = {'https://data.gov.tw/a': 1, 'https://data.gov.tw/b': 1}
+                fp = Mock()
+                with self.assertRaises(error):
+                    handler.http_error_302(req, fp, 302, 'redirect', {'location': dest})
+                fp.read.assert_not_called()
+                fp.close.assert_called_once()
+                handler.parent.open.assert_not_called()
+
     def test_normalization_source_preference_and_compute(self):
         data = sources()
         doc = fixture()
