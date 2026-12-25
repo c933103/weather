@@ -93,6 +93,98 @@ class RadarTests(unittest.TestCase):
         with self.assertRaises(RadarError):collect(dt.datetime(2026,12,26,5,0))
         with self.assertRaises(RadarError):collect(self.cutoff,max_age_minutes=150)
 
+    def test_direct_fallback_on_index_timeout(self):
+        calls=[]
+        def transport(url,limit,timeout,kind):
+            calls.append(url)
+            if kind == 'application/json':
+                raise TimeoutError('index timeout')
+            return self.image,{'Content-Type':'image/jpeg'}
+        raw,meta=collect(self.cutoff,transport=transport)
+        self.assertEqual(raw,self.image)
+        self.assertEqual(meta['source_route'],'direct_cadence')
+        self.assertIsNone(meta['index_sha256'])
+        self.assertEqual(meta['timestamp_check'],'image_visual_check_required')
+        self.assertEqual(meta['observation_hkt'],'2026-12-26T05:00:00+08:00')
+        self.assertEqual(len(calls),3)
+
+    def test_direct_fallback_exact_cadence_midnight_and_bound(self):
+        cutoff=dt.datetime(2026,12,26,0,1,23,tzinfo=HKT)
+        calls=[]
+        def transport(url,limit,timeout,kind):
+            calls.append(url)
+            if kind == 'application/json':raise TimeoutError()
+            raise HTTPError(url,404,'missing',{},None)
+        raw,meta=collect(cutoff,transport=transport,max_age_minutes=8)
+        self.assertIsNone(raw)
+        images=[u.split('/')[-1] for u in calls if u.endswith('.jpg')]
+        self.assertEqual(images,['2d256nradar_202612260000.jpg']*2+
+                         ['2d256nradar_202612252354.jpg']*2)
+
+    def test_direct_refusal_halts_all_requests(self):
+        calls=[]
+        def transport(url,limit,timeout,kind):
+            calls.append(url)
+            if kind == 'application/json':raise TimeoutError()
+            raise HTTPError(url,429,'denied',{},None)
+        with self.assertRaises(RadarError):collect(self.cutoff,transport=transport)
+        self.assertEqual(len(calls),3)
+
+    def test_direct_after_timeout_never_uses_malformed_index_or_repeats_valid_index_missing(self):
+        calls=[]
+        def transport(url,limit,timeout,kind):
+            calls.append(url)
+            if kind == 'application/json':
+                if 'www.hko.gov.hk' in url:raise TimeoutError()
+                return b'not JSON',{}
+            return self.image,{}
+        raw,meta=collect(self.cutoff,transport=transport)
+        self.assertEqual(raw,self.image)
+        self.assertEqual(meta['source_route'],'direct_cadence')
+        self.assertIn('www.hko.gov.hk',meta['image_url'])
+        self.assertEqual(len(calls),3)
+
+    def test_direct_shared_deadline(self):
+        now=[0.0];calls=[]
+        def transport(url,limit,timeout,kind):
+            calls.append(url)
+            if kind == 'application/json':raise TimeoutError()
+            now[0]=46
+            return self.image,{}
+        with patch('hko_radar.time.monotonic',side_effect=lambda:now[0]):
+            raw,meta=collect(self.cutoff,transport=transport)
+        self.assertIsNone(raw)
+        self.assertEqual(len(calls),3)
+
+    def test_direct_rejects_wrong_size_and_malformed_image(self):
+        calls=[]
+        wrong=io.BytesIO()
+        Image.new('RGB',(256,256)).save(wrong,'JPEG')
+        def transport(url,limit,timeout,kind):
+            calls.append(url)
+            if kind == 'application/json':raise TimeoutError()
+            if '0500' in url:return wrong.getvalue(),{}
+            if '0454' in url:return b'not JPEG',{}
+            return self.image,{}
+        raw,meta=collect(self.cutoff,transport=transport)
+        self.assertEqual(raw,self.image)
+        self.assertEqual(meta['observation_hkt'],'2026-12-26T04:48:00+08:00')
+        self.assertEqual(len(calls),7)
+        self.assertEqual(len(meta['attempts']),6)
+
+    def test_direct_newest_available_across_hosts(self):
+        calls=[]
+        def transport(url,limit,timeout,kind):
+            calls.append(url)
+            if kind == 'application/json':raise TimeoutError()
+            if 'www.hko.gov.hk' in url:raise HTTPError(url,404,'missing',{},None)
+            return self.image,{}
+        raw,meta=collect(self.cutoff,transport=transport)
+        self.assertEqual(raw,self.image)
+        self.assertEqual(meta['observation_hkt'],'2026-12-26T05:00:00+08:00')
+        self.assertIn('www.weather.gov.hk',meta['image_url'])
+        self.assertEqual(len(calls),4)
+
     def test_redirect_closes_original_response(self):
         req = Request('https://www.hko.gov.hk/wxinfo/radars/index.json')
         for status in (301, 302, 303, 307, 308):

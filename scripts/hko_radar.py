@@ -171,6 +171,43 @@ def collect(cutoff, *, max_age_minutes=DEFAULT_MAX_AGE_MINUTES, variant='nradar'
             raise TimeoutError('radar request budget exhausted')
         return min(timeout,seconds)
     attempts = []
+    direct_hosts = []
+    requested_images = set()
+
+    def attempt_image(host, stamp, path, *, index_meta=None):
+        route = 'indexed' if index_meta is not None else 'direct_cadence'
+        url = 'https://' + host + BASE_PATH + path
+        if url in requested_images:
+            return None
+        requested_images.add(url)
+        try:
+            image, headers = transport(url, IMAGE_LIMIT, remaining(), 'image/jpeg')
+            dims = verify_image(image)
+            remaining()
+        except HTTPError as exc:
+            attempts.append({'host':host,'stage':'image','source_route':route,
+                             'observation_hkt':stamp.isoformat(),'error':f'HTTP {exc.code}'})
+            if exc.code in (401,403,429):
+                raise RadarError('provider refused request; no mirror retry') from exc
+            return None
+        except (RadarError, URLError, OSError) as exc:
+            attempts.append({'host':host,'stage':'image','source_route':route,
+                             'observation_hkt':stamp.isoformat(),'error':type(exc).__name__})
+            return None
+        evidence = index_meta or {'index_url':None, 'index_sha256':None, 'index_headers':None}
+        return image, {'status':'qualified', 'product':'HKO 256 km radar, 3 km height',
+                       'variant':variant,'observation_hkt':stamp.isoformat(),
+                       'cutoff_hkt':cutoff.astimezone(HKT).isoformat(),
+                       'age_minutes_at_cutoff':(cutoff-stamp).total_seconds()/60,
+                       'retrieved_utc':dt.datetime.now(UTC).isoformat(),
+                       **evidence, 'source_route':route,
+                       'timestamp_check':'image_visual_check_required',
+                       'image_time_source':'provider_index' if index_meta is not None else 'cadence_filename',
+                       'image_url':url,'image_headers':headers,
+                       'image_sha256':hashlib.sha256(image).hexdigest(),'image_bytes':len(image),
+                       'image_dimensions':list(dims),'attempts':attempts,
+                       'redistribution':'private report only; public checkpoint metadata only'}
+
     for host in HOSTS:
         if time.monotonic()>=end:break
         prefix = 'https://' + host + BASE_PATH
@@ -183,39 +220,48 @@ def collect(cutoff, *, max_age_minutes=DEFAULT_MAX_AGE_MINUTES, variant='nradar'
             attempts.append({'host':host,'stage':'index','error':f'HTTP {exc.code}'})
             if exc.code in (401,403,429):
                 raise RadarError('provider refused request; no mirror retry') from exc
+            if exc.code >= 500:
+                direct_hosts.append(host)
             continue
-        except (RadarError, URLError, OSError) as exc:
+        except (URLError, OSError) as exc:
+            attempts.append({'host':host,'stage':'index','error':type(exc).__name__})
+            direct_hosts.append(host)
+            continue
+        except RadarError as exc:
+            # Invalid index content is not a transport outage.
             attempts.append({'host':host,'stage':'index','error':type(exc).__name__})
             continue
         if not items:
             attempts.append({'host':host,'stage':'index','error':'no frame within cutoff window'})
             continue
+        evidence = {'index_url':index_url.split('?')[0], 'index_sha256':hashlib.sha256(raw).hexdigest(),
+                    'index_headers':index_headers}
         for stamp, path in items[:3]:
-            if time.monotonic()>=end:
-                attempts.append({'host':host,'stage':'image','error':'request budget exhausted'});break
-            image_url = prefix + path
-            try:
-                image, headers = transport(image_url, IMAGE_LIMIT, remaining(), 'image/jpeg')
-                dims = verify_image(image)
-                remaining()
-            except HTTPError as exc:
-                attempts.append({'host':host,'stage':'image','observation_hkt':stamp.isoformat(),'error':f'HTTP {exc.code}'})
-                if exc.code in (401,403,429):
-                    raise RadarError('provider refused request; no mirror retry') from exc
-                continue
-            except (RadarError, URLError, OSError) as exc:
-                attempts.append({'host':host,'stage':'image','observation_hkt':stamp.isoformat(),'error':type(exc).__name__})
-                continue
-            return image, {'status':'qualified', 'product':'HKO 256 km radar, 3 km height',
-                           'variant':variant,'observation_hkt':stamp.isoformat(),
-                           'cutoff_hkt':cutoff.astimezone(HKT).isoformat(),
-                           'age_minutes_at_cutoff':(cutoff-stamp).total_seconds()/60,
-                           'retrieved_utc':dt.datetime.now(UTC).isoformat(),
-                           'index_url':index_url.split('?')[0], 'index_sha256':hashlib.sha256(raw).hexdigest(),
-                           'index_headers':index_headers,'image_url':image_url,'image_headers':headers,
-                           'image_sha256':hashlib.sha256(image).hexdigest(),'image_bytes':len(image),
-                           'image_dimensions':list(dims),'attempts':attempts,
-                           'redistribution':'private report only; public checkpoint metadata only'}
+            if time.monotonic()>=end:break
+            result=attempt_image(host, stamp, path, index_meta=evidence)
+            if result is not None:
+                return result
+
+    # Only transport failure qualifies a host for this bounded alternative;
+    # do not retry a refusal, malformed index or a valid empty/stale list.
+    # The provider publishes 6-minute timestamps; calculate at most 3 known
+    # filenames no newer than cutoff, across host/date boundaries.
+    if direct_hosts:
+        local=cutoff.astimezone(HKT)
+        aligned=local.replace(minute=local.minute-local.minute%6,second=0,microsecond=0)
+        for offset in range(3):
+            stamp=aligned-dt.timedelta(minutes=6*offset)
+            if cutoff-stamp>dt.timedelta(minutes=max_age_minutes):
+                break
+            path=f'rad_256_png/2d256{variant}_{stamp:%Y%m%d%H%M}.jpg'
+            for host in direct_hosts:
+                if time.monotonic()>=end:break
+                result=attempt_image(host,stamp,path)
+                if result is not None:
+                    return result
+            if time.monotonic()>=end:break
+    if time.monotonic()>=end:
+        attempts.append({'stage':'budget','error':'request budget exhausted'})
     return None, {'status':'unavailable','product':'HKO 256 km radar, 3 km height',
                   'variant':variant,'cutoff_hkt':cutoff.astimezone(HKT).isoformat(),
                   'attempts':attempts}
