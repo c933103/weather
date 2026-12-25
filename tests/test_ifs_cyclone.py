@@ -3,9 +3,11 @@ import datetime as dt
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import sys
 import tempfile
+import time
 import unittest
 from unittest.mock import MagicMock, patch
 from urllib.error import HTTPError
@@ -35,6 +37,58 @@ def offline_archive(cycle, timeout):
     return {'url': ifs.archive_product_url(cycle), 'http_status': 404,
             'status': 'unpublished', 'requested_cycle_utc': cycle.isoformat(),
             'source': 'ecmwf_permanent_archive'}, None
+
+
+# Selection policy tests retain the original transport fixtures and assertions.
+# The real subprocess boundary is exercised by both full scheduled tests below.
+@contextlib.contextmanager
+def selection_fixture(*, side_effect=None, return_value=None, archive=offline_archive):
+    kwargs = {'side_effect': side_effect} if side_effect is not None else {'return_value': return_value}
+    def read(url, cycle, stream, timeout, *, source):
+        if source == 'ecmwf_permanent_archive':
+            attempt, payload = archive(cycle, timeout)
+        else:
+            attempt, payload = ifs._read_product(url, cycle, stream)
+        return {**attempt, 'attempted': True}, payload
+    with patch('ifs_cyclone._fetch', **kwargs) as fetch, patch('ifs_cyclone._bounded_product_read', side_effect=read):
+        yield fetch
+
+@contextlib.contextmanager
+def worker_route_fixture(cycle, archive_selected, stalled=()):
+    with tempfile.TemporaryDirectory() as directory:
+        # Every worker HTTP call is handled by this fixture, never a network.
+        shim = Path(directory) / 'sitecustomize.py'
+        shim.write_text('''import io, json, os, pathlib, time, urllib.request, urllib.error
+class Response(io.BytesIO):
+    status=200
+    def __init__(self,b):
+        super().__init__(b);self.headers={'Content-Length':str(len(b))}
+def fetch(req,*a,**kw):
+    routes=json.loads(os.environ['IFS_TEST_ROUTES'])
+    url=req.full_url
+    with open(os.environ['IFS_TEST_TRACE'],'a') as out: out.write(url+'\\n')
+    value=routes.get(url,404)
+    if value=='stall': time.sleep(60)
+    if value==200: return Response(b'')
+    if isinstance(value,str): return Response(pathlib.Path(value).read_bytes())
+    raise urllib.error.HTTPError(url,value,'offline fixture',{},None)
+urllib.request.urlopen=fetch
+''')
+        routes={}
+        recent=cycle.replace(hour=6)
+        for origin in ifs.ORIGINS:
+            for stream in ifs.STREAMS:
+                routes[f'{origin}/{ifs.product_path(recent, stream)}']=200
+                if not (archive_selected and stream=='enfo'):
+                    routes[f'{origin}/{ifs.product_path(cycle, stream)}']=str(FIXTURES / Path(ifs.product_path(cycle, stream)).name)
+        if archive_selected:
+            routes[ifs.archive_product_url(cycle)]=str(FIXTURES / Path(ifs.product_path(cycle, 'enfo')).name)
+        for stream in stalled:
+            routes[f'{ifs.ORIGINS[0]}/{ifs.product_path(recent, stream)}']='stall'
+        trace=Path(directory)/'trace'
+        old=os.environ.get('PYTHONPATH','')
+        with patch.dict(os.environ, {'PYTHONPATH':directory + os.pathsep + old, 'IFS_TEST_ROUTES':json.dumps(routes), 'IFS_TEST_TRACE':str(trace)}):
+            yield trace
 
 
 class ReportCountSemanticsTests(unittest.TestCase):
@@ -222,7 +276,7 @@ class CollectionTests(unittest.TestCase):
                     raise response
                 return response
 
-            with self.subTest(status=status), patch('ifs_cyclone._fetch', side_effect=fetch):
+            with self.subTest(status=status), selection_fixture(side_effect=fetch):
                 now = CYCLE.replace(hour=6) if status == 'no_regional_tracks' else CYCLE
                 result = ifs.collect_tracks(now, 'oper')
                 self.assertEqual((result['status'], result['ok']), (status, ok))
@@ -237,9 +291,7 @@ class CollectionTests(unittest.TestCase):
 
         for stream, body in bodies.items():
             with self.subTest(stream=stream):
-                with (patch('ifs_cyclone._fetch',
-                            side_effect=[(200, b''), (404, b''), (200, body)]) as fetch,
-                      patch('ifs_cyclone._archive_read', side_effect=offline_archive)):
+                with selection_fixture(side_effect=[(200, b''), (404, b''), (200, body)]) as fetch:
                     result = ifs.collect_tracks(latest, stream)
                 self.assertEqual(fetch.call_count, 3)
                 self.assertEqual([a['status'] for a in result['attempts']][:2],
@@ -255,7 +307,7 @@ class CollectionTests(unittest.TestCase):
                 self.assertEqual(result['response']['sha256'], hashlib.sha256(body).hexdigest())
 
     def test_empty_without_valid_archive_remains_undecoded_and_bounded(self):
-        with patch('ifs_cyclone._fetch', side_effect=[(200, b'')] + [(404, b'')] * 7) as fetch:
+        with selection_fixture(side_effect=[(200, b'')] + [(404, b'')] * 7) as fetch:
             result = ifs.collect_tracks(CYCLE, 'oper')
         self.assertEqual(fetch.call_count, 8)
         self.assertEqual((result['status'], result['response']['cycle_utc']), ('empty', None))
@@ -263,7 +315,7 @@ class CollectionTests(unittest.TestCase):
 
     def test_empty_extension_stops_on_provider_rate_limit(self):
         # These are simulated transport outcomes; no request leaves the process.
-        with patch('ifs_cyclone._fetch', side_effect=[(200, b''), (404, b''), (429, b'')]) as fetch:
+        with selection_fixture(side_effect=[(200, b''), (404, b''), (429, b'')]) as fetch:
             result = ifs.collect_tracks(CYCLE, 'oper')
         self.assertEqual(fetch.call_count, 3)
         self.assertEqual(result['status'], 'unavailable')
@@ -279,7 +331,7 @@ class CollectionTests(unittest.TestCase):
         response.status = 200
         response.headers = {'Content-Length': str(len(body))}
         response.read.return_value = body[:first_end]
-        with patch('urllib.request.urlopen', return_value=response):
+        with patch('urllib.request.urlopen', return_value=response), patch('ifs_cyclone._bounded_product_read', side_effect=lambda url,cycle,stream,timeout,source: ifs._read_product(url,cycle,stream)):
             result = ifs.collect_tracks(CYCLE, 'oper')
         self.assertEqual(result['status'], 'malformed')
         self.assertIn('Content-Length', result['error']['message'])
@@ -287,7 +339,7 @@ class CollectionTests(unittest.TestCase):
     def test_mirror_walkback_and_mixed_failure(self):
         now = CYCLE.replace(hour=8)
         live = capture(CYCLE, 'oper')
-        with patch('ifs_cyclone._fetch', side_effect=[(404, b''), TimeoutError(),
+        with selection_fixture(side_effect=[(404, b''), TimeoutError(),
                                                      (200, b'html'), (200, live)]) as fetch:
             result = ifs.collect_tracks(now, 'oper')
         self.assertEqual([a['status'] for a in result['attempts']],
@@ -297,14 +349,14 @@ class CollectionTests(unittest.TestCase):
         self.assertEqual(result['model_initialized_at_utc'], CYCLE.isoformat())
         self.assertEqual(result['response']['sha256'], hashlib.sha256(live).hexdigest())
         self.assertEqual([s['storm_id'] for s in result['response']['tracks']], ['70W'])
-        with patch('ifs_cyclone._fetch', side_effect=[TimeoutError()] + [(404, b'')] * 7):
+        with selection_fixture(side_effect=[TimeoutError()] + [(404, b'')] * 7):
             result = ifs.collect_tracks(now, 'oper')
         self.assertEqual(result['status'], 'unavailable')
         self.assertEqual(len(result['attempts']), 8)
 
     def test_valid_archive_without_regional_tracks_ends_walkback(self):
         cycle = CYCLE.replace(hour=6)
-        with patch('ifs_cyclone._fetch', return_value=(200, capture(cycle, 'oper'))) as fetch:
+        with selection_fixture(return_value=(200, capture(cycle, 'oper'))) as fetch:
             result = ifs.collect_tracks(cycle, 'oper')
         fetch.assert_called_once()
         self.assertEqual(result['status'], 'no_regional_tracks')
@@ -317,34 +369,17 @@ class CollectionTests(unittest.TestCase):
     def test_scheduled_entry_point_preserves_archive_provenance(self):
         self._scheduled_entry_point_to_normalized_output(True)
 
-    def _scheduled_entry_point_to_normalized_output(self, archive_selected):
+    def test_scheduled_entry_point_retains_ensemble_on_stalled_oper(self):
+        self._scheduled_entry_point_to_normalized_output(False, stalled=('oper',), budget=10)
+ 
+    def test_scheduled_entry_point_records_both_stalls_as_incomplete(self):
+        self._scheduled_entry_point_to_normalized_output(False, stalled=('oper','enfo'), budget=1.5)
+
+    def _scheduled_entry_point_to_normalized_output(self, archive_selected, stalled=(), budget=108):
         class CollectionClock(dt.datetime):
             @classmethod
             def now(cls, tz=None):
                 return CYCLE.replace(hour=9).astimezone(tz)
-
-        def offline_product(url):
-            for stream in ifs.STREAMS:
-                if url.endswith(ifs.product_path(CYCLE.replace(hour=6), stream)):
-                    return 200, b''
-                if url.endswith(ifs.product_path(CYCLE, stream)):
-                    if archive_selected and stream == 'enfo':
-                        return 404, b''
-                    return 200, capture(CYCLE, stream)
-            return 404, b''
-
-        def archive_product(cycle, timeout):
-            if archive_selected and cycle == CYCLE:
-                body = capture(cycle, 'enfo')
-                storms = ifs.decode_tracks(body, cycle, 'enfo')
-                return {'url': ifs.archive_product_url(cycle), 'http_status': 200,
-                        'status': 'available', 'requested_cycle_utc': cycle.isoformat(),
-                        'requested_model': 'ifs', 'source': 'ecmwf_permanent_archive',
-                        'fetched_at_utc': cycle.isoformat()}, {
-                            'message_count': len(storms),
-                            'sha256': hashlib.sha256(body).hexdigest(),
-                            'tracks': [storm for storm in storms if ifs._in_region(storm)]}
-            return offline_archive(cycle, timeout)
 
         def offline_source(url, params=None, **kwargs):
             outlook = ('ABPW10 PGTW 210900\n'
@@ -368,15 +403,29 @@ class CollectionTests(unittest.TestCase):
                       'ok': False, 'http_status': None, 'response': None,
                       'error': {'code': 'OFFLINE_FIXTURE_NO_HKO_GRAPHIC'},
                   }) as hko_graphic,
-                  patch('ifs_cyclone._fetch', side_effect=offline_product),
-                  patch('ifs_cyclone._archive_read', side_effect=archive_product),
+                  worker_route_fixture(CYCLE, archive_selected, stalled) as worker_trace,
+                  patch.object(collect,'IFS_CYCLONE_BUDGET',budget),
                   patch('coastal.collect_coastal', return_value={'ready': False}),
                   patch('collect.parse_warning_track', return_value=[{'test': True}]),
                   patch('collect.gfs_track_check', return_value=guided),
                   patch('collect.ecmwf_opendata_track_check', return_value=guided) as fallback,
                   contextlib.redirect_stdout(io.StringIO())):
                 clock.datetime = CollectionClock
+                started=time.monotonic()
                 collect.collect(CYCLE.date(), out)
+                collection_elapsed=time.monotonic()-started
+                child_requests=worker_trace.read_text().splitlines()
+                if stalled:
+                    self.assertLess(collection_elapsed,budget+5)
+                    for stream in stalled:
+                        self.assertEqual([url for url in child_requests if '-'+stream+'-tf.bufr' in url],
+                                         [f'{ifs.ORIGINS[0]}/{ifs.product_path(CYCLE.replace(hour=6), stream)}'])
+                else:
+                    self.assertGreaterEqual(len(child_requests),6)
+                if archive_selected:
+                    self.assertIn(ifs.archive_product_url(CYCLE),child_requests)
+                else:
+                    self.assertNotIn(ifs.archive_product_url(CYCLE),child_requests)
             # Source adapters can normalize HTTP exceptions instead of
             # propagating them, so assert on calls as well as raising.
             network.assert_not_called()
@@ -416,6 +465,29 @@ class CollectionTests(unittest.TestCase):
         self.assertEqual(late_watch['valid_until_utc'], '2026-11-22T06:00:00+00:00')
         self.assertEqual(late_watch['systems'], [])
         self.assertEqual(late_watch['ifs_cyclone_tracks'], watch['ifs_cyclone_tracks'])
+        if stalled:
+            for stream in stalled:
+                name=ifs.SOURCE_PREFIX+stream
+                rec=official[name]
+                self.assertEqual(rec,raw['sources'][name])
+                self.assertEqual(rec['status'],'unavailable')
+                self.assertEqual(manifest['source_status'][name]['status'],'unavailable')
+                self.assertIsNone(rec['model_initialized_at_utc'])
+                self.assertIsNone(rec['response']['message_count'])
+                self.assertEqual(rec['response']['tracks'],[])
+                self.assertTrue(rec['attempts'][0]['attempted'])
+                self.assertIn('wall-time budget',rec['attempts'][0]['detail'])
+                self.assertFalse(rec['attempts'][-1]['attempted'])
+            self.assertEqual(ifs.stream_coverage(watch['ifs_cyclone_tracks'])[1],'incomplete')
+            if 'enfo' not in stalled:
+                rec=official[ifs.SOURCE_PREFIX+'enfo']
+                self.assertEqual(rec['status'],'available')
+                self.assertEqual(rec['response']['sha256'],hashlib.sha256(capture(CYCLE,'enfo')).hexdigest())
+                self.assertEqual(len(rec['response']['tracks']),16)
+                self.assertEqual(watch['ifs_cyclone_tracks']['enfo']['tracks'],rec['response']['tracks'])
+            print('FULL COLLECTOR STALL CONTROL',stalled,'seconds',round(collection_elapsed,3),
+                  'requests',len(child_requests),'coverage',ifs.stream_coverage(watch['ifs_cyclone_tracks'])[1])
+            return
         for stream, count in (('oper', 9), ('enfo', 50)):
             name = ifs.SOURCE_PREFIX + stream
             self.assertEqual(manifest['source_status'][name]['status'], 'available')

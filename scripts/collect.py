@@ -32,7 +32,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from zoneinfo import ZoneInfo
 
-from ifs_cyclone import SOURCE_PREFIX as IFS_CYCLONE_PREFIX, STREAMS as IFS_CYCLONE_STREAMS, collect_tracks
+from ifs_cyclone import SOURCE_PREFIX as IFS_CYCLONE_PREFIX, STREAMS as IFS_CYCLONE_STREAMS, STREAM_BUDGET_SECONDS as IFS_CYCLONE_BUDGET, collect_tracks
 from official_hazards import CWA_MUNICIPAL_NS, CWA_PUBLIC_MUNICIPAL_MAX_AGE_HOURS, CWA_PUBLIC_MUNICIPAL_SOURCE
 
 UTC = dt.timezone.utc
@@ -1169,7 +1169,8 @@ def collect(day, out, *, local_commit=None):
           futures.ThreadPoolExecutor(max_workers=8) as pool,
           futures.ThreadPoolExecutor(max_workers=OPEN_METEO_WORKERS) as forecast_pool):
         coastal_future = pool.submit(collect_coastal, start, end, now, coastal_cache)
-        ifs_cyclone_futures = {stream: pool.submit(collect_tracks, now, stream)
+        ifs_deadline = time.monotonic() + IFS_CYCLONE_BUDGET
+        ifs_cyclone_futures = {stream: pool.submit(collect_tracks, now, stream, deadline=ifs_deadline)
                                for stream in IFS_CYCLONE_STREAMS}
         pending = {}
         forecast_pending = set()

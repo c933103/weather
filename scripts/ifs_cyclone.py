@@ -7,6 +7,8 @@ import http.client
 import json
 import re
 import subprocess
+import selectors
+import os
 import sys
 import time
 import urllib.error
@@ -21,6 +23,8 @@ ORIGINS = ('https://data.ecmwf.int/forecasts',
 ARCHIVE_ORIGIN = 'https://ecmwf-static-datasets.s3.amazonaws.com/tropical-cyclone-tracks'
 ARCHIVE_BUDGET_SECONDS = 12
 MAX_BYTES = 12_000_000
+MAX_WORKER_OUTPUT_BYTES = 32_000_000
+STREAM_BUDGET_SECONDS = 8 * 12 + ARCHIVE_BUDGET_SECONDS
 REGION = 'western_north_pacific'
 
 
@@ -308,25 +312,52 @@ def archive_product_url(cycle):
             f'{cycle:%Y%m%dT%H%M%SZ}_{end:%Y%m%dT%H%M%SZ}_{lead}h.bufr')
 
 
-def _archive_read(cycle, timeout):
-    """Isolate network and decoder so socket/drip-feed or parsing cannot overrun the budget."""
-    url = archive_product_url(cycle)
+def _bounded_product_read(url, cycle, stream, timeout, *, source):
+    """Enforce a wall-time limit across the network and decoder."""
     failure = {'url': url, 'http_status': None, 'status': 'unavailable',
                'requested_cycle_utc': cycle.isoformat(), 'requested_model': 'ifs',
-               'fetched_at_utc': dt.datetime.now(UTC).isoformat(),
-               'source': 'ecmwf_permanent_archive'}
+               'fetched_at_utc': dt.datetime.now(UTC).isoformat()}
+    if source == 'ecmwf_permanent_archive':
+        failure['source'] = source
     if timeout <= 0:
-        return {**failure, 'detail': 'Permanent archive wall-time budget exhausted'}, None
+        return {**failure, 'detail': 'Read deadline exhausted before request', 'attempted': False}, None
     try:
-        child = subprocess.run([sys.executable, str(Path(__file__).resolve()), '--read-permanent-archive',
-                                cycle.isoformat()], capture_output=True, check=True,
-                               timeout=timeout)
-        attempt, payload = json.loads(child.stdout)
+        # Capture only bounded data and stop the worker even if it continues
+        # to produce output. One monotonic limit includes read + decoder.
+        end = time.monotonic() + timeout
+        argv = [sys.executable, str(Path(__file__).resolve()), '--read-product',
+                url, cycle.isoformat(), stream]
+        with subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as child:
+            try:
+                with selectors.DefaultSelector() as selector:
+                    selector.register(child.stdout, selectors.EVENT_READ)
+                    output = bytearray()
+                    while True:
+                        remaining = end - time.monotonic()
+                        if remaining <= 0 or not selector.select(remaining):
+                            raise subprocess.TimeoutExpired(argv, timeout)
+                        chunk = os.read(child.stdout.fileno(), min(65536, MAX_WORKER_OUTPUT_BYTES + 1 - len(output)))
+                        if not chunk:
+                            break
+                        output.extend(chunk)
+                        if len(output) > MAX_WORKER_OUTPUT_BYTES:
+                            raise ValueError('Product worker output exceeds limit')
+                if child.wait(timeout=max(0, end-time.monotonic())):
+                    raise subprocess.CalledProcessError(child.returncode, argv)
+                attempt, payload = json.loads(output)
+                if time.monotonic() >= end:
+                    raise subprocess.TimeoutExpired(argv, timeout)
+            finally:
+                if child.poll() is None:
+                    child.kill()
+                    child.wait()
     except subprocess.TimeoutExpired:
-        return {**failure, 'detail': 'Permanent archive wall-time budget exhausted'}, None
+        return {**failure, 'detail': 'Read wall-time budget exhausted', 'attempted': True}, None
     except (subprocess.SubprocessError, OSError, ValueError) as exc:
-        return {**failure, 'detail': f'Permanent archive worker failed: {type(exc).__name__}'}, None
-    return {**attempt, 'source': 'ecmwf_permanent_archive'}, payload
+        return {**failure, 'detail': f'Product worker failed: {type(exc).__name__}: {str(exc)[:200]}', 'attempted': True}, None
+    if source == 'ecmwf_permanent_archive':
+        attempt['source'] = source
+    return {**attempt, 'attempted': True}, payload
 
 
 def _archive_eligible(attempt):
@@ -336,7 +367,7 @@ def _archive_eligible(attempt):
         'unavailable', 'unpublished', 'empty', 'malformed')
 
 
-def collect_tracks(now, stream):
+def collect_tracks(now, stream, *, deadline=None):
     """Use the newest usable cycle for this stream, with bounded mirror/walk-back."""
     now = now.astimezone(UTC)
     base = now.replace(hour=now.hour // 6 * 6, minute=0, second=0, microsecond=0)
@@ -345,15 +376,20 @@ def collect_tracks(now, stream):
     decoded = None
     first_empty = None
     rate_limited = None
-    archive_deadline = None
+    archive_remaining = ARCHIVE_BUDGET_SECONDS
+    cutoff = None
     archive_allowed = stream == 'enfo'
     for hours_back in (0, 6, 12, 18):
         cycle = base - dt.timedelta(hours=hours_back)
         primary = []
         for origin in ORIGINS:
-            attempt, payload = _read_product(f'{origin}/{product_path(cycle, stream)}', cycle, stream)
+            remaining = 12 if deadline is None else min(12, deadline - time.monotonic())
+            attempt, payload = _bounded_product_read(f'{origin}/{product_path(cycle, stream)}', cycle, stream, remaining, source='ecmwf_open_data')
             attempts.append(attempt)
             primary.append(attempt)
+            if not attempt.get('attempted', True):
+                cutoff = attempt
+                break
             if not _archive_eligible(attempt):
                 archive_allowed = False
             if payload is not None:
@@ -370,24 +406,31 @@ def collect_tracks(now, stream):
                 # Do not extend an empty-response search past a provider limit.
                 selected = rate_limited
                 break
-        if selected is not None:
+        if selected is not None or cutoff is not None:
             break
         if archive_allowed and len(primary) == len(ORIGINS) and all(map(_archive_eligible, primary)):
-            if archive_deadline is None:
-                archive_deadline = time.monotonic() + ARCHIVE_BUDGET_SECONDS
-            remaining = archive_deadline - time.monotonic()
+            remaining = archive_remaining if deadline is None else min(archive_remaining, deadline-time.monotonic())
             if remaining > 0:
-                attempt, payload = _archive_read(cycle, remaining)
+                t0 = time.monotonic()
+                attempt, payload = _bounded_product_read(archive_product_url(cycle), cycle, stream, remaining, source='ecmwf_permanent_archive')
+                archive_remaining -= time.monotonic() - t0
                 attempts.append(attempt)
                 if payload is not None or attempt['status'] == 'decoder_unavailable':
                     selected, decoded = attempt, payload
                     break
                 if not _archive_eligible(attempt):
                     archive_allowed = False
+            elif archive_remaining > 0 and deadline is not None:
+                # The archive would otherwise be attempted; record its actual
+                # identity without opening a connection after the deadline.
+                cutoff, _ = _bounded_product_read(archive_product_url(cycle), cycle, stream, 0,
+                                                   source='ecmwf_permanent_archive')
+                attempts.append(cutoff)
+                break
     if selected is None:
         # Zero bytes are not a decoded all-clear. Prefer any validated prior
         # cycle within the original bound, while retaining empty attempts.
-        selected = first_empty
+        selected = cutoff if cutoff is not None else first_empty
     if selected is None:
         # A missing object cannot explain a different host/cycle failing to answer.
         priority = {'malformed': 2, 'unavailable': 1, 'unpublished': 0}
@@ -406,6 +449,8 @@ def collect_tracks(now, stream):
                                         'tracks': []})}}
 
 
-if __name__ == '__main__' and len(sys.argv) == 3 and sys.argv[1] == '--read-permanent-archive':
+if __name__ == '__main__' and len(sys.argv) == 5 and sys.argv[1] == '--read-product':
+    print(json.dumps(_read_product(sys.argv[2], dt.datetime.fromisoformat(sys.argv[3]).astimezone(UTC), sys.argv[4])))
+elif __name__ == '__main__' and len(sys.argv) == 3 and sys.argv[1] == '--read-permanent-archive':
     cycle = dt.datetime.fromisoformat(sys.argv[2]).astimezone(UTC)
     print(json.dumps(_read_product(archive_product_url(cycle), cycle, 'enfo')))
