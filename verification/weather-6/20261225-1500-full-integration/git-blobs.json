@@ -1,0 +1,30 @@
+[
+  {
+    "path": "scripts/ifs_cyclone.py",
+    "original": "d9ae0748df44de91f197a59f39c5c1948d8039ff",
+    "candidate": "b366604e0575c4bdafe0ce46150c09db4e4590ac",
+    "sha256": "600c32266d476b59f7d4b0d93b7c39e3961790b7f23f4eb716eaacf28189a45a",
+    "bytes": 22040
+  },
+  {
+    "path": "scripts/collect.py",
+    "original": "0a5bdad1c8127161cc5f860b0f6f3568787e3aa8",
+    "candidate": "39a4208c406ccc95d7b9cd9a9be7c3c696a6f936",
+    "sha256": "86ec4cdb2a90653e333d3a51d15e9f45c5779695eb8e6627c4f8c0459b1f4f34",
+    "bytes": 93062
+  },
+  {
+    "path": "tests/test_ifs_cyclone.py",
+    "original": "ffead4c22df72f42955b928a99e881b12d0ca9de",
+    "candidate": "3558aba99f65061918366c54c601770f405d3719",
+    "sha256": "b329f7574e01744890eeacf230be5bae02757e2e03e0eceb37892617e6f65ebb",
+    "bytes": 30533
+  },
+  {
+    "path": "tests/test_ifs_archive_fallback.py",
+    "original": "e069deb95f056edc28a5383168d7fbb6f455465e",
+    "candidate": "546382cc45fa3fb73ff5d888826cfaabf5bc3089",
+    "sha256": "5b78fd7c7852df20343758c344ce57877ffa4cdf7f64f24cc53c034ec095c4e3",
+    "bytes": 9469
+  }
+]

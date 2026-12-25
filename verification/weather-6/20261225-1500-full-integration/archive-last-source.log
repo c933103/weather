@@ -1,0 +1,17 @@
+test_access_and_rate_rejection_never_routes_to_archive (test_ifs_archive_fallback.ArchiveFallbackTests.test_access_and_rate_rejection_never_routes_to_archive) ... ok
+test_archive_cutoff_names_real_next_source_without_contact (test_ifs_archive_fallback.ArchiveFallbackTests.test_archive_cutoff_names_real_next_source_without_contact) ... ok
+test_archive_empty_does_not_become_decoded_zero_or_cause_crash (test_ifs_archive_fallback.ArchiveFallbackTests.test_archive_empty_does_not_become_decoded_zero_or_cause_crash) ... ok
+test_archive_rate_limit_disables_additional_archive_attempts (test_ifs_archive_fallback.ArchiveFallbackTests.test_archive_rate_limit_disables_additional_archive_attempts) ... ok
+test_final_primary_timeout_has_no_phantom_unattempted_source (test_ifs_archive_fallback.ArchiveFallbackTests.test_final_primary_timeout_has_no_phantom_unattempted_source) ... ok
+test_object_name_lead_and_month_rollover (test_ifs_archive_fallback.ArchiveFallbackTests.test_object_name_lead_and_month_rollover) ... ok
+test_oper_never_routes_to_ensemble_archive (test_ifs_archive_fallback.ArchiveFallbackTests.test_oper_never_routes_to_ensemble_archive) ... ok
+test_process_timeout_is_wall_time_not_socket_idle (test_ifs_archive_fallback.ArchiveFallbackTests.test_process_timeout_is_wall_time_not_socket_idle) ... ok
+test_real_worker_fixture_and_fallback_exact_cycle (test_ifs_archive_fallback.ArchiveFallbackTests.test_real_worker_fixture_and_fallback_exact_cycle) ... ok
+test_shared_archive_lane_deadline (test_ifs_archive_fallback.ArchiveFallbackTests.test_shared_archive_lane_deadline) ... ok
+test_valid_primary_is_preferred (test_ifs_archive_fallback.ArchiveFallbackTests.test_valid_primary_is_preferred) ... ok
+test_wrong_cycle_rejected (test_ifs_archive_fallback.ArchiveFallbackTests.test_wrong_cycle_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 3.628s
+
+OK

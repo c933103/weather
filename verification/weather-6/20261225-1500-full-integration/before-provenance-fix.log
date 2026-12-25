@@ -1,0 +1,25 @@
+......FF..........
+======================================================================
+FAIL: test_scheduled_entry_point_preserves_archive_provenance (test_ifs_cyclone.CollectionTests.test_scheduled_entry_point_preserves_archive_provenance)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_ifs_cyclone.py", line 366, in test_scheduled_entry_point_preserves_archive_provenance
+    self._scheduled_entry_point_to_normalized_output(True)
+  File "<candidate>/tests/test_ifs_cyclone.py", line 486, in _scheduled_entry_point_to_normalized_output
+    self.assertEqual(normalized['source'], expected_source)
+AssertionError: 'ecmwf_open_data' != None
+
+======================================================================
+FAIL: test_scheduled_entry_point_to_normalized_output (test_ifs_cyclone.CollectionTests.test_scheduled_entry_point_to_normalized_output)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_ifs_cyclone.py", line 363, in test_scheduled_entry_point_to_normalized_output
+    self._scheduled_entry_point_to_normalized_output(False)
+  File "<candidate>/tests/test_ifs_cyclone.py", line 486, in _scheduled_entry_point_to_normalized_output
+    self.assertEqual(normalized['source'], expected_source)
+AssertionError: 'ecmwf_open_data' != None
+
+----------------------------------------------------------------------
+Ran 18 tests in 30.582s
+
+FAILED (failures=2)

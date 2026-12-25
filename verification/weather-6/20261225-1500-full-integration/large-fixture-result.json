@@ -1,0 +1,22 @@
+[
+  {
+    "stream": "oper",
+    "capture_bytes": 22953,
+    "messages": 9,
+    "regional": 1,
+    "worker_json_bytes": 2728,
+    "cap": 32000000,
+    "elapsed_seconds": 0.4056370589969447,
+    "sha256": "5301f1fc9dc6de1cf9daa0b40dccdc8ba415ce7d05d6734563e9d54329d732d3"
+  },
+  {
+    "stream": "enfo",
+    "capture_bytes": 1019306,
+    "messages": 50,
+    "regional": 16,
+    "worker_json_bytes": 5630688,
+    "cap": 32000000,
+    "elapsed_seconds": 1.7505624499972328,
+    "sha256": "df057803db5a9978109ab79e96ee02d140363271c4d8ff0f555cbfd0a3e984e2"
+  }
+]

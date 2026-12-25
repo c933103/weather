@@ -1,0 +1,27 @@
+test_empty_extension_stops_on_provider_rate_limit (test_ifs_cyclone.CollectionTests.test_empty_extension_stops_on_provider_rate_limit) ... ok
+test_empty_latest_keeps_walking_to_a_valid_dated_cycle (test_ifs_cyclone.CollectionTests.test_empty_latest_keeps_walking_to_a_valid_dated_cycle) ... ok
+test_empty_without_valid_archive_remains_undecoded_and_bounded (test_ifs_cyclone.CollectionTests.test_empty_without_valid_archive_remains_undecoded_and_bounded) ... ok
+test_http_length_mismatch_detects_cleanly_truncated_archive (test_ifs_cyclone.CollectionTests.test_http_length_mismatch_detects_cleanly_truncated_archive) ... ok
+test_mirror_walkback_and_mixed_failure (test_ifs_cyclone.CollectionTests.test_mirror_walkback_and_mixed_failure) ... ok
+test_response_classification (test_ifs_cyclone.CollectionTests.test_response_classification) ... ok
+test_scheduled_entry_point_preserves_archive_provenance (test_ifs_cyclone.CollectionTests.test_scheduled_entry_point_preserves_archive_provenance) ... ok
+test_scheduled_entry_point_records_both_stalls_as_incomplete (test_ifs_cyclone.CollectionTests.test_scheduled_entry_point_records_both_stalls_as_incomplete) ... ok
+test_scheduled_entry_point_retains_ensemble_on_stalled_oper (test_ifs_cyclone.CollectionTests.test_scheduled_entry_point_retains_ensemble_on_stalled_oper) ... ok
+test_scheduled_entry_point_to_normalized_output (test_ifs_cyclone.CollectionTests.test_scheduled_entry_point_to_normalized_output) ... ok
+test_valid_archive_without_regional_tracks_ends_walkback (test_ifs_cyclone.CollectionTests.test_valid_archive_without_regional_tracks_ends_walkback) ... ok
+test_historical_genevieve_distinguishes_observation_analysis_and_control (test_ifs_cyclone.DecoderTests.test_historical_genevieve_distinguishes_observation_analysis_and_control) ... ok
+test_live_xavier_message_counts_positions_and_member_types (test_ifs_cyclone.DecoderTests.test_live_xavier_message_counts_positions_and_member_types) ... ok
+test_malformed_framing_and_semantic_headers_fail_whole_archive (test_ifs_cyclone.DecoderTests.test_malformed_framing_and_semantic_headers_fail_whole_archive) ... ok
+test_native_aifs_short_cycle_wrapper_and_long_horizon (test_ifs_cyclone.DecoderTests.test_native_aifs_short_cycle_wrapper_and_long_horizon) ... ok
+test_short_cycles_with_variable_leads_and_nominal_filenames (test_ifs_cyclone.DecoderTests.test_short_cycles_with_variable_leads_and_nominal_filenames) ... ok
+test_source_distinguishes_member_local_id_from_designation (test_ifs_cyclone.DecoderTests.test_source_distinguishes_member_local_id_from_designation) ... ok
+test_overlapping_provider_tracks_are_reported_as_records_not_storms (test_ifs_cyclone.ReportCountSemanticsTests.test_overlapping_provider_tracks_are_reported_as_records_not_storms) ... ok
+test_positive_stream_preserves_partial_and_mixed_cycle_limits (test_ifs_cyclone.ReportCountSemanticsTests.test_positive_stream_preserves_partial_and_mixed_cycle_limits) ... ok
+test_same_instant_and_two_decoded_zero_cycles_are_distinct (test_ifs_cyclone.ReportCountSemanticsTests.test_same_instant_and_two_decoded_zero_cycles_are_distinct) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 44.115s
+
+OK
+FULL COLLECTOR STALL CONTROL ('oper', 'enfo') seconds 5.961 requests 2 coverage incomplete
+FULL COLLECTOR STALL CONTROL ('oper',) seconds 11.756 requests 5 coverage incomplete
