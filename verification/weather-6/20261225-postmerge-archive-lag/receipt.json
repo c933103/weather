@@ -1,0 +1,32 @@
+{
+  "kind": "exact merged bounded public archive worker observations",
+  "archive": "archive-evidence.zip",
+  "sha256": "9fe8f2328bd9e4fa9b690f3c1d34e464aebf7852cc8f01f0653d1f748cee3cb6",
+  "bytes": 42973,
+  "parts": [
+    {
+      "path": "archive-evidence.part00",
+      "bytes": 42973,
+      "sha256": "9fe8f2328bd9e4fa9b690f3c1d34e464aebf7852cc8f01f0653d1f748cee3cb6"
+    }
+  ],
+  "members": [
+    {
+      "path": "archive-2112.json",
+      "bytes": 504,
+      "sha256": "6d0f0191853abc5bdb7d7396409daa726072b372d4377a476744b1d8271de3d0"
+    },
+    {
+      "path": "archive-2500.json",
+      "bytes": 2415478,
+      "sha256": "05588f4004e00bd39c9b226c62938621d11dd76cd94d8689cce6669c7a926c1b"
+    }
+  ],
+  "source_commit": "a19578e549dcd6d043f5e2c2b1bfba9443af598f",
+  "adapter_blob": "d9ae0748df44de91f197a59f39c5c1948d8039ff",
+  "source_run": 51742127789,
+  "source_artifact": 17831531568,
+  "source_artifact_sha256": "1147f3baf8339f92ebbdc415ecc6f91d9fb82547f094c35e6a3d7a6892f4f243",
+  "restore": "Concatenate parts in numeric order into archive-evidence.zip; verify hash and member digests. JSON contains public provider data only, not actual application or credential state.",
+  "data_attribution": "ECMWF Tropical Cyclone Track Archive (CC BY 4.0), https://doi.org/10.5281/zenodo.24303920; public archived IFS ensemble; decoded via exact Weather adapter. No observation is asserted as a distinct cyclone. Historical timeout and later successful archive response only."
+}
