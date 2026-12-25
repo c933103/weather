@@ -13,6 +13,8 @@ import io
 import json
 from pathlib import Path
 import re
+import subprocess
+import sys
 import time
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
@@ -68,6 +70,16 @@ def eligible_frames(items, cutoff: dt.datetime, max_age_minutes: int):
             if dt.timedelta(0) <= cutoff - stamp <= dt.timedelta(minutes=max_age_minutes)]
 
 class SameHostRedirect(HTTPRedirectHandler):
+    max_redirections = 2
+
+    def http_error_302(self, req, fp, code, msg, headers):
+        fp.close()
+        # Preserve urllib's hop and location handling without draining the body.
+        with io.BytesIO() as empty:
+            return super().http_error_302(req, empty, code, msg, headers)
+
+    http_error_301 = http_error_303 = http_error_307 = http_error_308 = http_error_302
+
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         old, new = urlsplit(req.full_url), urlsplit(newurl)
         if (new.scheme != 'https' or new.hostname != old.hostname or
@@ -75,7 +87,7 @@ class SameHostRedirect(HTTPRedirectHandler):
             raise RadarError('unexpected radar redirect')
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
-def fetch(url: str, limit: int, timeout: float, expected_type: str):
+def _fetch_response(url: str, limit: int, timeout: float, expected_type: str):
     parsed = urlsplit(url)
     if (parsed.scheme != 'https' or parsed.netloc not in HOSTS or
             not parsed.path.startswith(BASE_PATH)):
@@ -88,6 +100,45 @@ def fetch(url: str, limit: int, timeout: float, expected_type: str):
         if len(payload) > limit:
             raise RadarError('oversized radar response')
         return payload, {k: response.headers.get(k) for k in ('Date', 'Last-Modified', 'Content-Type')}
+
+def _fetch_worker(url, limit, timeout, expected_type):
+    try:
+        payload, headers = _fetch_response(url, int(limit), float(timeout), expected_type)
+    except HTTPError as exc:
+        exc.close()
+        print(json.dumps({'http_status': exc.code}))
+    except RadarError as exc:
+        print(json.dumps({'error': str(exc)}))
+    except OSError:
+        print(json.dumps({'error': 'radar request failed'}))
+    else:
+        sys.stdout.buffer.write(json.dumps({'headers': headers}).encode() + b'\n')
+        sys.stdout.buffer.write(payload)
+
+def fetch(url: str, limit: int, timeout: float, expected_type: str):
+    # The worker's bounded output contains only JSON metadata and the final
+    # capped response. The parent deadline also covers DNS and response headers.
+    try:
+        result = subprocess.run(
+            [sys.executable, str(Path(__file__).resolve()), '_fetch_worker',
+             url, str(limit), str(timeout), expected_type],
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+            timeout=timeout, check=True,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise TimeoutError('radar request budget exhausted') from exc
+    except subprocess.CalledProcessError as exc:
+        raise RadarError('radar download worker failed') from exc
+    metadata, separator, payload = result.stdout.partition(b'\n')
+    if not separator or len(payload) > limit:
+        raise RadarError('invalid radar download worker response')
+    info = json.loads(metadata)
+    if 'http_status' in info:
+        status = info['http_status']
+        raise HTTPError(url, status, f'HTTP {status}', {}, None)
+    if 'error' in info:
+        raise RadarError(info['error'])
+    return payload, info['headers']
 
 def verify_image(raw: bytes):
     if len(raw) > IMAGE_LIMIT:
@@ -127,6 +178,7 @@ def collect(cutoff, *, max_age_minutes=DEFAULT_MAX_AGE_MINUTES, variant='nradar'
         try:
             raw, index_headers = transport(index_url, INDEX_LIMIT, remaining(), 'application/json')
             items = eligible_frames(parse_index(raw, variant), cutoff, max_age_minutes)
+            remaining()
         except HTTPError as exc:
             attempts.append({'host':host,'stage':'index','error':f'HTTP {exc.code}'})
             if exc.code in (401,403,429):
@@ -145,6 +197,7 @@ def collect(cutoff, *, max_age_minutes=DEFAULT_MAX_AGE_MINUTES, variant='nradar'
             try:
                 image, headers = transport(image_url, IMAGE_LIMIT, remaining(), 'image/jpeg')
                 dims = verify_image(image)
+                remaining()
             except HTTPError as exc:
                 attempts.append({'host':host,'stage':'image','observation_hkt':stamp.isoformat(),'error':f'HTTP {exc.code}'})
                 if exc.code in (401,403,429):
@@ -193,4 +246,7 @@ def main():
     return 0 if image is not None else 1
 
 if __name__=='__main__':
-    raise SystemExit(main())
+    if sys.argv[1:2] == ['_fetch_worker']:
+        _fetch_worker(*sys.argv[2:])
+    else:
+        raise SystemExit(main())

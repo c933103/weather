@@ -1,14 +1,19 @@
 import datetime as dt
 import io
 import json
+import subprocess
 import unittest
 from unittest.mock import patch
 from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"scripts"))
 from urllib.error import HTTPError
+from urllib.request import HTTPRedirectHandler, Request
 from PIL import Image
-from hko_radar import HKT, RadarError, collect, eligible_frames, parse_index, verify_image
+from hko_radar import (
+    HKT, RadarError, SameHostRedirect, collect, eligible_frames, fetch,
+    parse_index, verify_image,
+)
 
 def index(*stamps,variant='nradar'):
     return json.dumps({'radar':{'range0':{'image':[f'picture[0][{i}]="rad_256_png/2d256{variant}_{s}.jpg";'
@@ -87,6 +92,62 @@ class RadarTests(unittest.TestCase):
     def test_naive_cutoff_and_bad_limit(self):
         with self.assertRaises(RadarError):collect(dt.datetime(2026,12,26,5,0))
         with self.assertRaises(RadarError):collect(self.cutoff,max_age_minutes=150)
+
+    def test_redirect_closes_original_response(self):
+        req = Request('https://www.hko.gov.hk/wxinfo/radars/index.json')
+        for status in (301, 302, 303, 307, 308):
+            response = io.BytesIO(b'redirect description')
+
+            def follow(handler, request, replacement, code, message, headers):
+                self.assertTrue(response.closed)
+                self.assertEqual(replacement.read(), b'')
+                self.assertIs(request, req)
+                self.assertEqual(code, status)
+                return 'followed'
+
+            with patch.object(HTTPRedirectHandler, 'http_error_302', follow):
+                result = getattr(SameHostRedirect(), f'http_error_{status}')(
+                    req, response, status, 'redirect', {},
+                )
+            self.assertEqual(result, 'followed')
+
+    def test_download_returns_exact_payload_and_retains_http_status(self):
+        url = 'https://www.hko.gov.hk/wxinfo/radars/image.jpg'
+        headers = {'Content-Type': 'image/jpeg'}
+        payload = json.dumps({'headers': headers}).encode() + b'\n' + self.image
+        with patch('hko_radar.subprocess.run', return_value=subprocess.CompletedProcess([], 0, payload)) as run:
+            self.assertEqual(fetch(url, 10000, 2, 'image/jpeg'), (self.image, headers))
+            self.assertEqual(run.call_args.kwargs['timeout'], 2)
+        denied = subprocess.CompletedProcess([], 0, b'{"http_status": 429}\n')
+        with patch('hko_radar.subprocess.run', return_value=denied):
+            with self.assertRaises(HTTPError) as failure:
+                fetch(url, 10000, 2, 'image/jpeg')
+        self.assertEqual(failure.exception.code, 429)
+
+    def test_worker_timeout_is_reported(self):
+        url = 'https://www.hko.gov.hk/wxinfo/radars/image.jpg'
+        with patch('hko_radar.subprocess.run', side_effect=subprocess.TimeoutExpired([], 2)):
+            with self.assertRaises(TimeoutError):
+                fetch(url, 10000, 2, 'image/jpeg')
+
+    def test_decoded_image_after_deadline_is_unavailable(self):
+        now = [0.0]
+
+        def transport(url, limit, timeout, kind):
+            if kind == 'application/json':
+                return index('202612260500'), {}
+            return self.image, {}
+
+        def decode(image):
+            result = verify_image(image)
+            now[0] = 45.1
+            return result
+
+        with patch('hko_radar.time.monotonic', side_effect=lambda: now[0]):
+            with patch('hko_radar.verify_image', side_effect=decode):
+                raw, meta = collect(self.cutoff, transport=transport)
+        self.assertIsNone(raw)
+        self.assertEqual(meta['status'], 'unavailable')
 
 if __name__=='__main__':
     unittest.main()
