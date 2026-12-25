@@ -4,6 +4,7 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import http.client
+import io
 import json
 import re
 import subprocess
@@ -285,6 +286,14 @@ class ProductResponseSizeError(ValueError):
 
 
 class ProductRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def http_error_302(self, req, fp, code, msg, headers):
+        # urllib normally drains the intermediate body before following it.
+        fp.close()
+        with io.BytesIO() as empty:
+            return super().http_error_302(req, empty, code, msg, headers)
+
+    http_error_301 = http_error_303 = http_error_307 = http_error_308 = http_error_302
+
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         if not _approved_product_url(newurl):
             raise urllib.error.URLError('redirect outside approved ECMWF HTTPS origins')

@@ -1,5 +1,6 @@
 import datetime as dt
 import http.server
+import io
 import os
 import pathlib
 import ssl
@@ -27,6 +28,23 @@ class TransportOriginTests(unittest.TestCase):
             self.assertFalse(ifs._approved_product_url(url))
         self.assertEqual(ifs._safe_source_url(ifs.ORIGINS[0] + '/x?token=example'),
                          ifs.ORIGINS[0] + '/x')
+
+    def test_redirect_closes_response_before_following(self):
+        request = urllib.request.Request(ifs.ORIGINS[0] + '/data.bufr')
+        for status in (301, 302, 303, 307, 308):
+            with self.subTest(status=status):
+                original = io.BytesIO(b'redirect description')
+
+                def follow(handler, req, replacement, code, message, headers):
+                    self.assertTrue(original.closed)
+                    self.assertEqual(replacement.read(), b'')
+                    self.assertIs(req, request)
+                    self.assertEqual(code, status)
+                    return 'followed'
+
+                with patch.object(urllib.request.HTTPRedirectHandler, 'http_error_302', follow):
+                    handle = getattr(ifs.ProductRedirectHandler(), f'http_error_{status}')
+                    self.assertEqual(handle(request, original, status, 'Redirect', {}), 'followed')
 
     def test_loopback_response_and_redirect(self):
         log = []
