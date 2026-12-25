@@ -4,15 +4,22 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import http.client
+import json
 import re
+import subprocess
+import sys
+import time
 import urllib.error
 import urllib.request
+from pathlib import Path
 
 UTC = dt.timezone.utc
 STREAMS = ('oper', 'enfo')
 SOURCE_PREFIX = 'ecmwf_opendata/cyclone_bufr_'
 ORIGINS = ('https://data.ecmwf.int/forecasts',
            'https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com')
+ARCHIVE_ORIGIN = 'https://ecmwf-static-datasets.s3.amazonaws.com/tropical-cyclone-tracks'
+ARCHIVE_BUDGET_SECONDS = 12
 MAX_BYTES = 12_000_000
 REGION = 'western_north_pacific'
 
@@ -293,6 +300,42 @@ def _read_product(url, cycle, stream, model='ifs'):
     }
 
 
+def archive_product_url(cycle):
+    """Modern ECMWF permanent IFS ensemble archive; not a separate oper source."""
+    lead = archive_hours(cycle)
+    end = cycle + dt.timedelta(hours=lead)
+    return (f'{ARCHIVE_ORIGIN}/{cycle:%Y/%m}/ecm_wf_ifs-ens_od_enfo_tf_'
+            f'{cycle:%Y%m%dT%H%M%SZ}_{end:%Y%m%dT%H%M%SZ}_{lead}h.bufr')
+
+
+def _archive_read(cycle, timeout):
+    """Isolate network and decoder so socket/drip-feed or parsing cannot overrun the budget."""
+    url = archive_product_url(cycle)
+    failure = {'url': url, 'http_status': None, 'status': 'unavailable',
+               'requested_cycle_utc': cycle.isoformat(), 'requested_model': 'ifs',
+               'fetched_at_utc': dt.datetime.now(UTC).isoformat(),
+               'source': 'ecmwf_permanent_archive'}
+    if timeout <= 0:
+        return {**failure, 'detail': 'Permanent archive wall-time budget exhausted'}, None
+    try:
+        child = subprocess.run([sys.executable, str(Path(__file__).resolve()), '--read-permanent-archive',
+                                cycle.isoformat()], capture_output=True, check=True,
+                               timeout=timeout)
+        attempt, payload = json.loads(child.stdout)
+    except subprocess.TimeoutExpired:
+        return {**failure, 'detail': 'Permanent archive wall-time budget exhausted'}, None
+    except (subprocess.SubprocessError, OSError, ValueError) as exc:
+        return {**failure, 'detail': f'Permanent archive worker failed: {type(exc).__name__}'}, None
+    return {**attempt, 'source': 'ecmwf_permanent_archive'}, payload
+
+
+def _archive_eligible(attempt):
+    """Do not switch archive channels after explicit access or rate-limit rejection."""
+    code = attempt['http_status']
+    return (code is None or code in (200, 404, 408, 500, 502, 503, 504)) and attempt['status'] in (
+        'unavailable', 'unpublished', 'empty', 'malformed')
+
+
 def collect_tracks(now, stream):
     """Use the newest usable cycle for this stream, with bounded mirror/walk-back."""
     now = now.astimezone(UTC)
@@ -302,11 +345,17 @@ def collect_tracks(now, stream):
     decoded = None
     first_empty = None
     rate_limited = None
+    archive_deadline = None
+    archive_allowed = stream == 'enfo'
     for hours_back in (0, 6, 12, 18):
         cycle = base - dt.timedelta(hours=hours_back)
+        primary = []
         for origin in ORIGINS:
             attempt, payload = _read_product(f'{origin}/{product_path(cycle, stream)}', cycle, stream)
             attempts.append(attempt)
+            primary.append(attempt)
+            if not _archive_eligible(attempt):
+                archive_allowed = False
             if payload is not None:
                 selected, decoded = attempt, payload
                 break
@@ -323,6 +372,18 @@ def collect_tracks(now, stream):
                 break
         if selected is not None:
             break
+        if archive_allowed and len(primary) == len(ORIGINS) and all(map(_archive_eligible, primary)):
+            if archive_deadline is None:
+                archive_deadline = time.monotonic() + ARCHIVE_BUDGET_SECONDS
+            remaining = archive_deadline - time.monotonic()
+            if remaining > 0:
+                attempt, payload = _archive_read(cycle, remaining)
+                attempts.append(attempt)
+                if payload is not None or attempt['status'] == 'decoder_unavailable':
+                    selected, decoded = attempt, payload
+                    break
+                if not _archive_eligible(attempt):
+                    archive_allowed = False
     if selected is None:
         # Zero bytes are not a decoded all-clear. Prefer any validated prior
         # cycle within the original bound, while retaining empty attempts.
@@ -330,7 +391,8 @@ def collect_tracks(now, stream):
     if selected is None:
         # A missing object cannot explain a different host/cycle failing to answer.
         priority = {'malformed': 2, 'unavailable': 1, 'unpublished': 0}
-        selected = max(attempts, key=lambda item: priority[item['status']])
+        selected = max((a for a in attempts if a['status'] != 'empty'),
+                       key=lambda item: priority[item['status']])
     status = selected['status']
     ok = status in ('available', 'no_regional_tracks', 'empty')
     cycle_utc = selected['requested_cycle_utc'] if decoded is not None else None
@@ -342,3 +404,8 @@ def collect_tracks(now, stream):
                          'region': REGION, 'cycle_utc': cycle_utc,
                          **(decoded or {'message_count': 0 if status == 'empty' else None,
                                         'tracks': []})}}
+
+
+if __name__ == '__main__' and len(sys.argv) == 3 and sys.argv[1] == '--read-permanent-archive':
+    cycle = dt.datetime.fromisoformat(sys.argv[2]).astimezone(UTC)
+    print(json.dumps(_read_product(archive_product_url(cycle), cycle, 'enfo')))
