@@ -5,10 +5,9 @@ import datetime as dt
 import json
 from pathlib import Path
 import re
-import urllib.request
 
 from jma_kikikuru import (BRANCH, CITY_KEYS, FILE, JST, MAP, UTC, collect_display,
-                         fresh_snapshot, parse_time, unavailable)
+                         fetch_source, fresh_snapshot, parse_time, unavailable)
 
 COMMIT = re.compile(r'[0-9a-f]{40}')
 CITY_NAMES = {'tokyo_minato': '東京港区', 'takamatsu': '高松'}
@@ -16,12 +15,7 @@ READ_ERRORS = (AttributeError, KeyError, OSError, OverflowError, TypeError, Valu
 
 
 def fetch_json(url):
-    request = urllib.request.Request(url, headers={'User-Agent': 'EastAsiaWeatherDaily/3.0'})
-    limit = 32 * 1024
-    with urllib.request.urlopen(request, timeout=4) as response:
-        data = response.read(limit + 1)
-    if len(data) > limit:
-        raise ValueError('JMA inundation sidecar is too large')
+    data, _ = fetch_source(url, 32 * 1024, 4)
     return json.loads(data)
 
 
@@ -44,6 +38,11 @@ def point_record(snapshot, key, *, route, commit=None):
         point['analysis_at_utc'] = snapshot['analysis_at_utc']
         point['collected_at_utc'] = snapshot['collected_at_utc']
         point['route'] = route
+        if snapshot.get('source_receipt_version') == 1:
+            point['source_receipt_status'] = 'recorded'
+            point['index_receipt'] = snapshot['index_receipt']
+        else:
+            point['source_receipt_status'] = 'legacy_unrecorded'
         if commit is not None:
             point['data_commit'] = commit
     return point
