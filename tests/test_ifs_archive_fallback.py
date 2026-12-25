@@ -28,7 +28,13 @@ def archive_attempt(cycle, status='unpublished', code=404):
 def selection_fixture(*, side_effect=None, return_value=None, archive_effect=None):
     # Selection rules are tested independently from subprocess mechanics.
     archive=Mock(side_effect=archive_effect)
-    kwargs={'side_effect':side_effect} if side_effect is not None else {'return_value':return_value}
+    iterator = iter(side_effect) if side_effect is not None and not callable(side_effect) else None
+    def transport(url):
+        value = side_effect(url) if callable(side_effect) else next(iterator) if iterator is not None else return_value
+        if isinstance(value, BaseException):
+            raise value
+        return (*value, url)
+    kwargs = {'side_effect': transport}
     def read(url,cycle,stream,timeout,*,source):
         attempt,payload=archive(cycle,timeout) if source=='ecmwf_permanent_archive' else m._read_product(url,cycle,stream)
         return {**attempt,'attempted':True},payload
@@ -61,15 +67,16 @@ class ArchiveFallbackTests(unittest.TestCase):
                 "import io, os, pathlib, urllib.request, urllib.error\n"
                 "class Response(io.BytesIO):\n"
                 "    status = 200\n"
-                "    def __init__(self, body):\n"
+                "    def __init__(self, body, url):\n"
                 "        super().__init__(body)\n"
-                "        self.headers = {'Content-Length': str(len(body))}\n"
+                "        self.headers = {'Content-Length': str(len(body))};self.url=url\n"
+                "    def geturl(self): return self.url\n"
                 "def fetch(req, *a, **kw):\n"
                 "    if req.full_url != os.environ['FIXED_ARCHIVE_URL']:\n"
                 "        assert 'data.ecmwf.int/forecasts' in req.full_url or 'ecmwf-forecasts.s3.eu-central-1.amazonaws.com' in req.full_url, req.full_url\n"
                 "        raise urllib.error.HTTPError(req.full_url,404,'offline primary',{},None)\n"
-                "    return Response(pathlib.Path(os.environ['ARCHIVE_FIXTURE']).read_bytes())\n"
-                "urllib.request.urlopen = fetch\n")
+                "    return Response(pathlib.Path(os.environ['ARCHIVE_FIXTURE']).read_bytes(),req.full_url)\n"
+                "urllib.request.OpenerDirector.open = lambda self,req,*a,**kw: fetch(req,*a,**kw)\n")
             with (patch.dict(os.environ, {
                       'PYTHONPATH': str(p) + os.pathsep + os.environ.get('PYTHONPATH', ''),
                       'ARCHIVE_FIXTURE': str(FIXTURE.resolve()),
@@ -84,7 +91,7 @@ class ArchiveFallbackTests(unittest.TestCase):
 
     def test_wrong_cycle_rejected(self):
         later = CYCLE + dt.timedelta(hours=6)
-        with patch.object(m, '_fetch', return_value=(200, BODY)):
+        with patch.object(m, '_fetch', return_value=(200, BODY, m.archive_product_url(later))):
             result, payload = m._read_product(m.archive_product_url(later), later, 'enfo')
         self.assertIsNone(payload)
         self.assertEqual(result['status'], 'malformed')
