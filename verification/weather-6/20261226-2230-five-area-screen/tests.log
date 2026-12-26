@@ -1,0 +1,22 @@
+test_nan_not_valid (test_region_screen.CoverageRegression.test_nan_not_valid) ... ok
+test_stale_tracks_unavailable_not_used (test_region_screen.CoverageRegression.test_stale_tracks_unavailable_not_used) ... ok
+test_belt_west (test_region_screen.Regression.test_belt_west) ... ok
+test_between_native_samples (test_region_screen.Regression.test_between_native_samples) ... ok
+test_gap_breaks (test_region_screen.Regression.test_gap_breaks) ... ok
+test_longitude_wrap (test_region_screen.Regression.test_longitude_wrap) ... ok
+test_missing_breaks (test_region_screen.Regression.test_missing_breaks) ... ok
+test_missing_stream_not_safe (test_region_screen.Regression.test_missing_stream_not_safe) ... ok
+test_offshore_locations (test_region_screen.Regression.test_offshore_locations) ... ok
+test_parallel_edge (test_region_screen.Regression.test_parallel_edge) ... ok
+test_spherical_meridian (test_region_screen.Regression.test_spherical_meridian) ... ok
+test_union_not_bbox (test_region_screen.Regression.test_union_not_bbox) ... ok
+test_unique_member_across_ids (test_region_screen.Regression.test_unique_member_across_ids) ... ok
+test_actual_report (test_render_path.Renderer.test_actual_report) ... ok
+test_offshore_island_stock_false_negative (test_render_path.Renderer.test_offshore_island_stock_false_negative) ... ok
+test_ogasawara_absent_stock (test_render_path.Renderer.test_ogasawara_absent_stock) ... ok
+test_western_belt_stock_false_negative (test_render_path.Renderer.test_western_belt_stock_false_negative) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 1.965s
+
+OK

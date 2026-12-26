@@ -1,0 +1,121 @@
+--- a/scripts/render_tables.py
++++ b/scripts/render_tables.py
+@@ -1008,78 +1008,54 @@
+     return None
+ 
+ 
+-# Representative locations for the daily model-centre screen, not coastlines,
+-# area-wide contours or thresholds for issuing alerts.
+-_IFS_WATCH_POINTS = {
+-    '香港': ((22.3, 114.2),),
+-    '台湾': ((22.7, 120.3), (23.8, 121.0), (25.1, 121.6)),
+-    'ルソン海峡': ((21.3, 120.9),),
+-    '東海道太平洋側': ((34.6, 136.8), (34.7, 137.7), (34.9, 138.4),
+-                       (35.2, 139.5), (34.9, 140.0)),
++# Provisional broad screening envelopes, not official warning geographies.
++# All five daily monitoring regions are covered; other regional guidance and
++# the independent WNP watch are not altered.
++_IFS_REGION_LABELS = {
++    'prd': '香港・珠江デルタと沿岸',
++    'taiwan': '台湾全域・離島・周辺海域',
++    'luzon': 'ルソン海峡・両側海域',
++    'belt': '太平洋ベルト全域・沿岸',
++    'ogasawara': '小笠原・火山列島（硫黄島含む）',
+ }
+ 
+ 
+ def _ifs_regional_rows(cw, as_of):
+-    """Nearest actual forecast sample, separately for each IFS stream.
+-
+-    No interpolation across missing points, implicit ensemble probabilities,
+-    storm-name matching, or extrapolation into an impact assessment.
+-    """
++    from cyclone_region_screen import screen
+     sources = (cw or {}).get('ifs_cyclone_tracks') or {}
+-    near = {}
+-    latest = {}
+-    for stream in ('oper', 'enfo'):
+-        source = sources.get(stream) or {}
+-        if source.get('status') != 'available':
+-            continue
+-        nearest = {}
+-        for storm in source.get('tracks') or []:
+-            for member in storm['members']:
+-                for point in member['points']:
+-                    when = _parse_iso(point['valid_at_utc'])
+-                    lat, lon = point['latitude'], point['longitude']
+-                    if (point['lead_hours'] <= 0 or when is None or when < as_of
+-                            or lat is None or lon is None):
+-                        continue
+-                    latest[stream] = max(latest.get(stream, when), when)
+-                    for label, refs in _IFS_WATCH_POINTS.items():
+-                        distance = min(_haversine_km(lat, lon, a, b) for a, b in refs)
+-                        candidate = (distance, when, storm['storm_id'], member['member_number'])
+-                        if label not in nearest or candidate < nearest[label]:
+-                            nearest[label] = candidate
+-        near[stream] = nearest
+     if not sources:
+         return []
++    result = screen(sources, as_of)
+     rows = []
+-    for label in _IFS_WATCH_POINTS:
+-        values = []
+-        hits = []
++    for key, label in _IFS_REGION_LABELS.items():
++        values, hits = [], []
+         for stream in ('oper', 'enfo'):
+-            point = near.get(stream, {}).get(label)
++            rec = result.get(stream) or {}
++            region = (rec.get('regions') or {}).get(key) or {}
++            point = region.get('nearest')
++            status = rec.get('status')
+             if point is None:
+-                status = (sources.get(stream) or {}).get('status')
+                 detail = {'no_regional_tracks': '対象海域の抽出進路なし',
+                           'available': '基準時刻以降の有効な予報点なし'}.get(
+                               status, _BUFR_STATUS_LABELS.get(status, '取得状況不明'))
+                 values.append(f'{stream}：{detail}')
+                 continue
+-            distance, when, storm_id, member = point
+-            if distance <= 300:
++            if point['km'] <= 300:
+                 hits.append(stream)
+-            # Resolve the provider semantics for both current and already
+-            # published bundles, without changing any sample/threshold.
+-            scope = track_identifier_scope(storm_id)
+-            local_id = scope == 'forecast-member'
+-            id_text = {'forecast-member': '（モデル内符号）',
+-                       'unknown': '（識別範囲不明）'}.get(scope, '')
+-            member_text = f'・メンバー{member}' if stream == 'enfo' or local_id else ''
+-            values.append(f'{stream} {storm_id}{id_text}{member_text} 約{_round10(distance)}km'
+-                          f'・{when.astimezone(_JST):%m/%d %H:%M}JST'
+-                          f'（系統の最終点 {latest[stream].astimezone(_JST):%m/%d %H:%M}JST）')
++            sid, member = point['storm_id'], point['member']
++            local = track_identifier_scope(sid) == 'forecast-member'
++            id_text = '（モデル内符号）' if local else ''
++            member_text = f'・メンバー{member}' if stream == 'enfo' or local else ''
++            stamp = _parse_iso(point['time_utc']).astimezone(_JST)
++            kind = '1時間線形補間' if point['kind'] == 'interpolated' else '実予報点'
++            values.append(f'{stream} {sid}{id_text}{member_text} 約{_round10(point["km"])}km'
++                          f'・{stamp:%m/%d %H:%M}JST（{kind}）')
++        has_points = any((r.get('regions') or {}).get(key, {}).get('nearest')
++                         for r in result.values())
+         if hits:
+-            analysis = f'{"・".join(hits)}の予報点が代表地点の300km以内'
+-        elif any(label in v for v in near.values()):
+-            analysis = '確認できた予報点に300km以内の中心なし'
++            analysis = '概略範囲300km以内の中心候補あり（' + '・'.join(hits) + '）'
++        elif has_points:
++            analysis = '確認できた予報点・補間点に概略範囲300km以内の中心なし'
+         else:
+             analysis = '中心の接近は判定できず'
+         rows.append(f'| IFS中心・{label} | {analysis} | {"｜".join(values)} |')
+@@ -1243,6 +1219,6 @@
+           f"| ECMWF検証 | {_ecmwf_analysis(cw)} | {_ecmwf_values(cw)} |"]
+     if track_rows:
+         t4.extend(track_rows)
+-        t4.append('| IFS中心・判定範囲 | 予報中心と代表地点の距離のみ。'
+-                  '陸上の影響・警報・発生確率の判定ではない。モデル内では同じ符号でも同一の擾乱とは限らない | 未取得の予報は対象外 |')
++        t4.append('| IFS中心・判定範囲 | 予報中心と暫定的な概略範囲の距離のみ。'
++                  '正式な地域境界ではない。34kt風域・降雨・海象・発生確率は未評価。モデル内では同じ符号でも同一の擾乱とは限らない | 未取得の予報は対象外 |')
+     return table3, '\n'.join(t4) + '\n'
