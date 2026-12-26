@@ -203,9 +203,14 @@ def retry_delay(value, now):
 
 
 def get(url, *, is_cap=False, high_water=False, socket_timeout=10, max_backoff=60,
-        max_bytes=MAX_BYTES, deadline=None):
+        max_bytes=MAX_BYTES, deadline=None, cwa=False):
     feeds = {ACTIVE, HIGH_WATER_ARCHIVE} if high_water else {ACTIVE, ARCHIVE, TAIPEI}
-    if (is_cap and not cap_url(url, high_water=high_water)) or (not is_cap and url not in feeds):
+    if cwa:
+        from ncdr_cwa_relay import cap_url as cwa_cap_url
+        permitted = is_cap and cwa_cap_url(url)
+    else:
+        permitted = cap_url(url, high_water=high_water) if is_cap else url in feeds
+    if not permitted:
         raise ValueError("unexpected source URL")
     limit = min(max_bytes, MAX_BYTES)
     if limit <= 0:

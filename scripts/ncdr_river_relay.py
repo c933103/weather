@@ -8,6 +8,8 @@ from xml.etree.ElementTree import ParseError
 from qualify_ncdr_wra import (ACTIVE, clock, get, parse_atom, parse_cap,
                              taipei_as_of, taipei_flood_assessment)
 
+from ncdr_cwa_relay import SOURCE_KEY as CWA_KEY, MAX_CAPS as MAX_CWA_CAPS, index as cwa_index, parse_cap as parse_cwa_cap
+
 SOURCE_KEY = "ncdr/wra_river_active_relay"
 DISTRICT_KEY = "ncdr/wra_inundation_active_relay"
 # #23: change only after a same-window live Taipei WRA dashboard / active
@@ -27,7 +29,7 @@ FAILURES = INVALID + (OSError, HTTPException, RuntimeError)
 
 
 def _reject(out, key, exc):
-    product = "RIVER" if key == SOURCE_KEY else "DISTRICT"
+    product = "RIVER" if key == SOURCE_KEY else "CWA" if key == CWA_KEY else "DISTRICT"
     out.update(ok=False, response=None,
                error={"code": f"NCDR_{product}_NOT_QUALIFIED", "message": str(exc)[:300]})
 
@@ -50,14 +52,16 @@ def _index(feed, fetched, key):
     return seen
 
 
-def _fetch_cap(url, high, deadline):
+def _fetch_cap(url, high, deadline, cwa=False):
     if monotonic() >= deadline:
         raise TimeoutError("CAP deadline exceeded")
     data, info = get(url, high_water=high, is_cap=True, socket_timeout=8, max_backoff=10,
-                     max_bytes=MAX_CAP_SIZE, deadline=deadline)
+                     max_bytes=MAX_CAP_SIZE, deadline=deadline, **({"cwa": True} if cwa else {}))
     if len(data) > MAX_CAP_SIZE:
         raise ValueError("CAP payload too large")
-    if not high:
+    if cwa:
+        parse_cwa_cap(data, url)
+    elif not high:
         parse_cap(data, url, high_water=False)
     if monotonic() >= deadline:
         raise TimeoutError("CAP deadline exceeded")
@@ -92,8 +96,12 @@ def _collect(keys):
     plans = {}
     for key, out in results.items():
         try:
-            index = _index(feed, fetched, key)
-            urls = tuple(index["wra_urls"].values())
+            if key == CWA_KEY:
+                _, candidate_urls = cwa_index(feed, fetched)
+                urls = tuple(sorted(candidate_urls))
+            else:
+                index = _index(feed, fetched, key)
+                urls = tuple(index["wra_urls"].values())
             if urls:
                 plans[key] = urls
             else:
@@ -109,9 +117,13 @@ def _collect(keys):
     try:
         for key, urls in plans.items():
             try:
-                pool = ThreadPoolExecutor(max_workers=CAP_WORKERS // len(plans))
+                # CWA has a separate bounded pool so a warning product cannot
+                # consume the WRA lanes' existing worker allocation.
+                wra_plans = sum(k != CWA_KEY for k in plans)
+                workers = min(len(urls), MAX_CWA_CAPS) if key == CWA_KEY else max(1, CAP_WORKERS // wra_plans)
+                pool = ThreadPoolExecutor(max_workers=workers)
                 pools.append(pool)
-                jobs[key] = {url: pool.submit(_fetch_cap, url, key == SOURCE_KEY, deadline)
+                jobs[key] = {url: pool.submit(_fetch_cap, url, key == SOURCE_KEY, deadline, *([True] if key == CWA_KEY else []))
                              for url in urls}
             except (RuntimeError, OSError) as exc:
                 _reject(results[key], key, exc)
@@ -119,12 +131,29 @@ def _collect(keys):
                        timeout=max(0, deadline - monotonic()))
         for key, group in jobs.items():
             out = results[key]
+            if key == CWA_KEY:
+                # A cap error quarantines its product, not all CWA products.
+                # Never classify a skipped cancellation as an absence.
+                pairs, errors = {}, {}
+                for url, future in group.items():
+                    if future not in done:
+                        errors[url] = "CAP deadline exceeded"
+                    else:
+                        try:
+                            pairs[url] = future.result()
+                        except Exception as exc:
+                            errors[url] = type(exc).__name__
+                out.update(ok=True, response={"feed_xml": text,
+                           "caps": {u:p[0] for u,p in pairs.items()},
+                           "cap_fetched_utc": {u:p[1] for u,p in pairs.items()},
+                           "cap_errors": errors})
+                continue
             try:
                 if not done.issuperset(group.values()):
                     raise TimeoutError("CAP deadline exceeded")
                 pairs = {url: future.result() for url, future in group.items()}
                 response = {"feed_xml": text, "caps": {u: p[0] for u, p in pairs.items()}}
-                if key == DISTRICT_KEY:
+                if key in (DISTRICT_KEY, CWA_KEY):
                     response["cap_fetched_utc"] = {u: p[1] for u, p in pairs.items()}
                 out.update(ok=True, response=response)
             except FAILURES as exc:
@@ -147,6 +176,11 @@ def collect_wra_relays():
     if not DISTRICT_QUALIFIED:
         return {SOURCE_KEY: collect_wra_river_relay()}
     return _collect((SOURCE_KEY, DISTRICT_KEY))
+
+
+def collect_warning_relays():
+    keys = (SOURCE_KEY, DISTRICT_KEY, CWA_KEY) if DISTRICT_QUALIFIED else (SOURCE_KEY, CWA_KEY)
+    return _collect(keys)
 
 
 def _sample(source, key, as_of, collection_as_of):
