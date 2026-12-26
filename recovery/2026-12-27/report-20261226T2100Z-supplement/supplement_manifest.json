@@ -1,0 +1,22 @@
+{
+  "schema": "east_asia_weather_report_supplement_manifest_v1",
+  "target_date_jst": "2026-12-27",
+  "window_start_utc": "2026-12-26T21:00:00Z",
+  "window_end_utc": "2026-12-27T21:00:00Z",
+  "execution": "report agent independent public-source checks and retained artifact corroboration",
+  "base_recovery_commit": "13c181d3018e66a10694d84bd5d02e5b028d437e",
+  "files": {
+    "public_checks.json": {
+      "bytes": 4006,
+      "sha256": "79882c6e3f85a81a73a32f887e6b864e9321ae398b39e9bb5a543fc112a44d2a"
+    }
+  },
+  "publication_scope": "supplement only, no changes to latest or wnp-watch",
+  "missing": [
+    "Current CWA district CAP and WRA not qualified",
+    "Kikikuru current-day tile unavailable",
+    "Raw recovery archive concatenation verified but inner files not expanded",
+    "HKO extended probability images not retrieved",
+    "Regional wind footprints, rainfall and marine impacts not qualified"
+  ]
+}

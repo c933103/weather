@@ -1,0 +1,133 @@
+{
+  "schema": "east_asia_report_supplement_v1",
+  "edition": "2026-12-27",
+  "window_start_utc": "2026-12-26T21:00:00Z",
+  "window_end_utc": "2026-12-27T21:00:00Z",
+  "collection_context": "06:00 JST report run; exact web retrieval timestamps not exposed; radar retrieval independently recorded",
+  "parent_recovery_commit": "13c181d3018e66a10694d84bd5d02e5b028d437e",
+  "hko_warning_summary": {
+    "url": "https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=warnsum&lang=en",
+    "records": [
+      {
+        "code": "WFROST",
+        "action": "ISSUE",
+        "issue": "2026-12-26T16:30:00+08:00",
+        "update": "2026-12-26T16:30:00+08:00"
+      },
+      {
+        "code": "WCOLD",
+        "action": "REISSUE",
+        "issue": "2026-12-25T16:20:00+08:00",
+        "update": "2026-12-27T03:50:00+08:00"
+      },
+      {
+        "code": "WMSGNL",
+        "action": "CANCEL",
+        "issue": "2026-12-25T10:00:00+08:00",
+        "update": "2026-12-27T03:45:00+08:00"
+      },
+      {
+        "code": "WFIRER",
+        "action": "ISSUE",
+        "issue": "2026-12-26T06:00:00+08:00",
+        "update": "2026-12-26T06:00:00+08:00"
+      }
+    ]
+  },
+  "radar": {
+    "url": "https://www.hko.gov.hk/wxinfo/radars/rad_256_png/2d256nradar_202612270454.jpg",
+    "observed_hkt": "2026-12-27T04:54:00+08:00",
+    "retrieved_utc": "2026-12-26T21:00:07.015793+00:00",
+    "bytes": 80816,
+    "sha256": "f8f66d597545ffb83a49cabc9a9a71d7e8faf3f04a3d3c38611224683660649b",
+    "public_image": false
+  },
+  "tamsui": {
+    "url": "https://www.cwa.gov.tw/V8/C/M/Fishery/tide_30day_MOD/T500010.html",
+    "previous_artifact_id": 17880396424,
+    "archive_sha256": "7d1001d572a2ace25acb811eb33e9e4fa02daf0afbd95c04367a48295aed6560",
+    "original_source_fetched_utc": "2026-12-25T23:55:13.989180+00:00",
+    "original_source_sha256": "970368ee9de24d990414ce519894eeff7d2a746a7ea2a00987b35f49b94b4dcc",
+    "columns": [
+      "time_hkt",
+      "kind",
+      "TWVD_cm",
+      "local_MSL_cm",
+      "chart_datum_cm"
+    ],
+    "rows": [
+      [
+        "2026-12-27T06:46:00+08:00",
+        "low",
+        -186,
+        -178,
+        5
+      ],
+      [
+        "2026-12-27T13:18:00+08:00",
+        "high",
+        145,
+        153,
+        336
+      ],
+      [
+        "2026-12-27T19:26:00+08:00",
+        "low",
+        -93,
+        -85,
+        98
+      ],
+      [
+        "2026-12-28T01:09:00+08:00",
+        "high",
+        118,
+        126,
+        310
+      ]
+    ],
+    "current_update_unverified": true,
+    "method": "official web table corroborated against previous production archive; manual extraction"
+  },
+  "jma": {
+    "minato": {
+      "issued_jst": "2026-12-27T04:40:00+09:00",
+      "warnings": [],
+      "source": "https://www.data.jma.go.jp/multi/warn/warn_detail.html?code=130010&lang=jp"
+    },
+    "takamatsu": {
+      "issued_jst": "2026-12-27T04:58:00+09:00",
+      "warnings": [
+        "heavy snow",
+        "snowstorm",
+        "thunder",
+        "high waves"
+      ],
+      "source": "https://98tenki.sub.jp/_jma/yss2/yss2_tkeiho.cgi?kansyo=JPMT&url=VPWW53_JPMT_20261227045856.xml&view=1",
+      "source_type": "JMA XML reproduction"
+    }
+  },
+  "jtwc": {
+    "url": "https://www.metoc.navy.mil/jtwc/products/abpwweb.txt",
+    "issued_utc": "2026-12-26T06:00:00Z",
+    "valid_until_utc": "2026-12-27T06:00:00Z",
+    "wnp_tc": [],
+    "wnp_disturbance": [],
+    "wnp_subtropical": []
+  },
+  "swpc": {
+    "url": "https://services.swpc.noaa.gov/text/3-day-forecast.txt",
+    "issued_utc": "2026-12-26T12:30:00Z",
+    "maximum_kp_dec27": 3.67,
+    "R1_R2_pct": 5,
+    "R3_plus_pct": 1,
+    "S1_plus_pct": 1,
+    "G1_plus_expected": false
+  },
+  "limitations": [
+    "Current CWA district CAP and WRA not qualified",
+    "Kikikuru current-day tile unavailable",
+    "Raw recovery archive concatenation verified but inner files not expanded",
+    "HKO extended probability images not retrieved",
+    "Regional wind footprints, rainfall and marine impacts not qualified"
+  ]
+}
