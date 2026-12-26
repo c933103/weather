@@ -3,12 +3,14 @@
 import argparse
 import datetime as dt
 from io import BytesIO
+import hashlib
 import json
 import math
 from pathlib import Path
 import re
 import urllib.error
 import urllib.request
+from urllib.parse import urlsplit, urlunsplit
 
 from collect import CITIES, JST, UTC, parse_time
 
@@ -30,18 +32,74 @@ CATEGORIES = {
 }
 
 
-def download(url):
+def source_identity(url):
+    """Keep source identity independent of transient query parameters."""
+    try:
+        parts = urlsplit(url)
+        if (parts.scheme != 'https' or not parts.hostname or parts.username is not None
+                or parts.password is not None or parts.fragment):
+            return None
+        return urlunsplit((parts.scheme, parts.netloc, parts.path, '', ''))
+    except (ValueError, TypeError):
+        return None
+
+
+class SourceRedirect(urllib.request.HTTPRedirectHandler):
+    max_redirections = 2
+
+    def http_error_302(self, req, fp, code, msg, headers):
+        fp.close()
+        with BytesIO() as empty:
+            return super().http_error_302(req, empty, code, msg, headers)
+
+    http_error_301 = http_error_303 = http_error_307 = http_error_308 = http_error_302
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        expected = source_identity(req.full_url)
+        if not expected or source_identity(newurl) != expected:
+            raise ValueError('unexpected source redirect')
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def fetch_source(url, limit, timeout):
+    identity = source_identity(url)
+    if not identity:
+        raise ValueError('expected an HTTPS source URL')
     req = urllib.request.Request(url, headers={'User-Agent': 'EastAsiaWeatherDaily/3.0'})
+    with urllib.request.build_opener(SourceRedirect()).open(req, timeout=timeout) as response:
+        final = source_identity(response.geturl())
+        if final != identity:
+            raise ValueError('source response identity differs from requested resource')
+        if response.status != 200:
+            raise ValueError('unexpected source response status')
+        data = response.read(limit + 1)
+        if len(data) > limit:
+            raise ValueError('source response is too large')
+        size = response.headers.get('Content-Length')
+        if size is not None and (not size.isascii() or not size.isdecimal() or int(size) != len(data)):
+            raise ValueError('source response size differs from Content-Length')
+        return data, {'final_url': final, 'sha256': hashlib.sha256(data).hexdigest()}
+
+
+def download(url):
     for attempt in range(2):
         try:
-            with urllib.request.urlopen(req, timeout=10) as response:
-                return response.read(262_145)
+            return fetch_source(url, 262_144, 10)
         except urllib.error.HTTPError as exc:
+            exc.close()
             if attempt or exc.code < 500:
                 raise
         except OSError:
             if attempt:
                 raise
+
+
+def unpack_fetch(response):
+    # Legacy injected byte fixtures remain valid; production download carries
+    # a receipt and new records are validated without changing historic data.
+    if isinstance(response, tuple):
+        return response
+    return response, None
 
 
 def tile_location(latitude, longitude):
@@ -101,17 +159,24 @@ def collect_display(at, fetch=download, *, cities=CITY_KEYS):
         'cities': {},
     }
     try:
-        analysis, stamp, member = latest_frame(json.loads(fetch(INDEX)), at)
+        index_data, index_receipt = unpack_fetch(fetch(INDEX))
+        analysis, stamp, member = latest_frame(json.loads(index_data), at)
     except (AttributeError, OSError, TypeError, ValueError) as exc:
         record['cities'] = {key: unavailable(str(exc)) for key in cities}
         return record
     record['analysis_at_utc'] = analysis.isoformat()
+    if index_receipt is not None:
+        record['source_receipt_version'] = 1
+        record['index_receipt'] = index_receipt
     for key in cities:
         _, lat, lon, _ = CITIES[key]
         x, y, pixel = tile_location(lat, lon)
         url = f'{ROOT}/{stamp}/{member}/{stamp}/surf/inund/{ZOOM}/{x}/{y}.png'
         try:
-            city = tile_display(fetch(url), pixel)
+            tile_data, receipt = unpack_fetch(fetch(url))
+            city = tile_display(tile_data, pixel)
+            if receipt is not None:
+                city['tile_receipt'] = receipt
         except (OSError, ValueError) as exc:
             city = unavailable(str(exc))
         record['cities'][key] = dict(city, coordinates=[lat, lon], tile_url=url)
@@ -131,9 +196,20 @@ def point_matches_analysis(city, key, analysis):
                              re.escape(suffix), url))
 
 
+def matching_receipt(receipt, expected):
+    identity = source_identity(expected)
+    return (identity is not None and isinstance(receipt, dict)
+            and receipt.get('final_url') == identity
+            and isinstance(receipt.get('sha256'), str)
+            and bool(re.fullmatch(r'[0-9a-f]{64}', receipt['sha256'])))
+
+
 def fresh_snapshot(record, day, at):
     if record.get('schema') != SCHEMA or record.get('target_date_jst') != day:
         raise ValueError('wrong JMA inundation snapshot')
+    version = record.get('source_receipt_version')
+    if version is not None and (type(version) is not int or version != 1 or not matching_receipt(record.get('index_receipt'), INDEX)):
+        raise ValueError('invalid JMA index source receipt')
     cities = record['cities']
     if not isinstance(cities, dict):
         raise ValueError('invalid JMA inundation points')
@@ -159,7 +235,8 @@ def fresh_snapshot(record, day, at):
     if 'analysis_at_utc' in record:
         checked = {
             key: (city if city['status'] == 'unavailable' or
-                  point_matches_analysis(city, key, analysis)
+                  (point_matches_analysis(city, key, analysis) and
+                   (version is None or matching_receipt(city.get('tile_receipt'), city.get('tile_url'))))
                   else unavailable('JMA point or tile does not match its analysis'))
             for key, city in checked.items()
         }
