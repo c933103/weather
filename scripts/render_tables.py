@@ -230,6 +230,38 @@ def _district_notice(warning):
         return None
 
 
+def _cwa_cap_notice(warning):
+    """Display qualified public CWA CAP district notice with provenance.
+    Retained unqualified or forged-source data cannot enter this branch.
+    """
+    from zoneinfo import ZoneInfo
+    from ncdr_cwa_relay import cap_url, PRODUCTS, SOURCE_KEY
+    from qualify_ncdr_wra import TAIPEI_DISTRICT_CODES, clock
+    try:
+        url=warning["source_url"]
+        m=cap_url(url)
+        if not m or warning["source"] != SOURCE_KEY:
+            return None
+        event,title,levels=PRODUCTS[(m[2],m[3])]
+        level=warning["level"]
+        names=warning["affected_subareas"]
+        codes=warning["district_codes"]
+        if (warning["event"] != event or levels.get(level)!=warning["color"] or
+                not names or len(names)!=len(codes) or len(set(names))!=len(names)
+                or any(TAIPEI_DISTRICT_CODES.get(n)!=c for n,c in zip(names,codes))):
+            return None
+        start,end,review=(clock(warning[k]) for k in ("effective_utc","valid_to_utc","valid_at_utc"))
+        if not start<=review<end:
+            return None
+        title=title or ("大雨特報" if level=="大雨" else "豪雨特報")
+        zone=ZoneInfo("Asia/Taipei")
+        start,end=start.astimezone(zone),end.astimezone(zone)
+        return (f"公式{title}：{level}（対象：{'、'.join(names)}、"
+                f"[CWA CAP・NCDR中継]({url})、台北時間 {start:%m/%d %H:%M}～{end:%m/%d %H:%M}）")
+    except (AttributeError, KeyError, TypeError, ValueError, OverflowError):
+        return None
+
+
 def _tokki_floor(c, digest, official=None):
     """The mechanical 特記 floor: digest hazard flags + visibility + snow.
 
@@ -258,7 +290,13 @@ def _tokki_floor(c, digest, official=None):
     # GitHub-normalized official notices are already municipality-scoped.
     # Raw prefectural XML/KML is never interpreted directly in this renderer.
     if isinstance(official, dict):
+        from ncdr_cwa_relay import SOURCE_KEY as CWA_CAP_KEY
         for item in official.get('active') or []:
+            if item.get("source") == CWA_CAP_KEY:
+                notice = _cwa_cap_notice(item)
+                if notice:
+                    tokens.append(notice)
+                continue
             title = item.get('name')
             if title:
                 text = '公式' + str(title).replace('|', '／')[:30]

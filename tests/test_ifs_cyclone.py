@@ -408,6 +408,7 @@ class CollectionTests(unittest.TestCase):
                   patch('urllib.request.urlopen',
                         side_effect=AssertionError('collector fixture attempted live HTTP')) as network,
                   patch('collect.request', side_effect=offline_source),
+                  patch('ncdr_river_relay.get', side_effect=ConnectionResetError('offline relay fixture')),
                   patch('official_outlook.collect_hko_graphic', return_value={
                       'ok': False, 'http_status': None, 'response': None,
                       'error': {'code': 'OFFLINE_FIXTURE_NO_HKO_GRAPHIC'},

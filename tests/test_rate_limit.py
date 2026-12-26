@@ -135,7 +135,7 @@ class RetryAfterTests(unittest.TestCase):
         with (tempfile.TemporaryDirectory() as root,
               patch('urllib.request.urlopen', side_effect=fetch),
               patch('coastal.collect_coastal', return_value={}),
-              patch('ncdr_river_relay.collect_wra_river_relay', return_value={'http_status': 404, 'ok': False}),
+              patch('ncdr_river_relay.get', side_effect=ConnectionResetError('offline relay fixture')),
               patch('collect.collect_tracks', return_value={'ok': False, 'status': 'fixture'}),
               patch('collect.jtwc_system_ids', return_value=['31W']),
               patch('collect.parse_warning_track', return_value=track),
@@ -200,8 +200,8 @@ class RetryAfterTests(unittest.TestCase):
                 with (tempfile.TemporaryDirectory() as root,
                       patch('urllib.request.urlopen', side_effect=fetch),
                       patch('coastal.collect_coastal', return_value={}),
-                      patch('ncdr_river_relay.collect_wra_river_relay',
-                            return_value={'http_status': 404, 'ok': False}),
+                      patch('ncdr_river_relay.get',
+                            side_effect=ConnectionResetError('offline relay fixture')),
                       patch('collect.collect_tracks',
                             return_value={'ok': False, 'status': 'fixture'}),
                       patch('collect.FORECAST_RETRY_COOLDOWN', (0, 0)),
@@ -271,7 +271,7 @@ class RetryAfterTests(unittest.TestCase):
               patch('collect.build_jobs', return_value=jobs),
               patch('urllib.request.urlopen', side_effect=fetch),
               patch('coastal.collect_coastal', return_value={}),
-              patch('ncdr_river_relay.collect_wra_river_relay', return_value={'http_status': 404, 'ok': False}),
+              patch('ncdr_river_relay.get', side_effect=ConnectionResetError('offline relay fixture')),
               patch('collect.collect_tracks', return_value={'ok': False, 'status': 'fixture'}),
               contextlib.redirect_stdout(io.StringIO())):
             result = collect(day, Path(root))

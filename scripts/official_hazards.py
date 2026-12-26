@@ -585,6 +585,75 @@ def parse_hko_warnings(summary, detail, as_of):
     return out
 
 
+def _merge_cwa_cap_taipei(primary, cap, now):
+    """Prefer exact district CAP for matching event windows, not duplicate
+    city-level summaries. Do not let a clearly newer conflicting positive
+    become an obsolete district assertion. An unmatched absence is not a
+    cancellation. Keep source records separately in the regional summary.
+    """
+    def event(item):
+        name = (item.get("name") or "").replace(" ", "").removesuffix("特報")
+        if name in ("大雨", "豪雨", "大豪雨", "超大豪雨"):
+            return "rainfall"
+        if name in ("陸上強風", "強風"):
+            return "strongWind"
+        return None
+    def normal_district(value):
+        return value.replace("台","臺").removeprefix("臺北市")
+    def start(item):
+        return _time(item.get("effective_utc") or item.get("valid_from_utc"))
+    def expiry(item):
+        return _time(item.get("valid_to_utc"))
+    def issue(item):
+        return _time(item.get("issued_at_utc"))
+    def same_window(a,b):
+        return (start(a) and start(b) and expiry(a) and expiry(a)==expiry(b)
+                and abs(start(a)-start(b))<=dt.timedelta(minutes=15))
+    def same_event(a,b):
+        return event(a)==b.get("event") and (event(a)!="rainfall" or
+            (a.get("name") or "").removesuffix("特報")==b.get("level"))
+    # A newer positive with both a new effective start and a new expiry
+    # supersedes older overlapping district claims even if still in Atom.
+    additions, disagreements = [], []
+    for item in cap:
+        covered = set(item.get("affected_subareas",[]))
+        stale = set()
+        for p in primary:
+            if (event(p)!=item.get("event") or not p.get("area_verified")
+                    or not all((issue(p),issue(item),start(p),start(item),expiry(p),expiry(item)))
+                    or not start(p)<=now<expiry(p)):
+                continue
+            if (issue(p)>issue(item) and start(p)>start(item) and not same_window(p,item)):
+                p_areas = {normal_district(x) for x in p.get("affected_subareas",[])}
+                # Unknown subareas imply an overlapping city assertion, not
+                # affirmative information about the unlisted districts.
+                overlap = covered & p_areas if p_areas else covered
+                if overlap:
+                    stale.update(overlap)
+                    disagreements.append({"event":item["event"],"districts":sorted(overlap),
+                                          "state":"newer_municipal_positive"})
+        remaining=[x for x in item.get("affected_subareas",[]) if x not in stale]
+        if remaining:
+            additions.append({**item,"affected_subareas":remaining,
+                              "district_codes":[code for name,code in zip(item.get("affected_subareas",[]),
+                                  item.get("district_codes",[])) if name in remaining]})
+    reduced=[]
+    for p in primary:
+        matching=[x for x in additions if same_event(p,x) and same_window(p,x)
+                  and p.get("area_verified")]
+        if not matching:
+            reduced.append(p)
+            continue
+        covered={d for x in matching for d in x.get("affected_subareas",[])}
+        # A city-level headline with no subareas is represented by the
+        # matching CAP's district-specific warning; regional original retained.
+        areas=p.get("affected_subareas",[])
+        leftover=[x for x in areas if normal_district(x) not in covered]
+        if leftover:
+            reduced.append({**p,"affected_subareas":leftover})
+    return reduced+additions, disagreements
+
+
 def summarize(sources, as_of_utc, window_end_utc, *, report_start_utc=None):
     from ncdr_river_relay import (DISTRICT_KEY, DISTRICT_QUALIFIED, SOURCE_KEY,
                                   district_assessment, positive_taipei_warnings)
@@ -639,11 +708,27 @@ def summarize(sources, as_of_utc, window_end_utc, *, report_start_utc=None):
                      "source": DISTRICT_KEY, "warnings": district["warnings"],
                      "taipei_applicability": True,
                      "reason": "conditional WRA warnings only; citywide coverage unverified"}
+    from ncdr_cwa_relay import SOURCE_KEY as CWA_CAP_KEY, review_source
+    cwa_cap = review_source(sources.get(CWA_CAP_KEY), max(now, report) if report else now,
+                            collection_as_of=now if report else None)
     cwa_city = [x for x in cwa["warnings"] if x.get("applies_taipei")]
+    if cwa_cap["warnings"]:
+        cwa_city, disagreements = _merge_cwa_cap_taipei(cwa_city, cwa_cap["warnings"],
+                                                    max(now, report) if report else now)
+        cwa["cap_relay_reconciliation"] = disagreements
+    if CWA_CAP_KEY in sources:
+        cwa["status"] = "caution"
+        cwa["cap_relay_state"] = cwa_cap["state"]
+        cwa["cap_relay_coverage"] = cwa_cap["coverage"]
+        cwa["cap_relay_product_states"] = cwa_cap.get("product_states", {})
+        cwa["reason"] = "CWA municipality and positive-only CAP coverage does not establish all-hazard coverage"
+
     cities["taipei"] = {
         "status": cwa["status"], "source": cwa["source"], "active": cwa_city,
+        **({k: cwa[k] for k in ("cap_relay_state", "cap_relay_coverage", "cap_relay_product_states")} if CWA_CAP_KEY in sources else {}),
         **({"supplemental_sources": cwa["supplemental_sources"]} if cwa.get("supplemental_sources") else {}),
         "unknown_area_warnings": sum(x.get("applies_taipei") is None for x in cwa["warnings"]),
+        **({"cap_relay_reconciliation":cwa["cap_relay_reconciliation"]} if cwa.get("cap_relay_reconciliation") else {}),
         "urban_inundation": {"status": urban["status"], "warnings": [
             x for x in urban["warnings"] if x.get("applies_taipei")],
             **{k: urban[k] for k in ("source", "relay_state", "district_conflict_count") if k in urban}},

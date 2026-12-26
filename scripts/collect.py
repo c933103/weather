@@ -825,15 +825,18 @@ def warning_feed_entries(text):
 
 def collect_wra_sources(sources):
     """KML templates say nothing about the availability of either CAP product."""
-    from ncdr_river_relay import DISTRICT_KEY, DISTRICT_QUALIFIED, SOURCE_KEY, collect_wra_relays
-    if 'wra/river_level_warning' not in sources and not (
+    from ncdr_river_relay import DISTRICT_KEY, DISTRICT_QUALIFIED, SOURCE_KEY, collect_wra_relays, collect_warning_relays, CWA_KEY
+    cwa_requested = CWA_PUBLIC_MUNICIPAL_SOURCE in sources or 'cwa/warnings' in sources or 'cwa/official_warning_api' in sources
+    if not cwa_requested and 'wra/river_level_warning' not in sources and not (
             DISTRICT_QUALIFIED and 'wra/inundation_warning' in sources):
         return
     try:
-        relays = collect_wra_relays()
+        relays = collect_warning_relays() if cwa_requested else collect_wra_relays()
     except Exception as exc:
         # An optional relay must not interrupt the four-city collection.
         products = {SOURCE_KEY: 'RIVER'}
+        if cwa_requested:
+            products[CWA_KEY] = 'CWA'
         if DISTRICT_QUALIFIED:
             products[DISTRICT_KEY] = 'DISTRICT'
         relays = {key: {'ok': False, 'http_status': None, 'response': None,
