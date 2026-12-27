@@ -1,0 +1,167 @@
+{
+  "schema": "east_asia_weather_report_supplement_v1",
+  "target_date_jst": "2026-12-28",
+  "window_start_utc": "2026-12-27T21:00:00Z",
+  "window_end_utc": "2026-12-28T21:00:00Z",
+  "execution": "report agent independent official source web verification; no numerical model recollection",
+  "base_data_commit": "60c2ab1047153f0430e17672ff2bcac25bf974be",
+  "base_recovery": "recovery/2026-12-28/20261227T200703Z-dot-0506",
+  "records": [
+    {
+      "source": "https://www.metoc.navy.mil/jtwc/products/abpwweb.txt",
+      "issued_utc": "2026-12-27T13:00:00Z",
+      "valid_until_utc": "2026-12-28T06:00:00Z",
+      "wnp_active_cyclones": 0,
+      "wnp_disturbances": 0,
+      "wnp_subtropical": 0,
+      "south_pacific": {
+        "invest": "96P",
+        "lat": -14.3,
+        "lon": 146.3,
+        "pressure_hpa": 1005,
+        "wind_kt": [
+          23,
+          28
+        ],
+        "development": "high"
+      }
+    },
+    {
+      "source": "https://services.swpc.noaa.gov/text/3-day-forecast.txt",
+      "issued_utc": "2026-12-27T12:30:00Z",
+      "observed_max_kp": 2,
+      "max_3day_kp": 3.67,
+      "dec28_utc_kp": [
+        2.33,
+        2.67,
+        2.67,
+        2,
+        1,
+        1.67,
+        2,
+        2.33
+      ],
+      "r1_r2_pct": 5,
+      "r3plus_pct": 1,
+      "s1plus_pct": 1
+    },
+    {
+      "source": "https://services.swpc.noaa.gov/text/27-day-outlook.txt",
+      "issued_utc": "2026-12-21T01:03:00Z",
+      "dec31_kp": 4,
+      "jan10_kp": 4,
+      "jan11_kp": 4
+    },
+    {
+      "source": "https://www.info.gov.hk/gia/wr/202612/28/P2026122800046.htm",
+      "issued_hkt": "2026-12-28T02:45:00+08:00",
+      "daily_min_c": 11,
+      "daily_max_c": 17,
+      "weather": "mainly cloudy, some sunshine; dry winter monsoon",
+      "outlook": "warming then cooler New Year's Day"
+    },
+    {
+      "source": "https://www.weather.gov.hk/hko/textonly/v2/warning/detail.htm",
+      "active": [
+        {
+          "name": "Cold Weather Warning",
+          "updated_hkt": "2026-12-27T16:20:00+08:00"
+        },
+        {
+          "name": "Frost Warning",
+          "issued_hkt": "2026-12-27T16:30:00+08:00"
+        },
+        {
+          "name": "Red Fire Danger Warning",
+          "issued_hkt": "2026-12-26T06:00:00+08:00"
+        }
+      ]
+    },
+    {
+      "source": "https://watch.ncdr.nat.gov.tw/watch_cold",
+      "warning_valid_local": [
+        "2026-12-27T22:00:00+08:00",
+        "2026-12-28T12:00:00+08:00"
+      ],
+      "taipei_district_forecast_low_c": {
+        "beitou": 10,
+        "wenshan": 10,
+        "nangang": 10
+      },
+      "district_cap_severity_unverified": true
+    },
+    {
+      "source": "https://www.amecs.co.jp/wx/forecast/2/370000.html",
+      "issued_jst": "2026-12-28T05:00:00+09:00",
+      "takamatsu_high_c": 10,
+      "wave_m": [
+        0.5,
+        1
+      ],
+      "weather": "cloudy then night rain",
+      "provenance": "JMA forecast relay"
+    },
+    {
+      "source": "https://weather.basekernel.co.jp/pc/alert/370001_localgov.html",
+      "issued_jst": "2026-12-27T10:27:00+09:00",
+      "takamatsu_cancelled": [
+        "大雪",
+        "風雪",
+        "雷",
+        "波浪"
+      ],
+      "provenance": "JMA relay"
+    },
+    {
+      "source": "https://kitmori.com/tools/tides",
+      "secondary_source": "https://starwindow.info/tide/tamsui",
+      "tamsui_reference_only": true,
+      "datum": "chart datum per first secondary source; official raw not retrieved",
+      "events_local": [
+        [
+          "2026-12-28T07:34:00+08:00",
+          "low",
+          0.21
+        ],
+        [
+          "2026-12-28T14:03:00+08:00",
+          "high",
+          3.27
+        ],
+        [
+          "2026-12-28T20:14:00+08:00",
+          "low",
+          0.94
+        ],
+        [
+          "2026-12-29T02:02:00+08:00",
+          "high",
+          3.01
+        ]
+      ]
+    },
+    {
+      "source": "https://www.hko.gov.hk/wxinfo/radars/rad_256_png/2d256nradar_202612280454.jpg",
+      "observation_hkt": "2026-12-28T04:54:00+08:00",
+      "retrieved_utc": "2026-12-27T21:01:21.815152Z",
+      "bytes": 80826,
+      "sha256": "a59f555ab260fb33f1f97db7bfb1fbc4423136d391746d782142b32dae2efb9d",
+      "visual_check": "passed",
+      "redistribution": "metadata only; actual JPEG private"
+    }
+  ],
+  "validation": {
+    "base_17_file_hashes": "matched",
+    "split_archive_sha256": "cafa785bcf394fb9036801dfc184997a29ddda62b229ff651a3d088647f9e31b",
+    "archive_contents": "not independently unpacked",
+    "missing": [
+      "CWA official tide original",
+      "district CAP coverage",
+      "WRA city flood and river coverage",
+      "current JMA inundation analysis",
+      "HKO native probability image bytes",
+      "precise cyclone wind/rain/marine footprints"
+    ]
+  },
+  "publication_scope": "supplementary structured source observations only; base products already published; no raw restricted images or fresh model grids; no change to latest or wnp-watch"
+}
