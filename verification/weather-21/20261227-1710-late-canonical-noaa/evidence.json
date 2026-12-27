@@ -1,0 +1,43 @@
+{
+  "edition": "2026-12-27",
+  "lateRun": "52025589787",
+  "actualCollectionUtc": "2026-12-26T23:36:12.493602+00:00",
+  "preparedAtUtc": "2026-12-26T23:37:32.842967+00:00",
+  "archiveBytes": 2856595,
+  "verifiedDeclaredFiles": 19,
+  "rawSha256": "a91ed5af5d9949c8592f8285722a0df47aaf047e4d8ff207cf8742685b86076f",
+  "earlyRun": null,
+  "earlyCollectionUtc": "2026-12-26T20:08:00.610218+00:00",
+  "cycles": [
+    "2026-12-26T12:00:00+00:00",
+    "2026-12-26T12:00:00+00:00"
+  ],
+  "sameSourceReceipts": true,
+  "sourceReceiptCounts": [
+    26,
+    26
+  ],
+  "sourceByteDifferences": [],
+  "cityArraysExact": {
+    "taipei": {
+      "time": true,
+      "combined_water_level": true,
+      "surge_residual": true
+    },
+    "tokyo_minato": {
+      "time": true,
+      "combined_water_level": true,
+      "surge_residual": true
+    },
+    "takamatsu": {
+      "time": true,
+      "combined_water_level": true,
+      "surge_residual": true
+    },
+    "hong_kong": {
+      "time": true,
+      "combined_water_level": true,
+      "surge_residual": true
+    }
+  }
+}
