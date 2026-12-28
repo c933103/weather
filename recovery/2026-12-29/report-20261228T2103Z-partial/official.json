@@ -1,0 +1,132 @@
+{
+  "schema": "agent_official_partial_v1",
+  "target_date_jst": "2026-12-29",
+  "weather": {
+    "hong_kong": {
+      "humidity_range_percent": [
+        50,
+        85
+      ],
+      "weather": "cloudy with sunny intervals",
+      "wind": "E to NE moderate; fresh offshore at night",
+      "significant_rain_probability": "low",
+      "source": "https://www.hko.gov.hk/en/wxinfo/currwx/flw.htm"
+    },
+    "taipei": {
+      "weather": "cloudy with occasional rain",
+      "source": "CWA 36-hour forecast"
+    },
+    "tokyo": {
+      "weather": "clear",
+      "wind": "NW",
+      "pop_6h_percent": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "issue_jst": "2026-12-29T05:00:00+09:00"
+    },
+    "takamatsu": {
+      "weather": "cloudy then clear",
+      "pop_6h_percent": [
+        10,
+        0,
+        0,
+        null
+      ],
+      "issue_jst": "2026-12-28T17:00:00+09:00"
+    }
+  },
+  "tide_extrema": {
+    "source_type": "Official published astronomical tide extrema except Tamsui secondary corroboration; local times.",
+    "hong_kong": {
+      "station": "Quarry Bay",
+      "datum": "CD",
+      "high": [
+        "2026-12-30T01:43:00+08:00",
+        2.1
+      ],
+      "low": [
+        "2026-12-29T07:25:00+08:00",
+        0.6
+      ]
+    },
+    "taipei": {
+      "station": "Tamsui",
+      "datum": null,
+      "status": "secondary reference only",
+      "high": [
+        "2026-12-29T14:50:00+08:00",
+        1.33
+      ],
+      "low": [
+        "2026-12-29T08:24:00+08:00",
+        -1.41
+      ]
+    },
+    "tokyo": {
+      "station": "Harumi",
+      "datum": "DL",
+      "high": [
+        "2026-12-29T08:56:00+09:00",
+        1.7
+      ],
+      "low": [
+        "2026-12-30T02:57:00+09:00",
+        0.49
+      ]
+    },
+    "takamatsu": {
+      "station": "Takamatsu",
+      "datum": "DL",
+      "high": [
+        "2026-12-29T15:22:00+09:00",
+        2.27
+      ],
+      "low": [
+        "2026-12-29T08:29:00+09:00",
+        0.23
+      ]
+    }
+  },
+  "warnings": {
+    "hong_kong": {
+      "marine_issue_local": "2026-12-29T03:30:00+08:00",
+      "marine_strong_wind_warning": true,
+      "land_warning_status": "unverified"
+    },
+    "tokyo": {
+      "minato_warning_status": "none listed in 04:40 JST report",
+      "issue_jst": "2026-12-29T04:40:00+09:00"
+    },
+    "taipei": "district CAP unverified",
+    "takamatsu": "unverified"
+  },
+  "jtwc": {
+    "source": "https://tgftp.nws.noaa.gov/data/raw/ab/abpw10.pgtw..txt",
+    "issued_utc": "2026-12-28T06:00:00Z",
+    "valid_until_utc": "2026-12-29T06:00:00Z",
+    "wnp_tc": "none",
+    "wnp_disturbance": "none",
+    "wnp_subtropical": "none",
+    "regional_impact_assessment": "not verified"
+  },
+  "space_weather": {
+    "source": "https://www.swpc.noaa.gov/products/3-day-forecast",
+    "issue_utc": "2026-12-28T12:30:00Z",
+    "forecast_max_kp": 1.67,
+    "r1_r2_pct": 5,
+    "r3_plus_pct": 1,
+    "s1_plus_pct": 1,
+    "extended_reference": {
+      "date": "2027-01-20",
+      "kp": 6,
+      "confidence": "extended outlook only"
+    }
+  },
+  "regional": {
+    "source": "JMA/MLIT briefing 2026-12-28 14 JST",
+    "outlook": "Rapid development of extratropical low Dec31-Jan1; strong winter monsoon afterwards; snow, storm and high waves; Hokuriku Jan1-2 high potential for warning-level wind/blizzard/waves."
+  }
+}

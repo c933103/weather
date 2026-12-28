@@ -1,0 +1,48 @@
+{
+  "schema": "agent_recovery_partial_v1",
+  "target_date_jst": "2026-12-29",
+  "window_start_utc": "2026-12-28T21:00:00Z",
+  "window_end_utc": "2026-12-29T21:00:00Z",
+  "collection_note": "Manual in-report official web recovery around 2026-12-28 20:55-21:03 UTC; exact per-request acquisition timestamps not recorded.",
+  "execution": "report agent, not Actions",
+  "workflow_run_id": null,
+  "collector_commit": null,
+  "source_data_commit": "f809e74cfc666327927f1a6e81247b9bf2b25b16",
+  "canonical_ready": false,
+  "files": [
+    {
+      "path": "official_outlook.json",
+      "size_bytes": 2101,
+      "sha256": "00616f02daad8db6fc9d0596c5ce1129a2e6891993a487c5c99980345fedef08"
+    },
+    {
+      "path": "official.json",
+      "size_bytes": 3305,
+      "sha256": "46c86e42481f3b0e18ba5402419a303ac0d73fce35e4fb22034f6f6c2403e0d2"
+    },
+    {
+      "path": "validation.json",
+      "size_bytes": 1170,
+      "sha256": "039c44668fcf2af7bcc008e3bff75af6587706e78c84e42742050323aa211da0"
+    }
+  ],
+  "missing": [
+    "hourly city input",
+    "GFS",
+    "CAMS",
+    "WBGT",
+    "wind chill",
+    "ENS snow",
+    "STOFS",
+    "WN3",
+    "EC46",
+    "IFS cyclone tracks",
+    "AIFS",
+    "current JMA Kikikuru",
+    "Taiwan CAP and flood alerts",
+    "HKO radar",
+    "HKO extended original graphics",
+    "JMA 2-week forecast",
+    "full raw archives"
+  ]
+}
