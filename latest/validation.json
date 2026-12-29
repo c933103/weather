@@ -45,25 +45,25 @@
     }
   },
   "schema": "east_asia_weather_validation_v1",
-  "generated_at_utc": "2026-12-27T23:45:08.427943+00:00",
-  "target_date_jst": "2026-12-28",
+  "generated_at_utc": "2026-12-29T02:57:58.481938+00:00",
+  "target_date_jst": "2026-12-29",
   "cities": {
     "Hong Kong": {
       "temperature": {
-        "status": "missing",
-        "detail": "temperature_2m not ready for the window"
+        "status": "ok",
+        "detail": "24/24 hourly values in the window"
       },
       "apparent_temperature": {
-        "status": "missing",
-        "detail": "apparent_temperature not ready for the window"
+        "status": "ok",
+        "detail": "24/24 hourly values in the window"
       },
       "humidity": {
-        "status": "missing",
-        "detail": "relative_humidity_2m not ready for the window"
+        "status": "ok",
+        "detail": "24/24 hourly values in the window"
       },
       "pressure": {
-        "status": "missing",
-        "detail": "pressure_msl not ready for the window"
+        "status": "ok",
+        "detail": "24/24 hourly values in the window"
       },
       "uv": {
         "status": "ok",
@@ -74,32 +74,32 @@
         "detail": "24/24 hourly values in the window"
       },
       "wbgt": {
-        "status": "missing",
-        "detail": "Incomplete or misaligned instantaneous Liljegren inputs"
+        "status": "ok",
+        "detail": "Liljegren calculation on complete instantaneous inputs"
       },
       "wind": {
-        "status": "missing",
-        "detail": "wind series not ready"
+        "status": "ok",
+        "detail": "sustained and gust series complete; mean, maximum and gust maximum are distinct statistics"
       },
       "precipitation": {
-        "status": "missing",
-        "detail": "precipitation not ready"
+        "status": "ok",
+        "detail": "(start,end] preceding-hour accumulations, 24/24"
       },
       "snow": {
-        "status": "missing",
-        "detail": "snowfall not ready"
+        "status": "ok",
+        "detail": "snowfall amount, independent ensemble snowfall probability and snow depth carried as separate quantities"
       },
       "aqi": {
         "status": "ok",
         "detail": "leading and second pollutants are read at the worst-AQI hour itself"
       },
       "fog": {
-        "status": "missing",
-        "detail": "visibility series incomplete"
+        "status": "ok",
+        "detail": "classification: none"
       },
       "frost": {
-        "status": "missing",
-        "detail": "surface temperature not ready"
+        "status": "ok",
+        "detail": "IFS ground-surface (skin) temperature; the GFS 0–10 cm soil limb is non-equivalent and contextual only"
       },
       "storm_surge": {
         "status": "caution",
@@ -110,8 +110,8 @@
         "detail": "official tide events on their own stated datum (timing and heights; never mixed with STOFS levels)"
       },
       "urban_inundation": {
-        "status": "missing",
-        "detail": "rainfall-rate screen unavailable"
+        "status": "ok",
+        "detail": "rainfall-rate screen negative; a negative screen — like an empty warning feed — does not establish safety"
       },
       "pollen": {
         "status": "missing",
@@ -119,25 +119,25 @@
       },
       "official_warning": {
         "status": "ok",
-        "detail": "3 exact-area official alerts; zero is a current warning snapshot, not a 24h safety forecast"
+        "detail": "0 exact-area official alerts; zero is a current warning snapshot, not a 24h safety forecast"
       }
     },
     "Taipei": {
       "temperature": {
-        "status": "missing",
-        "detail": "temperature_2m not ready for the window"
+        "status": "ok",
+        "detail": "24/24 hourly values in the window"
       },
       "apparent_temperature": {
-        "status": "missing",
-        "detail": "apparent_temperature not ready for the window"
+        "status": "ok",
+        "detail": "24/24 hourly values in the window"
       },
       "humidity": {
-        "status": "missing",
-        "detail": "relative_humidity_2m not ready for the window"
+        "status": "ok",
+        "detail": "24/24 hourly values in the window"
       },
       "pressure": {
-        "status": "missing",
-        "detail": "pressure_msl not ready for the window"
+        "status": "ok",
+        "detail": "24/24 hourly values in the window"
       },
       "uv": {
         "status": "ok",
@@ -148,32 +148,32 @@
         "detail": "24/24 hourly values in the window"
       },
       "wbgt": {
-        "status": "missing",
-        "detail": "Incomplete or misaligned instantaneous Liljegren inputs"
+        "status": "ok",
+        "detail": "Liljegren calculation on complete instantaneous inputs"
       },
       "wind": {
-        "status": "missing",
-        "detail": "wind series not ready"
+        "status": "ok",
+        "detail": "sustained and gust series complete; mean, maximum and gust maximum are distinct statistics"
       },
       "precipitation": {
-        "status": "missing",
-        "detail": "precipitation not ready"
+        "status": "ok",
+        "detail": "(start,end] preceding-hour accumulations, 24/24"
       },
       "snow": {
-        "status": "missing",
-        "detail": "snowfall not ready"
+        "status": "ok",
+        "detail": "snowfall amount, independent ensemble snowfall probability and snow depth carried as separate quantities"
       },
       "aqi": {
         "status": "ok",
         "detail": "leading and second pollutants are read at the worst-AQI hour itself"
       },
       "fog": {
-        "status": "missing",
-        "detail": "visibility series incomplete"
+        "status": "ok",
+        "detail": "classification: mist"
       },
       "frost": {
-        "status": "missing",
-        "detail": "surface temperature not ready"
+        "status": "ok",
+        "detail": "IFS ground-surface (skin) temperature; the GFS 0–10 cm soil limb is non-equivalent and contextual only"
       },
       "storm_surge": {
         "status": "ok",
@@ -184,8 +184,8 @@
         "detail": "official tide events on their own stated datum (timing and heights; never mixed with STOFS levels)"
       },
       "urban_inundation": {
-        "status": "missing",
-        "detail": "rainfall-rate screen unavailable"
+        "status": "ok",
+        "detail": "rainfall-rate screen negative; a negative screen — like an empty warning feed — does not establish safety"
       },
       "pollen": {
         "status": "missing",
@@ -206,20 +206,20 @@
     },
     "Tokyo Minato Ward": {
       "temperature": {
-        "status": "missing",
-        "detail": "temperature_2m not ready for the window"
+        "status": "ok",
+        "detail": "24/24 hourly values in the window"
       },
       "apparent_temperature": {
-        "status": "missing",
-        "detail": "apparent_temperature not ready for the window"
+        "status": "ok",
+        "detail": "24/24 hourly values in the window"
       },
       "humidity": {
-        "status": "missing",
-        "detail": "relative_humidity_2m not ready for the window"
+        "status": "ok",
+        "detail": "24/24 hourly values in the window"
       },
       "pressure": {
-        "status": "missing",
-        "detail": "pressure_msl not ready for the window"
+        "status": "ok",
+        "detail": "24/24 hourly values in the window"
       },
       "uv": {
         "status": "ok",
@@ -230,32 +230,32 @@
         "detail": "24/24 hourly values in the window"
       },
       "wbgt": {
-        "status": "missing",
-        "detail": "Incomplete or misaligned instantaneous Liljegren inputs"
+        "status": "ok",
+        "detail": "Liljegren calculation on complete instantaneous inputs"
       },
       "wind": {
-        "status": "missing",
-        "detail": "wind series not ready"
+        "status": "ok",
+        "detail": "sustained and gust series complete; mean, maximum and gust maximum are distinct statistics"
       },
       "precipitation": {
-        "status": "missing",
-        "detail": "precipitation not ready"
+        "status": "ok",
+        "detail": "(start,end] preceding-hour accumulations, 24/24"
       },
       "snow": {
-        "status": "missing",
-        "detail": "snowfall not ready"
+        "status": "ok",
+        "detail": "snowfall amount, independent ensemble snowfall probability and snow depth carried as separate quantities"
       },
       "aqi": {
         "status": "ok",
         "detail": "leading and second pollutants are read at the worst-AQI hour itself"
       },
       "fog": {
-        "status": "missing",
-        "detail": "visibility series incomplete"
+        "status": "ok",
+        "detail": "classification: none"
       },
       "frost": {
-        "status": "missing",
-        "detail": "surface temperature not ready"
+        "status": "ok",
+        "detail": "IFS ground-surface (skin) temperature; the GFS 0–10 cm soil limb is non-equivalent and contextual only"
       },
       "storm_surge": {
         "status": "ok",
@@ -266,8 +266,8 @@
         "detail": "official tide events on their own stated datum (timing and heights; never mixed with STOFS levels)"
       },
       "urban_inundation": {
-        "status": "missing",
-        "detail": "rainfall-rate screen unavailable"
+        "status": "ok",
+        "detail": "rainfall-rate screen negative; a negative screen — like an empty warning feed — does not establish safety"
       },
       "pollen": {
         "status": "caution",
@@ -280,20 +280,20 @@
     },
     "Takamatsu": {
       "temperature": {
-        "status": "missing",
-        "detail": "temperature_2m not ready for the window"
+        "status": "ok",
+        "detail": "24/24 hourly values in the window"
       },
       "apparent_temperature": {
-        "status": "missing",
-        "detail": "apparent_temperature not ready for the window"
+        "status": "ok",
+        "detail": "24/24 hourly values in the window"
       },
       "humidity": {
-        "status": "missing",
-        "detail": "relative_humidity_2m not ready for the window"
+        "status": "ok",
+        "detail": "24/24 hourly values in the window"
       },
       "pressure": {
-        "status": "missing",
-        "detail": "pressure_msl not ready for the window"
+        "status": "ok",
+        "detail": "24/24 hourly values in the window"
       },
       "uv": {
         "status": "ok",
@@ -304,32 +304,32 @@
         "detail": "24/24 hourly values in the window"
       },
       "wbgt": {
-        "status": "missing",
-        "detail": "Incomplete or misaligned instantaneous Liljegren inputs"
+        "status": "ok",
+        "detail": "Liljegren calculation on complete instantaneous inputs"
       },
       "wind": {
-        "status": "missing",
-        "detail": "wind series not ready"
+        "status": "ok",
+        "detail": "sustained and gust series complete; mean, maximum and gust maximum are distinct statistics"
       },
       "precipitation": {
-        "status": "missing",
-        "detail": "precipitation not ready"
+        "status": "ok",
+        "detail": "(start,end] preceding-hour accumulations, 24/24"
       },
       "snow": {
-        "status": "missing",
-        "detail": "snowfall not ready"
+        "status": "ok",
+        "detail": "snowfall amount, independent ensemble snowfall probability and snow depth carried as separate quantities"
       },
       "aqi": {
         "status": "ok",
         "detail": "leading and second pollutants are read at the worst-AQI hour itself"
       },
       "fog": {
-        "status": "missing",
-        "detail": "visibility series incomplete"
+        "status": "ok",
+        "detail": "classification: none"
       },
       "frost": {
-        "status": "missing",
-        "detail": "surface temperature not ready"
+        "status": "ok",
+        "detail": "IFS ground-surface (skin) temperature; the GFS 0–10 cm soil limb is non-equivalent and contextual only"
       },
       "storm_surge": {
         "status": "ok",
@@ -340,8 +340,8 @@
         "detail": "official tide events on their own stated datum (timing and heights; never mixed with STOFS levels)"
       },
       "urban_inundation": {
-        "status": "missing",
-        "detail": "rainfall-rate screen unavailable"
+        "status": "ok",
+        "detail": "rainfall-rate screen negative; a negative screen — like an empty warning feed — does not establish safety"
       },
       "pollen": {
         "status": "caution",
@@ -413,152 +413,24 @@
       }
     ],
     "new_source_failures": [
-      "hong_kong/aifs_single",
-      "hong_kong/gfs",
-      "hong_kong/ifs",
-      "hong_kong/ifs_long",
-      "hong_kong/ifs_monsoon",
-      "taipei/gfs",
-      "taipei/ifs",
-      "taipei/ifs_monsoon",
-      "takamatsu/gfs",
-      "takamatsu/ifs",
-      "takamatsu/ifs_monsoon",
-      "tokyo_minato/aifs_single",
-      "tokyo_minato/gfs",
-      "tokyo_minato/ifs",
-      "tokyo_minato/ifs_long",
-      "tokyo_minato/ifs_monsoon",
       "wra/inundation_public_index"
     ],
     "quality_state": "partial",
     "quality_reasons": [
-      "Hong Kong: temperature_2m has 0/24 values",
-      "Hong Kong: relative_humidity_2m has 0/24 values",
-      "Hong Kong: dew_point_2m has 0/24 values",
-      "Hong Kong: apparent_temperature has 0/24 values",
-      "Hong Kong: precipitation_probability has 0/24 values",
-      "Hong Kong: precipitation has 0/24 values",
-      "Hong Kong: rain has 0/24 values",
-      "Hong Kong: snowfall has 0/24 values",
-      "Hong Kong: snow_depth has 0/24 values",
-      "Hong Kong: wind_speed_10m has 0/24 values",
-      "Hong Kong: wind_direction_10m has 0/24 values",
-      "Hong Kong: wind_gusts_10m has 0/24 values",
-      "Hong Kong: pressure_msl has 0/24 values",
-      "Hong Kong: surface_pressure has 0/24 values",
-      "Hong Kong: visibility has 0/24 values",
-      "Hong Kong: cloud_cover_low has 0/24 values",
-      "Hong Kong: surface_temperature has 0/24 values",
-      "Hong Kong: shortwave_radiation has 0/24 values",
-      "Hong Kong: direct_radiation has 0/24 values",
-      "Hong Kong: diffuse_radiation has 0/24 values",
-      "Hong Kong: weather_code has 0/24 values",
-      "Hong Kong: shortwave_radiation_instant has 0/24 values",
-      "Hong Kong: direct_radiation_instant has 0/24 values",
-      "Hong Kong: diffuse_radiation_instant has 0/24 values",
-      "Taipei: temperature_2m has 0/24 values",
-      "Taipei: relative_humidity_2m has 0/24 values",
-      "Taipei: dew_point_2m has 0/24 values",
-      "Taipei: apparent_temperature has 0/24 values",
-      "Taipei: precipitation_probability has 0/24 values",
-      "Taipei: precipitation has 0/24 values",
-      "Taipei: rain has 0/24 values",
-      "Taipei: snowfall has 0/24 values",
-      "Taipei: snow_depth has 0/24 values",
-      "Taipei: wind_speed_10m has 0/24 values",
-      "Taipei: wind_direction_10m has 0/24 values",
-      "Taipei: wind_gusts_10m has 0/24 values",
-      "Taipei: pressure_msl has 0/24 values",
-      "Taipei: surface_pressure has 0/24 values",
-      "Taipei: visibility has 0/24 values",
-      "Taipei: cloud_cover_low has 0/24 values",
-      "Taipei: surface_temperature has 0/24 values",
-      "Taipei: shortwave_radiation has 0/24 values",
-      "Taipei: direct_radiation has 0/24 values",
-      "Taipei: diffuse_radiation has 0/24 values",
-      "Taipei: weather_code has 0/24 values",
-      "Taipei: shortwave_radiation_instant has 0/24 values",
-      "Taipei: direct_radiation_instant has 0/24 values",
-      "Taipei: diffuse_radiation_instant has 0/24 values",
-      "Tokyo Minato Ward: temperature_2m has 0/24 values",
-      "Tokyo Minato Ward: relative_humidity_2m has 0/24 values",
-      "Tokyo Minato Ward: dew_point_2m has 0/24 values",
-      "Tokyo Minato Ward: apparent_temperature has 0/24 values",
-      "Tokyo Minato Ward: precipitation_probability has 0/24 values",
-      "Tokyo Minato Ward: precipitation has 0/24 values",
-      "Tokyo Minato Ward: rain has 0/24 values",
-      "Tokyo Minato Ward: snowfall has 0/24 values",
-      "Tokyo Minato Ward: snow_depth has 0/24 values",
-      "Tokyo Minato Ward: wind_speed_10m has 0/24 values",
-      "Tokyo Minato Ward: wind_direction_10m has 0/24 values",
-      "Tokyo Minato Ward: wind_gusts_10m has 0/24 values",
-      "Tokyo Minato Ward: pressure_msl has 0/24 values",
-      "Tokyo Minato Ward: surface_pressure has 0/24 values",
-      "Tokyo Minato Ward: visibility has 0/24 values",
-      "Tokyo Minato Ward: cloud_cover_low has 0/24 values",
-      "Tokyo Minato Ward: surface_temperature has 0/24 values",
-      "Tokyo Minato Ward: shortwave_radiation has 0/24 values",
-      "Tokyo Minato Ward: direct_radiation has 0/24 values",
-      "Tokyo Minato Ward: diffuse_radiation has 0/24 values",
-      "Tokyo Minato Ward: weather_code has 0/24 values",
-      "Tokyo Minato Ward: shortwave_radiation_instant has 0/24 values",
-      "Tokyo Minato Ward: direct_radiation_instant has 0/24 values",
-      "Tokyo Minato Ward: diffuse_radiation_instant has 0/24 values",
-      "Takamatsu: temperature_2m has 0/24 values",
-      "Takamatsu: relative_humidity_2m has 0/24 values",
-      "Takamatsu: dew_point_2m has 0/24 values",
-      "Takamatsu: apparent_temperature has 0/24 values",
-      "Takamatsu: precipitation_probability has 0/24 values",
-      "Takamatsu: precipitation has 0/24 values",
-      "Takamatsu: rain has 0/24 values",
-      "Takamatsu: snowfall has 0/24 values",
-      "Takamatsu: snow_depth has 0/24 values",
-      "Takamatsu: wind_speed_10m has 0/24 values",
-      "Takamatsu: wind_direction_10m has 0/24 values",
-      "Takamatsu: wind_gusts_10m has 0/24 values",
-      "Takamatsu: pressure_msl has 0/24 values",
-      "Takamatsu: surface_pressure has 0/24 values",
-      "Takamatsu: visibility has 0/24 values",
-      "Takamatsu: cloud_cover_low has 0/24 values",
-      "Takamatsu: surface_temperature has 0/24 values",
-      "Takamatsu: shortwave_radiation has 0/24 values",
-      "Takamatsu: direct_radiation has 0/24 values",
-      "Takamatsu: diffuse_radiation has 0/24 values",
-      "Takamatsu: weather_code has 0/24 values",
-      "Takamatsu: shortwave_radiation_instant has 0/24 values",
-      "Takamatsu: direct_radiation_instant has 0/24 values",
-      "Takamatsu: diffuse_radiation_instant has 0/24 values",
       "GloFAS grids have not been matched to applicable river reaches and flood thresholds.",
       "Urban inundation warning/risk feeds still need independent city-specific validation; rainfall and GloFAS point discharge alone do not establish inundation depth.",
       "Weathernews pollen numeric arrays were retrieved, but the public pages are closed for spring-season preparation; operational applicability remains unverified.",
       "Regional 3x3 sample grids provide actual 384h mean/spread guidance; official cyclone tracks and warnings must be combined with the grid at 06:00. The grid alone is not complete spatial cyclone coverage.",
-      "taipei/ifs: request failed (None)",
-      "hong_kong/ifs: request failed (429)",
-      "hong_kong/gfs: request failed (None)",
-      "taipei/gfs: request failed (None)",
-      "tokyo_minato/ifs: request failed (None)",
-      "tokyo_minato/gfs: request failed (None)",
-      "takamatsu/ifs: request failed (None)",
-      "takamatsu/gfs: request failed (None)",
-      "hong_kong/ifs_long: request failed (None)",
-      "tokyo_minato/ifs_long: request failed (None)",
-      "hong_kong/ifs_monsoon: request failed (None)",
-      "taipei/ifs_monsoon: request failed (None)",
-      "tokyo_minato/ifs_monsoon: request failed (None)",
-      "takamatsu/ifs_monsoon: request failed (None)",
-      "hong_kong/aifs_single: request failed (None)",
-      "tokyo_minato/aifs_single: request failed (None)",
+      "jma/kagawa_warnings: stale source timestamp; not current evidence",
       "wra/inundation_public_index: request failed (None)",
-      "ecmwf/cyclone_product: request failed (404)",
-      "core_24h_ready: failed"
+      "ecmwf/cyclone_product: request failed (404)"
     ],
     "products_invalid": []
   },
   "products": {
     "chart": {
       "status": "ok",
-      "detail": "PNG signature ok, 290896 bytes"
+      "detail": "PNG signature ok, 288580 bytes"
     },
     "chart_svg": {
       "status": "ok",
@@ -566,7 +438,7 @@
     },
     "chart_aifs": {
       "status": "ok",
-      "detail": "PNG signature ok, 292405 bytes"
+      "detail": "PNG signature ok, 281599 bytes"
     },
     "chart_aifs_svg": {
       "status": "ok",
@@ -574,7 +446,7 @@
     },
     "chart_official": {
       "status": "ok",
-      "detail": "PNG signature ok, 286114 bytes"
+      "detail": "PNG signature ok, 275601 bytes"
     },
     "chart_official_svg": {
       "status": "ok",
@@ -618,8 +490,8 @@
       ],
       "hko_daily_points": 18,
       "annotation_counts": {
-        "official_weather": 16,
-        "ifs_weather_reference": 12,
+        "official_weather": 17,
+        "ifs_weather_reference": 11,
         "ifs_confidence_reference": 28,
         "jma_precipitation_reliability": 5
       },
