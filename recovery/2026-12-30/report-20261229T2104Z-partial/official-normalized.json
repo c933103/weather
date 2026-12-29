@@ -1,0 +1,510 @@
+{
+  "target_date_jst": "2026-12-30",
+  "window_start_utc": "2026-12-29T21:00:00Z",
+  "window_end_utc": "2026-12-30T21:00:00Z",
+  "provenance": "independent official-source partial recovery; not Actions; source model init unknown",
+  "hko": {
+    "source": "https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=fnd&lang=en",
+    "issued": "2026-12-30T00:00:00+08:00",
+    "dates": [
+      "2026-12-30",
+      "2026-12-31",
+      "2027-01-01",
+      "2027-01-02",
+      "2027-01-03",
+      "2027-01-04",
+      "2027-01-05",
+      "2027-01-06",
+      "2027-01-07"
+    ],
+    "high_c": [
+      22,
+      24,
+      21,
+      19,
+      17,
+      20,
+      20,
+      17,
+      17
+    ],
+    "low_c": [
+      18,
+      20,
+      16,
+      14,
+      13,
+      15,
+      15,
+      13,
+      12
+    ],
+    "rh_min": [
+      65,
+      65,
+      55,
+      55,
+      50,
+      60,
+      60,
+      60,
+      40
+    ],
+    "rh_max": [
+      90,
+      95,
+      85,
+      85,
+      75,
+      80,
+      85,
+      85,
+      65
+    ],
+    "weather_icon": [
+      51,
+      51,
+      92,
+      92,
+      52,
+      51,
+      52,
+      92,
+      93
+    ],
+    "warning_summary": {}
+  },
+  "jma_tokyo": {
+    "source": "https://www.jma.go.jp/bosai/forecast/data/forecast/130000.json",
+    "issued": "2026-12-30T05:00:00+09:00",
+    "weekly_issued": "2026-12-29T17:00:00+09:00",
+    "dates": [
+      "2026-12-30",
+      "2026-12-31",
+      "2027-01-01",
+      "2027-01-02",
+      "2027-01-03",
+      "2027-01-04",
+      "2027-01-05"
+    ],
+    "high_c": [
+      10,
+      9,
+      15,
+      10,
+      11,
+      12,
+      12
+    ],
+    "low_c": [
+      2,
+      3,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "first_low_issued": "2026-12-29T11:00:00+09:00",
+    "weather_codes": [
+      111,
+      212,
+      202,
+      101,
+      101,
+      101,
+      101
+    ],
+    "precip_probability_6h": [
+      0,
+      0,
+      10,
+      10
+    ],
+    "weekly_reliability": [
+      "",
+      "",
+      "C",
+      "A",
+      "A",
+      "A",
+      "A"
+    ],
+    "warning_issued": "2026-12-30T04:50:00+09:00",
+    "minato_warning": "none on official display"
+  },
+  "jma_tokyo_week2": {
+    "source": "https://www.data.jma.go.jp/cpd/twoweek/data/Latest/data_47662.json",
+    "retained_from_commit": "7be6d535b4bab67424882ce35f8a31d27f4f5a49",
+    "source_fetched_at_utc": "2026-12-29T02:56:44.939094+00:00",
+    "reportDate": {
+      "yy": 2026,
+      "mm": 12,
+      "dd": 29,
+      "hh": 11
+    },
+    "wk2": [
+      {
+        "yy": 2027,
+        "mm": 1,
+        "dd": 6,
+        "elem": 2,
+        "ku2": 8.4,
+        "ku3": 9.6,
+        "ku4": 10.8,
+        "ku5": 12.1,
+        "nrm": 10.2,
+        "fcst": 11,
+        "rank": 0,
+        "lower": 9,
+        "upper": 12
+      },
+      {
+        "yy": 2027,
+        "mm": 1,
+        "dd": 7,
+        "elem": 2,
+        "ku2": 8.4,
+        "ku3": 9.5,
+        "ku4": 10.7,
+        "ku5": 12,
+        "nrm": 10.1,
+        "fcst": 11,
+        "rank": 0,
+        "lower": 9,
+        "upper": 12
+      },
+      {
+        "yy": 2027,
+        "mm": 1,
+        "dd": 8,
+        "elem": 2,
+        "ku2": 8.3,
+        "ku3": 9.4,
+        "ku4": 10.6,
+        "ku5": 12,
+        "nrm": 10.1,
+        "fcst": 11,
+        "rank": 1,
+        "lower": 9,
+        "upper": 13
+      },
+      {
+        "yy": 2027,
+        "mm": 1,
+        "dd": 9,
+        "elem": 2,
+        "ku2": 8.2,
+        "ku3": 9.3,
+        "ku4": 10.5,
+        "ku5": 11.9,
+        "nrm": 10,
+        "fcst": 11,
+        "rank": 2,
+        "lower": 9,
+        "upper": 13
+      },
+      {
+        "yy": 2027,
+        "mm": 1,
+        "dd": 6,
+        "elem": 3,
+        "ku2": -0.2,
+        "ku3": 0.9,
+        "ku4": 2,
+        "ku5": 3.4,
+        "nrm": 1.5,
+        "fcst": 2,
+        "rank": 0,
+        "lower": 1,
+        "upper": 3
+      },
+      {
+        "yy": 2027,
+        "mm": 1,
+        "dd": 7,
+        "elem": 3,
+        "ku2": -0.3,
+        "ku3": 0.9,
+        "ku4": 2,
+        "ku5": 3.4,
+        "nrm": 1.5,
+        "fcst": 2,
+        "rank": 0,
+        "lower": 1,
+        "upper": 3
+      },
+      {
+        "yy": 2027,
+        "mm": 1,
+        "dd": 8,
+        "elem": 3,
+        "ku2": -0.3,
+        "ku3": 0.8,
+        "ku4": 1.9,
+        "ku5": 3.4,
+        "nrm": 1.5,
+        "fcst": 2,
+        "rank": 1,
+        "lower": 1,
+        "upper": 3
+      },
+      {
+        "yy": 2027,
+        "mm": 1,
+        "dd": 9,
+        "elem": 3,
+        "ku2": -0.4,
+        "ku3": 0.8,
+        "ku4": 1.9,
+        "ku5": 3.4,
+        "nrm": 1.4,
+        "fcst": 2,
+        "rank": 1,
+        "lower": 1,
+        "upper": 4
+      }
+    ],
+    "latest_refresh_failed": true
+  },
+  "taipei": {
+    "source": "https://rainbell.colife.org.tw/cwa_city_f3d.aspx",
+    "type": "3-hour city-area range, not point",
+    "times_local": [
+      "06:00",
+      "09:00",
+      "12:00",
+      "15:00",
+      "18:00",
+      "21:00",
+      "00:00+1d",
+      "03:00+1d"
+    ],
+    "temp_min_c": [
+      18,
+      21,
+      26,
+      22,
+      20,
+      20,
+      19,
+      18
+    ],
+    "temp_max_c": [
+      19,
+      25,
+      26,
+      25,
+      21,
+      20,
+      20,
+      19
+    ],
+    "rh_min": [
+      93,
+      71,
+      74,
+      82,
+      90,
+      90,
+      90,
+      93
+    ],
+    "rh_max": [
+      96,
+      85,
+      79,
+      90,
+      90,
+      90,
+      92,
+      96
+    ],
+    "pop": [
+      20,
+      20,
+      20,
+      30,
+      30,
+      10,
+      10,
+      10
+    ],
+    "wind_ms": [
+      2,
+      2,
+      2,
+      3,
+      3,
+      2,
+      2,
+      2
+    ],
+    "wind_dir": [
+      "E",
+      "SE",
+      "W",
+      "W",
+      "W",
+      "W",
+      "W",
+      "SW"
+    ]
+  },
+  "takamatsu": {
+    "source": "https://www.amecs.co.jp/wx/forecast/2/370000.html",
+    "issued": "2026-12-30T05:00:00+09:00",
+    "high_c": 11,
+    "low_reference_c": 2,
+    "low_reference_issued": "2026-12-29T17:00:00+09:00",
+    "pop_6h": [
+      0,
+      0,
+      0,
+      30
+    ],
+    "wave_m": 0.5
+  },
+  "tides": {
+    "quarry_bay": {
+      "source": "https://www.weather.gov.hk/tc/tide/tide_tables/2026/files/TideTable2026.pdf",
+      "datum": "CD",
+      "events": [
+        [
+          "2026-12-30T08:02:00+08:00",
+          0.8,
+          "low"
+        ],
+        [
+          "2026-12-30T15:31:00+08:00",
+          1.8,
+          "high"
+        ],
+        [
+          "2026-12-30T19:39:00+08:00",
+          1.4,
+          "low"
+        ],
+        [
+          "2026-12-31T03:00:00+08:00",
+          1.8,
+          "high"
+        ]
+      ]
+    },
+    "tamsui": {
+      "source": "https://www.cwa.gov.tw/V8/C/M/Fishery/tide_30day_MOD/T500010.html",
+      "datum": "TWVD",
+      "events": [
+        [
+          "2026-12-30T09:18:00+08:00",
+          -1.25,
+          "low",
+          -1.16,
+          0.67
+        ],
+        [
+          "2026-12-30T15:40:00+08:00",
+          1.12,
+          "high",
+          1.2,
+          3.04
+        ],
+        [
+          "2026-12-30T22:03:00+08:00",
+          -1.06,
+          "low",
+          -0.97,
+          0.86
+        ],
+        [
+          "2026-12-31T04:07:00+08:00",
+          0.85,
+          "high",
+          0.93,
+          2.77
+        ]
+      ],
+      "additional_columns": [
+        "local_MSL_m",
+        "chart_datum_m"
+      ]
+    },
+    "harumi": {
+      "source": "https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?S_HILO=on&ds=23&ms=10&stn=TK&ys=2026",
+      "datum": "DL",
+      "events": [
+        [
+          "2026-12-30T09:28:00+09:00",
+          1.66,
+          "high"
+        ],
+        [
+          "2026-12-30T15:41:00+09:00",
+          0.87,
+          "low"
+        ],
+        [
+          "2026-12-30T21:25:00+09:00",
+          1.4,
+          "high"
+        ],
+        [
+          "2026-12-31T03:33:00+09:00",
+          0.73,
+          "low"
+        ]
+      ]
+    },
+    "takamatsu": {
+      "source": "https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?LV=DL&S_HILO=on&S_HOUR=on&de=11&ds=28&me=01&ms=12&stn=TA&ye=2027&ys=2026",
+      "datum": "DL",
+      "events": [
+        [
+          "2026-12-30T09:25:00+09:00",
+          0.47,
+          "low"
+        ],
+        [
+          "2026-12-30T16:04:00+09:00",
+          2.18,
+          "high"
+        ],
+        [
+          "2026-12-30T22:44:00+09:00",
+          0.61,
+          "low"
+        ],
+        [
+          "2026-12-31T04:36:00+09:00",
+          1.75,
+          "high"
+        ]
+      ]
+    }
+  },
+  "jtwc": {
+    "source": "https://www.metoc.navy.mil/jtwc/products/abpwweb.txt",
+    "issue": "2026-12-29T06:00:00Z",
+    "valid_to": "2026-12-30T06:00:00Z",
+    "wnp_tc": 0,
+    "wnp_disturbance": 0,
+    "wnp_subtropical": 0
+  },
+  "swpc": {
+    "source": "https://services.swpc.noaa.gov/text/3-day-forecast.txt",
+    "issued": "2026-12-29T12:30:00Z",
+    "utc_day": "2026-12-30",
+    "kp_max": 1.67,
+    "r1_r2_percent": 15,
+    "r3plus_percent": 1,
+    "s1plus_percent": 1
+  },
+  "limitations": [
+    "Canonical edition 2026-12-29, 2026-12-30 directory 404 at pinned data HEAD",
+    "No matching workflow in recent runs",
+    "Local DNS failure GitHub, Open-Meteo, HKO; web numeric API requests inaccessible",
+    "No current IFS/GFS/ENS/AIFS/EC46/WN3, AQI, WBGT, coastal surge, radar, JMA inundation or Taiwan district CAP",
+    "Partial official records are normalized transcriptions, not complete original payloads"
+  ]
+}

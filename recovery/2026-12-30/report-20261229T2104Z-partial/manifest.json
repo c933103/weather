@@ -1,0 +1,30 @@
+{
+  "schema": "independent_official_partial_v1",
+  "target_date_jst": "2026-12-30",
+  "window_start_utc": "2026-12-29T21:00:00Z",
+  "window_end_utc": "2026-12-30T21:00:00Z",
+  "collection_utc": "2026-12-29T21:04:00Z",
+  "collector_commit": null,
+  "workflow_run_id": null,
+  "execution": "report agent, normalized web sources",
+  "canonical_ready": false,
+  "files": [
+    {
+      "path": "official-normalized.json",
+      "bytes": 9389,
+      "sha256": "e9d6b103909d8f2591e83e062f8fb628ee2849cbb03326ab298501c29d219ac2"
+    },
+    {
+      "path": "validation.json",
+      "bytes": 747,
+      "sha256": "ded1106562323c7916a809b89734816f1feebd62d1e112d6d11cd4e6d3bf4c32"
+    }
+  ],
+  "missing": [
+    "Canonical edition 2026-12-29, 2026-12-30 directory 404 at pinned data HEAD",
+    "No matching workflow in recent runs",
+    "Local DNS failure GitHub, Open-Meteo, HKO; web numeric API requests inaccessible",
+    "No current IFS/GFS/ENS/AIFS/EC46/WN3, AQI, WBGT, coastal surge, radar, JMA inundation or Taiwan district CAP",
+    "Partial official records are normalized transcriptions, not complete original payloads"
+  ]
+}

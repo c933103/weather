@@ -1,0 +1,15 @@
+{
+  "target_date_jst": "2026-12-30",
+  "partial": true,
+  "verified_window": false,
+  "canonical_ready": false,
+  "model_charts_ready": false,
+  "source_note": "Official forecast and tide source values transcribed, no independent model calculations. Exact 24h tide extrema selected from listed events.",
+  "missing": [
+    "Canonical edition 2026-12-29, 2026-12-30 directory 404 at pinned data HEAD",
+    "No matching workflow in recent runs",
+    "Local DNS failure GitHub, Open-Meteo, HKO; web numeric API requests inaccessible",
+    "No current IFS/GFS/ENS/AIFS/EC46/WN3, AQI, WBGT, coastal surge, radar, JMA inundation or Taiwan district CAP",
+    "Partial official records are normalized transcriptions, not complete original payloads"
+  ]
+}
