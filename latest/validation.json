@@ -45,8 +45,8 @@
     }
   },
   "schema": "east_asia_weather_validation_v1",
-  "generated_at_utc": "2026-12-29T02:57:58.481938+00:00",
-  "target_date_jst": "2026-12-29",
+  "generated_at_utc": "2026-12-30T01:39:38.937629+00:00",
+  "target_date_jst": "2026-12-30",
   "cities": {
     "Hong Kong": {
       "temperature": {
@@ -169,7 +169,7 @@
       },
       "fog": {
         "status": "ok",
-        "detail": "classification: mist"
+        "detail": "low visibility corroborated by humidity / dew-point spread / low cloud at the same hours"
       },
       "frost": {
         "status": "ok",
@@ -325,7 +325,7 @@
       },
       "fog": {
         "status": "ok",
-        "detail": "classification: none"
+        "detail": "classification: mist"
       },
       "frost": {
         "status": "ok",
@@ -430,7 +430,7 @@
   "products": {
     "chart": {
       "status": "ok",
-      "detail": "PNG signature ok, 288580 bytes"
+      "detail": "PNG signature ok, 291921 bytes"
     },
     "chart_svg": {
       "status": "ok",
@@ -438,7 +438,7 @@
     },
     "chart_aifs": {
       "status": "ok",
-      "detail": "PNG signature ok, 281599 bytes"
+      "detail": "PNG signature ok, 280588 bytes"
     },
     "chart_aifs_svg": {
       "status": "ok",
@@ -446,7 +446,7 @@
     },
     "chart_official": {
       "status": "ok",
-      "detail": "PNG signature ok, 275601 bytes"
+      "detail": "PNG signature ok, 276205 bytes"
     },
     "chart_official_svg": {
       "status": "ok",
@@ -490,8 +490,8 @@
       ],
       "hko_daily_points": 18,
       "annotation_counts": {
-        "official_weather": 17,
-        "ifs_weather_reference": 11,
+        "official_weather": 15,
+        "ifs_weather_reference": 13,
         "ifs_confidence_reference": 28,
         "jma_precipitation_reliability": 5
       },
