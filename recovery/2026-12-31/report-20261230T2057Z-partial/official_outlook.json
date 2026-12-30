@@ -1,0 +1,220 @@
+{
+  "schema": "partial_official_outlook_v1",
+  "target_date_jst": "2026-12-31",
+  "hko": {
+    "url": "https://my.weather.gov.hk/hko/textonly/v2/forecast/ndayc.htm",
+    "issued": "2026-12-31T00:00:00+08:00",
+    "dates": [
+      "2026-12-31",
+      "2027-01-01",
+      "2027-01-02",
+      "2027-01-03",
+      "2027-01-04",
+      "2027-01-05",
+      "2027-01-06",
+      "2027-01-07",
+      "2027-01-08"
+    ],
+    "high_c": [
+      23,
+      21,
+      19,
+      17,
+      20,
+      20,
+      17,
+      17,
+      18
+    ],
+    "low_c": [
+      19,
+      16,
+      14,
+      13,
+      15,
+      15,
+      13,
+      11,
+      12
+    ],
+    "rh_range_percent": [
+      [
+        70,
+        95
+      ],
+      [
+        50,
+        85
+      ],
+      [
+        50,
+        85
+      ],
+      [
+        45,
+        75
+      ],
+      [
+        60,
+        80
+      ],
+      [
+        60,
+        85
+      ],
+      [
+        55,
+        85
+      ],
+      [
+        35,
+        60
+      ],
+      [
+        45,
+        65
+      ]
+    ],
+    "weather_icon_codes": [
+      54,
+      92,
+      92,
+      52,
+      51,
+      52,
+      92,
+      93,
+      93
+    ],
+    "wind_today": "E Beaufort 3, evening N 4 occasionally 5"
+  },
+  "tokyo": {
+    "url": "https://www.jma.go.jp/bosai/forecast/data/forecast/130000.json",
+    "corroborating_url": "https://sp.mainichi.jp/weather/forecast/details.html?city=030101",
+    "short_issued": "2026-12-31T05:00:00+09:00",
+    "weekly_issued": "2026-12-30T17:00:00+09:00",
+    "high_c": [
+      10,
+      14,
+      11,
+      9,
+      11,
+      11,
+      11
+    ],
+    "low_c": [
+      3,
+      4,
+      1,
+      2,
+      1,
+      2,
+      2
+    ],
+    "first_day_low_previous_edition": true,
+    "probability_6h": [
+      0,
+      20,
+      80,
+      50
+    ],
+    "bay_wave_m": [
+      0.5,
+      1
+    ],
+    "next_day_bay_wave_m": [
+      1,
+      2
+    ],
+    "weekly_high_lower": [
+      8,
+      7,
+      8,
+      9,
+      8
+    ],
+    "weekly_high_upper": [
+      12,
+      11,
+      13,
+      14,
+      13
+    ],
+    "weekly_low_lower": [
+      -1,
+      0,
+      -1,
+      -1,
+      0
+    ],
+    "weekly_low_upper": [
+      2,
+      3,
+      3,
+      4,
+      4
+    ],
+    "weekly_precip_confidence": [
+      "A",
+      "A",
+      "A",
+      "A",
+      "A"
+    ]
+  },
+  "retained_jma_5day": {
+    "source_commit": "536ee9a0d4c9c058317510ad88b962c20e719862",
+    "path": "latest/official_outlook.json",
+    "source_product_updated_utc": "2026-12-29T20:00:00Z",
+    "centers": [
+      "2027-01-06",
+      "2027-01-07",
+      "2027-01-08",
+      "2027-01-09",
+      "2027-01-10"
+    ],
+    "high_c": [
+      10,
+      10,
+      10,
+      10,
+      11
+    ],
+    "high_lower": [
+      9,
+      9,
+      9,
+      9,
+      9
+    ],
+    "high_upper": [
+      12,
+      11,
+      12,
+      12,
+      13
+    ],
+    "low_c": [
+      2,
+      2,
+      1,
+      1,
+      2
+    ],
+    "low_lower": [
+      1,
+      1,
+      0,
+      0,
+      0
+    ],
+    "low_upper": [
+      3,
+      3,
+      3,
+      3,
+      4
+    ],
+    "current_update_unverified": true
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "schema": "partial_recovery_validation_v1",
+  "target_date_jst": "2026-12-31",
+  "canonical_manifest_date": "2026-12-30",
+  "canonical_data_sha": "536ee9a0d4c9c058317510ad88b962c20e719862",
+  "recovery_directory_status": 404,
+  "collection_started_utc": "2026-12-30T20:57:08Z",
+  "local_collector_executed": false,
+  "reason": "local DNS failure and current model API retrieval failed; same-edition artifacts not found",
+  "missing": [
+    "IFS hourly and ensembles",
+    "GFS",
+    "CAMS AQI and UV",
+    "WeatherNext3",
+    "EC46 regional",
+    "ECMWF cyclone tracks",
+    "HKO radar original",
+    "HKO plume graphics",
+    "JMA current week2 update",
+    "JMA Kikikuru",
+    "WRA and CWA district alerts",
+    "STOFS",
+    "WBGT",
+    "gust",
+    "24h precipitation accumulation",
+    "verified IFS and AIFS charts"
+  ],
+  "chart_note": "Partial official chart rendered in private PDF; PNG and SVG not transferred to GitHub in this run",
+  "data_note": "Normalized public facts only, not original machine-readable hourly files. No unverified zero or stale model replacement."
+}

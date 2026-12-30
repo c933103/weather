@@ -1,0 +1,51 @@
+{
+  "schema": "partial_recovery_manifest_v1",
+  "target_date_jst": "2026-12-31",
+  "window_start_utc": "2026-12-30T21:00:00Z",
+  "window_end_utc": "2026-12-31T21:00:00Z",
+  "collection_started_utc": "2026-12-30T20:57:08Z",
+  "collector_commit": null,
+  "workflow_run_id": null,
+  "provenance": "agent web partial recovery; no canonical promotion",
+  "source_data_head": "536ee9a0d4c9c058317510ad88b962c20e719862",
+  "files": [
+    {
+      "path": "official-recovery.json",
+      "bytes": 8951,
+      "sha256": "07dbd400551307f66592ccd702121786e0595a7a052fd328f3ac6935c4d04497"
+    },
+    {
+      "path": "official_outlook.json",
+      "bytes": 3085,
+      "sha256": "5501db5f9289c3cf624180eeffe898b142a01f737ac23c364f75e4c843115dbc"
+    },
+    {
+      "path": "calculated.json",
+      "bytes": 700,
+      "sha256": "4eb5523375dae3614992891d23c406ee806307a60abc0a8a9a0846b3dfce53c8"
+    },
+    {
+      "path": "validation.json",
+      "bytes": 1086,
+      "sha256": "2596dbda4e510e32c1d02297390450c2a9b2a396338d780b91bb1897163baeac"
+    }
+  ],
+  "missing": [
+    "IFS hourly and ensembles",
+    "GFS",
+    "CAMS AQI and UV",
+    "WeatherNext3",
+    "EC46 regional",
+    "ECMWF cyclone tracks",
+    "HKO radar original",
+    "HKO plume graphics",
+    "JMA current week2 update",
+    "JMA Kikikuru",
+    "WRA and CWA district alerts",
+    "STOFS",
+    "WBGT",
+    "gust",
+    "24h precipitation accumulation",
+    "verified IFS and AIFS charts"
+  ]
+}

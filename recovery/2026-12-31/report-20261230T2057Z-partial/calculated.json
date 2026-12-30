@@ -1,0 +1,41 @@
+{
+  "schema": "partial_recovery_sample_statistics_v1",
+  "target_date_jst": "2026-12-31",
+  "point_sample_count": 8,
+  "window": "06 JST to next 06 JST, 3-hour samples",
+  "not_hourly_ifs": true,
+  "tokyo": {
+    "temperature_min_max_c": [
+      5,
+      10
+    ],
+    "rh_min_mean_max": [
+      58,
+      73,
+      93
+    ],
+    "wind_mean_max_ms": [
+      2.625,
+      4
+    ],
+    "modal": "NNW",
+    "windchill_min_c": 2.4903148760831475
+  },
+  "takamatsu": {
+    "temperature_min_max_c": [
+      5,
+      9
+    ],
+    "rh_min_mean_max": [
+      72,
+      94.75,
+      100
+    ],
+    "wind_mean_max_ms": [
+      3,
+      6
+    ],
+    "modal": "W",
+    "windchill_min_c": 3.6920326019561744
+  }
+}

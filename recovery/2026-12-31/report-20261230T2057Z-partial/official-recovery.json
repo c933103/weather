@@ -1,0 +1,512 @@
+{
+  "hko_daily": {
+    "url": "https://my.weather.gov.hk/hko/textonly/v2/forecast/ndayc.htm",
+    "issued": "2026-12-31T00:00:00+08:00",
+    "dates": [
+      "2026-12-31",
+      "2027-01-01",
+      "2027-01-02",
+      "2027-01-03",
+      "2027-01-04",
+      "2027-01-05",
+      "2027-01-06",
+      "2027-01-07",
+      "2027-01-08"
+    ],
+    "high_c": [
+      23,
+      21,
+      19,
+      17,
+      20,
+      20,
+      17,
+      17,
+      18
+    ],
+    "low_c": [
+      19,
+      16,
+      14,
+      13,
+      15,
+      15,
+      13,
+      11,
+      12
+    ],
+    "rh_range_percent": [
+      [
+        70,
+        95
+      ],
+      [
+        50,
+        85
+      ],
+      [
+        50,
+        85
+      ],
+      [
+        45,
+        75
+      ],
+      [
+        60,
+        80
+      ],
+      [
+        60,
+        85
+      ],
+      [
+        55,
+        85
+      ],
+      [
+        35,
+        60
+      ],
+      [
+        45,
+        65
+      ]
+    ],
+    "weather_icon_codes": [
+      54,
+      92,
+      92,
+      52,
+      51,
+      52,
+      92,
+      93,
+      93
+    ],
+    "wind_today": "E Beaufort 3, evening N 4 occasionally 5"
+  },
+  "jma_tokyo": {
+    "url": "https://www.jma.go.jp/bosai/forecast/data/forecast/130000.json",
+    "corroborating_url": "https://sp.mainichi.jp/weather/forecast/details.html?city=030101",
+    "short_issued": "2026-12-31T05:00:00+09:00",
+    "weekly_issued": "2026-12-30T17:00:00+09:00",
+    "high_c": [
+      10,
+      14,
+      11,
+      9,
+      11,
+      11,
+      11
+    ],
+    "low_c": [
+      3,
+      4,
+      1,
+      2,
+      1,
+      2,
+      2
+    ],
+    "first_day_low_previous_edition": true,
+    "probability_6h": [
+      0,
+      20,
+      80,
+      50
+    ],
+    "bay_wave_m": [
+      0.5,
+      1
+    ],
+    "next_day_bay_wave_m": [
+      1,
+      2
+    ],
+    "weekly_high_lower": [
+      8,
+      7,
+      8,
+      9,
+      8
+    ],
+    "weekly_high_upper": [
+      12,
+      11,
+      13,
+      14,
+      13
+    ],
+    "weekly_low_lower": [
+      -1,
+      0,
+      -1,
+      -1,
+      0
+    ],
+    "weekly_low_upper": [
+      2,
+      3,
+      3,
+      4,
+      4
+    ],
+    "weekly_precip_confidence": [
+      "A",
+      "A",
+      "A",
+      "A",
+      "A"
+    ]
+  },
+  "jma_takamatsu": {
+    "url": "https://www.amecs.co.jp/wx/forecast/2/370000.html",
+    "issued": "2026-12-31T05:00:00+09:00",
+    "high_c": 9,
+    "next_day_high_c": 6,
+    "next_day_low_c": 5,
+    "probability_6h": [
+      70,
+      90,
+      70,
+      40
+    ],
+    "wave_m": [
+      0.5,
+      1
+    ],
+    "next_day_wave_m": [
+      2,
+      1.5
+    ],
+    "next_day_snow_possible": true
+  },
+  "cwa_taipei": {
+    "url": "https://weather.yam.com/news/article/taiwan-weekly-20261228",
+    "reported_source_issued": "2026-12-30T05:00:00+08:00",
+    "daytime_c": [
+      18,
+      22
+    ],
+    "next_day_daytime_c": [
+      13,
+      14
+    ],
+    "evening_rain_possible": true,
+    "scope": "municipal daytime forecast, not 24h point"
+  },
+  "hko_marine": {
+    "url": "https://www.info.gov.hk/gia/wr/202612/31/P2026123100064.htm",
+    "issued": "2026-12-31T03:30:00+08:00",
+    "all_zones_strong_wind_warning": true,
+    "local_waters_wind_beaufort_end": 7
+  },
+  "jt": {
+    "url": "https://www.metoc.navy.mil/jtwc/products/abpwweb.txt",
+    "issued": "2026-12-30T06:00:00Z",
+    "valid_until": "2026-12-31T06:00:00Z",
+    "west_north_pacific": {
+      "tropical_cyclones": [],
+      "disturbances": [],
+      "subtropical": []
+    },
+    "south_pacific": {
+      "tropical_cyclones": [],
+      "disturbances": [],
+      "subtropical": []
+    }
+  },
+  "swpc": {
+    "url": "https://services.swpc.noaa.gov/text/3-day-forecast.txt",
+    "issued": "2026-12-30T12:30:00Z",
+    "dates_utc": [
+      "2026-12-31",
+      "2027-01-01"
+    ],
+    "kp_3h": [
+      [
+        1.67,
+        1.33,
+        1.33,
+        1.33,
+        1.67,
+        1.33,
+        1.67,
+        1.33
+      ],
+      [
+        2.33,
+        2.67,
+        2.67,
+        2.33,
+        2.33,
+        2.33,
+        2.33,
+        2
+      ]
+    ],
+    "r1_r2_percent": [
+      15,
+      15
+    ],
+    "r3_plus_percent": [
+      1,
+      1
+    ],
+    "s1_plus_percent": [
+      1,
+      1
+    ]
+  },
+  "snow": {
+    "url": "https://newsdig.tbs.co.jp/articles/-/3190843?display=1",
+    "jma_information_issued": "2026-12-30T16:41:00+09:00",
+    "window_start": "2027-01-01T18:00:00+09:00",
+    "window_end": "2027-01-02T18:00:00+09:00",
+    "regional_local_max_cm": {
+      "tohoku": 70,
+      "kanto_koshin": 70,
+      "hokuriku": 70,
+      "hokkaido": 50,
+      "tokai": 50,
+      "kinki": 50
+    }
+  },
+  "tides": {
+    "hong_kong": {
+      "sources": [
+        "https://www.hko.gov.hk/tide/eQUBtext2026.html",
+        "https://www.hko.gov.hk/tide/eQUBtext2027.html"
+      ],
+      "datum": "CD",
+      "events": [
+        [
+          "2026-12-31T08:38:00+08:00",
+          "low",
+          0.98
+        ],
+        [
+          "2026-12-31T16:22:00+08:00",
+          "high",
+          1.87
+        ],
+        [
+          "2026-12-31T21:36:00+08:00",
+          "low",
+          1.4
+        ],
+        [
+          "2027-01-01T04:26:00+08:00",
+          "high",
+          1.57
+        ]
+      ]
+    },
+    "taipei": {
+      "source": "https://www.cwa.gov.tw/V8/C/M/Fishery/tide_30day_MOD/T500010.html",
+      "station": "Tamsui",
+      "datums": [
+        "TWVD",
+        "local MSL",
+        "chart datum"
+      ],
+      "unit": "m",
+      "publication_update_unverified": true,
+      "events": [
+        [
+          "2026-12-31T10:19:00+08:00",
+          "low",
+          -0.99,
+          -0.91,
+          0.92
+        ],
+        [
+          "2026-12-31T16:35:00+08:00",
+          "high",
+          0.99,
+          1.07,
+          2.91
+        ],
+        [
+          "2026-12-31T23:05:00+08:00",
+          "low",
+          -1.09,
+          -1,
+          0.83
+        ]
+      ]
+    },
+    "tokyo": {
+      "source": "https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?stn=TK",
+      "datum": "JMA tide table datum",
+      "events": [
+        [
+          "2026-12-31T09:57:00+09:00",
+          "high",
+          1.66
+        ],
+        [
+          "2026-12-31T17:00:00+09:00",
+          "low",
+          0.8
+        ],
+        [
+          "2026-12-31T23:01:00+09:00",
+          "high",
+          1.27
+        ],
+        [
+          "2027-01-01T04:21:00+09:00",
+          "low",
+          0.95
+        ]
+      ]
+    },
+    "takamatsu": {
+      "source": "https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?stn=TA",
+      "datum": "JMA tide table datum",
+      "events": [
+        [
+          "2026-12-31T10:28:00+09:00",
+          "low",
+          0.74
+        ],
+        [
+          "2026-12-31T16:47:00+09:00",
+          "high",
+          2.06
+        ],
+        [
+          "2026-12-31T23:37:00+09:00",
+          "low",
+          0.48
+        ]
+      ]
+    }
+  },
+  "point": {
+    "provider": "Weather Map via Yahoo Japan",
+    "sample_window": "2026-12-31 06:00 JST to 2027-01-01 03:00 JST inclusive",
+    "interval_hours": 3,
+    "not_ifs": true,
+    "local_times": [
+      "2026-12-31T06:00:00+09:00",
+      "2026-12-31T09:00:00+09:00",
+      "2026-12-31T12:00:00+09:00",
+      "2026-12-31T15:00:00+09:00",
+      "2026-12-31T18:00:00+09:00",
+      "2026-12-31T21:00:00+09:00",
+      "2027-01-01T00:00:00+09:00",
+      "2027-01-01T03:00:00+09:00"
+    ],
+    "tokyo": {
+      "url": "https://weather.yahoo.co.jp/weather/jp/13/4410/13103.html",
+      "issued": "2026-12-31T05:00:00+09:00",
+      "temperature_c": [
+        5,
+        6,
+        9,
+        10,
+        8,
+        6,
+        6,
+        6
+      ],
+      "humidity_percent": [
+        62,
+        58,
+        58,
+        59,
+        77,
+        88,
+        93,
+        89
+      ],
+      "wind_ms": [
+        3,
+        3,
+        1,
+        2,
+        2,
+        4,
+        4,
+        2
+      ],
+      "direction": [
+        "NNW",
+        "NNW",
+        "NNW",
+        "S",
+        "NNW",
+        "NNW",
+        "N",
+        "NNW"
+      ],
+      "precip_display_mm": [
+        0,
+        0,
+        0,
+        0.4,
+        2,
+        5,
+        0.9,
+        0.1
+      ]
+    },
+    "takamatsu": {
+      "url": "https://weather.yahoo.co.jp/weather/jp/37/7200/37201.html",
+      "issued": "2026-12-31T04:00:00+09:00",
+      "temperature_c": [
+        5,
+        6,
+        9,
+        8,
+        8,
+        8,
+        8,
+        9
+      ],
+      "humidity_percent": [
+        100,
+        99,
+        97,
+        100,
+        100,
+        98,
+        92,
+        72
+      ],
+      "wind_ms": [
+        1,
+        3,
+        3,
+        3,
+        2,
+        3,
+        3,
+        6
+      ],
+      "direction": [
+        "SE",
+        "E",
+        "ENE",
+        "N",
+        "NW",
+        "WNW",
+        "W",
+        "W"
+      ],
+      "precip_display_mm": [
+        0.9,
+        1,
+        4,
+        6,
+        4,
+        0.6,
+        0.2,
+        0.2
+      ]
+    }
+  }
+}
