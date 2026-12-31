@@ -1,0 +1,36 @@
+{
+  "schema": "manual_partial_recovery_v1",
+  "target_date_jst": "2027-01-01",
+  "window_start_utc": "2026-12-31T21:00:00Z",
+  "window_end_utc": "2027-01-01T21:00:00Z",
+  "collection_started_utc": "2026-12-31T21:03:00Z",
+  "collection_end_utc": null,
+  "collector_commit": null,
+  "workflow_run_id": null,
+  "model_initialization": null,
+  "base_data_commit": "e8586b4d1b695bb2045d35ab18a6978024204dc6",
+  "publication": "independent partial public numerical facts, not canonical",
+  "files": [
+    {
+      "path": "official.json",
+      "bytes": 2249,
+      "sha256": "fd49d187e976fa4e5e98e8dd1625ddeec32e4f485aa620c20c87f8a7b7c9a450"
+    }
+  ],
+  "validation": {
+    "ifs": "not retrieved",
+    "official": "date and units checked; partial 3-hour samples not exact hourly",
+    "tides": "official calendar events, HK rounded",
+    "radar": "unavailable",
+    "wn3": "unavailable",
+    "tc_tracks": "unavailable",
+    "charts": "no original model charts",
+    "aqi": "unavailable",
+    "kikikuru": "stale snapshot rejected",
+    "jma_week2": "fresh product unavailable",
+    "hko_probability": "unavailable",
+    "pressure": "unavailable",
+    "gust": "unavailable",
+    "wbgt": "unavailable"
+  }
+}
