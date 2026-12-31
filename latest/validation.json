@@ -45,8 +45,8 @@
     }
   },
   "schema": "east_asia_weather_validation_v1",
-  "generated_at_utc": "2026-12-30T01:39:38.937629+00:00",
-  "target_date_jst": "2026-12-30",
+  "generated_at_utc": "2026-12-31T01:03:08.147329+00:00",
+  "target_date_jst": "2026-12-31",
   "cities": {
     "Hong Kong": {
       "temperature": {
@@ -95,7 +95,7 @@
       },
       "fog": {
         "status": "ok",
-        "detail": "classification: none"
+        "detail": "classification: mist"
       },
       "frost": {
         "status": "ok",
@@ -274,8 +274,8 @@
         "detail": "pollen state (in season / out of season / not yet published / unavailable) must be read from the source itself; none of these states is a zero"
       },
       "official_warning": {
-        "status": "ok",
-        "detail": "0 exact-area official alerts; zero is a current warning snapshot, not a 24h safety forecast"
+        "status": "caution",
+        "detail": "municipal warning applicability: caution; R8 JSON is per-phenomenon latest history, not a current full municipal snapshot; issue times can be old for ongoing event-driven warnings"
       }
     },
     "Takamatsu": {
@@ -430,7 +430,7 @@
   "products": {
     "chart": {
       "status": "ok",
-      "detail": "PNG signature ok, 291921 bytes"
+      "detail": "PNG signature ok, 289113 bytes"
     },
     "chart_svg": {
       "status": "ok",
@@ -438,7 +438,7 @@
     },
     "chart_aifs": {
       "status": "ok",
-      "detail": "PNG signature ok, 280588 bytes"
+      "detail": "PNG signature ok, 290065 bytes"
     },
     "chart_aifs_svg": {
       "status": "ok",
@@ -446,7 +446,7 @@
     },
     "chart_official": {
       "status": "ok",
-      "detail": "PNG signature ok, 276205 bytes"
+      "detail": "PNG signature ok, 272638 bytes"
     },
     "chart_official_svg": {
       "status": "ok",
@@ -490,8 +490,8 @@
       ],
       "hko_daily_points": 18,
       "annotation_counts": {
-        "official_weather": 15,
-        "ifs_weather_reference": 13,
+        "official_weather": 14,
+        "ifs_weather_reference": 14,
         "ifs_confidence_reference": 28,
         "jma_precipitation_reliability": 5
       },
