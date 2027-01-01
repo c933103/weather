@@ -95,6 +95,20 @@ class InundationDisplayTests(unittest.TestCase):
                     cities = json.loads(out.read_bytes())['cities']
                     self.assertEqual(tuple(cities[k]['status'] for k in jma.CITY_KEYS), statuses)
 
+    def test_morning_collector_does_not_publish_after_acquisition_crosses_cutoff(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'jma.json'
+            started = self.at + dt.timedelta(minutes=14,seconds=59)
+            completed = started + dt.timedelta(seconds=2)
+            record = jma.collect_display(self.at, self.fetch)
+            with (patch.object(jma, 'dt', wraps=dt) as clock,
+                  patch.object(jma, 'collect_display', return_value=record),
+                  patch.object(sys, 'argv', ['jma_kikikuru.py', '--morning', '--out', str(out)]),
+                  patch('builtins.print')):
+                clock.datetime.now.side_effect = (started, completed)
+                jma.main()
+            self.assertFalse(out.exists())
+
     def test_morning_collector_skips_at_six_without_leaving_a_snapshot(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / 'jma.json'
@@ -227,6 +241,32 @@ class ReportIntakeTests(unittest.TestCase):
         self.assertNotIn('category', result['cities']['takamatsu'])
         self.assertEqual(result['cities']['tokyo_minato']['status'], 'shaded')
         self.assertEqual(result['direct_snapshot']['cities']['takamatsu']['status'], 'unavailable')
+
+    def test_direct_fallback_records_its_own_actual_start_and_finish(self):
+        start = self.at + dt.timedelta(seconds=8)
+        done = start + dt.timedelta(seconds=3)
+        direct = dict(self.record, analysis_at_utc='2026-12-02T20:50:00+00:00',
+                      collected_at_utc=start.isoformat(),
+                      cities={'takamatsu': recorded_point('takamatsu', '20261202205000')})
+        self.record['cities'].pop('takamatsu')
+        with (patch.object(reader, 'fetch_json', side_effect=[{'object': {'sha': self.commit}}, self.record]),
+              patch.object(reader, 'collect_display', return_value=direct) as collect):
+            times = iter((start, done))
+            result = reader.read_display(self.repository, self.day, self.at, live_fallback=True, clock=lambda:next(times))
+        collect.assert_called_once_with(start, cities=['takamatsu'])
+        self.assertEqual(result['cities']['takamatsu']['collected_at_utc'], start.isoformat())
+        self.assertEqual(result['cities']['takamatsu']['collection_completed_at_utc'], done.isoformat())
+        self.assertEqual(result['cities']['takamatsu']['collection_timing_status'], 'completed_recorded')
+
+    def test_direct_recovery_never_reads_cross_date(self):
+        at = self.at.replace(hour=14, minute=59, second=59)
+        with (patch.object(reader, 'fetch_json', side_effect=OSError('failed')),
+              patch.object(reader, 'collect_display') as collect):
+            result = reader.read_display(self.repository, '2026-12-02', at, live_fallback=True,
+                                         clock=lambda: at+dt.timedelta(seconds=1))
+        collect.assert_not_called()
+        self.assertIn('outside the edition date', result['direct_error'])
+        self.assertEqual(result['cities']['takamatsu']['source_receipt_status'],'not_applicable')
 
     def test_connector_snapshot_uses_same_validation_without_a_new_ref_read(self):
         with tempfile.TemporaryDirectory() as tmp:
