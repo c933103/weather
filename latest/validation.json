@@ -45,8 +45,8 @@
     }
   },
   "schema": "east_asia_weather_validation_v1",
-  "generated_at_utc": "2026-12-31T01:03:08.147329+00:00",
-  "target_date_jst": "2026-12-31",
+  "generated_at_utc": "2027-01-01T01:24:46.381454+00:00",
+  "target_date_jst": "2027-01-01",
   "cities": {
     "Hong Kong": {
       "temperature": {
@@ -95,7 +95,7 @@
       },
       "fog": {
         "status": "ok",
-        "detail": "classification: mist"
+        "detail": "classification: none"
       },
       "frost": {
         "status": "ok",
@@ -119,7 +119,7 @@
       },
       "official_warning": {
         "status": "ok",
-        "detail": "0 exact-area official alerts; zero is a current warning snapshot, not a 24h safety forecast"
+        "detail": "2 exact-area official alerts; zero is a current warning snapshot, not a 24h safety forecast"
       }
     },
     "Taipei": {
@@ -169,7 +169,7 @@
       },
       "fog": {
         "status": "ok",
-        "detail": "low visibility corroborated by humidity / dew-point spread / low cloud at the same hours"
+        "detail": "classification: none"
       },
       "frost": {
         "status": "ok",
@@ -196,12 +196,12 @@
         "detail": "municipal warning applicability: caution; not independently validated"
       },
       "wra_urban_warning": {
-        "status": "caution",
-        "detail": "WRA urban_inundation: unassessed; 0 alerts explicitly scoped to Taipei; separate from rainfall and GloFAS point screens"
+        "status": "missing",
+        "detail": "WRA urban_inundation: missing; 0 alerts explicitly scoped to Taipei; separate from rainfall and GloFAS point screens"
       },
       "wra_river_warning": {
-        "status": "caution",
-        "detail": "WRA river_level: unassessed; 0 alerts explicitly scoped to Taipei; separate from rainfall and GloFAS point screens"
+        "status": "missing",
+        "detail": "WRA river_level: missing; 0 alerts explicitly scoped to Taipei; separate from rainfall and GloFAS point screens"
       }
     },
     "Tokyo Minato Ward": {
@@ -274,8 +274,8 @@
         "detail": "pollen state (in season / out of season / not yet published / unavailable) must be read from the source itself; none of these states is a zero"
       },
       "official_warning": {
-        "status": "caution",
-        "detail": "municipal warning applicability: caution; R8 JSON is per-phenomenon latest history, not a current full municipal snapshot; issue times can be old for ongoing event-driven warnings"
+        "status": "ok",
+        "detail": "3 exact-area official alerts; zero is a current warning snapshot, not a 24h safety forecast"
       }
     },
     "Takamatsu": {
@@ -325,7 +325,7 @@
       },
       "fog": {
         "status": "ok",
-        "detail": "classification: mist"
+        "detail": "classification: none"
       },
       "frost": {
         "status": "ok",
@@ -348,8 +348,8 @@
         "detail": "pollen state (in season / out of season / not yet published / unavailable) must be read from the source itself; none of these states is a zero"
       },
       "official_warning": {
-        "status": "caution",
-        "detail": "municipal warning applicability: caution; R8 JSON is per-phenomenon latest history, not a current full municipal snapshot; issue times can be old for ongoing event-driven warnings"
+        "status": "ok",
+        "detail": "3 exact-area official alerts; zero is a current warning snapshot, not a 24h safety forecast"
       }
     }
   },
@@ -376,12 +376,12 @@
         "detail": "caution: CWA municipality and positive-only CAP coverage does not establish all-hazard coverage"
       },
       "wra_urban_inundation": {
-        "status": "caution",
-        "detail": "unassessed: WRA no-warning template has no producer snapshot time"
+        "status": "missing",
+        "detail": "missing: exact-area alerts and issue/valid times retained"
       },
       "wra_river_level": {
-        "status": "caution",
-        "detail": "unassessed: WRA no-warning template has no producer snapshot time"
+        "status": "missing",
+        "detail": "missing: exact-area alerts and issue/valid times retained"
       }
     }
   },
@@ -413,7 +413,9 @@
       }
     ],
     "new_source_failures": [
-      "wra/inundation_public_index"
+      "wra/inundation_public_index",
+      "wra/inundation_warning",
+      "wra/river_level_warning"
     ],
     "quality_state": "partial",
     "quality_reasons": [
@@ -421,7 +423,8 @@
       "Urban inundation warning/risk feeds still need independent city-specific validation; rainfall and GloFAS point discharge alone do not establish inundation depth.",
       "Weathernews pollen numeric arrays were retrieved, but the public pages are closed for spring-season preparation; operational applicability remains unverified.",
       "Regional 3x3 sample grids provide actual 384h mean/spread guidance; official cyclone tracks and warnings must be combined with the grid at 06:00. The grid alone is not complete spatial cyclone coverage.",
-      "jma/kagawa_warnings: stale source timestamp; not current evidence",
+      "wra/river_level_warning: request failed (403)",
+      "wra/inundation_warning: request failed (403)",
       "wra/inundation_public_index: request failed (None)",
       "ecmwf/cyclone_product: request failed (404)"
     ],
@@ -430,7 +433,7 @@
   "products": {
     "chart": {
       "status": "ok",
-      "detail": "PNG signature ok, 289113 bytes"
+      "detail": "PNG signature ok, 291766 bytes"
     },
     "chart_svg": {
       "status": "ok",
@@ -438,7 +441,7 @@
     },
     "chart_aifs": {
       "status": "ok",
-      "detail": "PNG signature ok, 290065 bytes"
+      "detail": "PNG signature ok, 282366 bytes"
     },
     "chart_aifs_svg": {
       "status": "ok",
@@ -446,7 +449,7 @@
     },
     "chart_official": {
       "status": "ok",
-      "detail": "PNG signature ok, 272638 bytes"
+      "detail": "PNG signature ok, 274234 bytes"
     },
     "chart_official_svg": {
       "status": "ok",
