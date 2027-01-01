@@ -1,0 +1,6 @@
+Independent snapshot replay: both points and receipt bytes matched; synthetic annotation passed; exact expiry rejected
+6 source files match pinned Git blobs, sizes and SHA-256
+entrypoints: 4 files: missing ifs_cyclone
+entrypoints: 5 files: missing official_hazards
+entrypoints: 5 files: missing ifs_cyclone
+entrypoints: 6 files: both OK
