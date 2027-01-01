@@ -76,6 +76,30 @@ class ConsumerTests(unittest.TestCase):
         good,_ = self.run_consume()
         for table in [good,TABLE.replace('東京港区 | 高松'.encode(),'高松 | 東京港区'.encode()), TABLE+TABLE]:
             with self.assertRaises(ValueError): self.run_consume(table=table)
+    def test_foreign_remarks_must_not_borrow_a_correct_header(self):
+        first = TABLE.split('| 特記'.encode())[0]
+        wrong = TABLE.replace('東京港区 | 高松'.encode(), '高松 | 東京港区'.encode())
+        for between in (b'', b'\n', b'\nPart 3\n'):
+            with self.assertRaises(ValueError):
+                self.run_consume(table=first + between + wrong)
+
+    def test_point_expiring_during_read_does_not_drop_other_point(self):
+        record = self.record()
+        start = self.start - dt.timedelta(seconds=1)
+        finished = self.start + dt.timedelta(seconds=1)
+        old = recorded_point('takamatsu', '20261231200000', 'unshaded')
+        old.update(analysis_at_utc='2026-12-31T20:00:00+00:00',
+                   collected_at_utc='2026-12-31T20:45:00+00:00', route='github_sidecar',
+                   source_receipt_status='legacy_unrecorded', data_commit='c'*40)
+        old['report_ja'] = reader.report_text('takamatsu', old)
+        record['cities']['takamatsu'] = old
+        final = reader.finalize_receipt(record, start, finished)
+        out, proof = self.run_consume(final)
+        self.assertEqual(proof['point_statuses'], {'tokyo_minato':'shaded', 'takamatsu':'unavailable'})
+        self.assertIn('高松（指定地点）取得不可'.encode(), out)
+        self.assertIn('東京港区（指定地点）注意'.encode(), out)
+        self.assertNotIn(b'05:00 JST', out)
+
     def test_post_cutoff_is_explicit_and_unavailable_not_all_clear(self):
         r = self.record()
         r['reader_started_at_utc'] = '2026-12-31T21:05:00+00:00'

@@ -4,6 +4,7 @@ import argparse
 import datetime as dt
 import hashlib
 import json
+import re
 from pathlib import Path
 
 from jma_kikikuru import CATEGORIES, CITY_KEYS, INDEX, JST, MAP, MAX_AGE, matching_receipt, parse_time, point_matches_analysis
@@ -74,9 +75,24 @@ def add_points(table_bytes, receipt_bytes, day):
             raise ValueError('unavailable point cannot claim a source receipt')
         labels.append(label + f'（{ATTRIBUTION}）')
     lines = table_bytes.decode('utf-8').splitlines(keepends=True)
-    if not any(line.strip() == '| | 香港 | 台北 | 東京港区 | 高松 |' for line in lines):
-        raise ValueError('unexpected Table 2 city order')
-    slots = [i for i, line in enumerate(lines) if line.startswith('| 特記 |')]
+    # Only accept the single generated Table 2. A header elsewhere in a
+    # multi-table document must never authorize another table's cell order.
+    rows = [i for i, line in enumerate(lines) if line.strip().startswith('|')]
+    if (len(rows) < 3 or rows != list(range(rows[0], rows[-1] + 1)) or
+            lines[rows[0]].strip() != '| | 香港 | 台北 | 東京港区 | 高松 |'):
+        raise ValueError('expected one Table 2 in the configured city order')
+    separator = re.compile(r'\|(?:\s*:?-{3,}:?\s*\|){5}')
+    if not separator.fullmatch(lines[rows[1]].strip()):
+        raise ValueError('missing Table 2 column separator')
+    slots = []
+    for i in rows[2:]:
+        row = lines[i].strip()
+        columns = row.split('|')
+        if (len(columns) != 7 or columns[-1] or not columns[1].strip()
+                or separator.fullmatch(row)):
+            raise ValueError('ambiguous Table 2 body')
+        if columns[1].strip() == '特記':
+            slots.append(i)
     if len(slots) != 1:
         raise ValueError('expected exactly one Table 2 remarks row')
     i = slots[0]

@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import re
 
-from jma_kikikuru import (BRANCH, CITY_KEYS, FILE, JST, MAP, UTC, collect_display,
+from jma_kikikuru import (BRANCH, CITY_KEYS, FILE, JST, MAP, MAX_AGE, UTC, collect_display,
                          fetch_source, fresh_snapshot, parse_time, unavailable)
 
 COMMIT = re.compile(r'[0-9a-f]{40}')
@@ -97,6 +97,21 @@ def read_display(repository, day, at, *, snapshot=None, commit=None, live_fallba
     return result
 
 
+def finalize_receipt(result, started, completed):
+    """Judge each point at completion, not at the start of network I/O."""
+    for key, point in result['cities'].items():
+        if point['status'] != 'unavailable':
+            analysis = parse_time(point['analysis_at_utc'])
+            if not dt.timedelta() <= completed - analysis < MAX_AGE:
+                point = unavailable('JMA point expired during report retrieval')
+                point['source_receipt_status'] = 'not_applicable'
+                point['report_ja'] = report_text(key, point)
+                result['cities'][key] = point
+    result['reader_started_at_utc'] = started.isoformat()
+    result['reader_completed_at_utc'] = completed.isoformat()
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--repository', default='c933103/weather')
@@ -116,8 +131,7 @@ def main():
     result = read_display(args.repository, args.target_date_jst.isoformat(), started,
                           snapshot=args.snapshot, commit=args.data_commit,
                           live_fallback=args.live_fallback, clock=lambda: dt.datetime.now(UTC))
-    result['reader_started_at_utc'] = started.isoformat()
-    result['reader_completed_at_utc'] = dt.datetime.now(UTC).isoformat()
+    finalize_receipt(result, started, dt.datetime.now(UTC))
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, ensure_ascii=False) + '\n', encoding='utf-8')
 
