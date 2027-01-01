@@ -38,6 +38,11 @@ def point_record(snapshot, key, *, route, commit=None):
         point['analysis_at_utc'] = snapshot['analysis_at_utc']
         point['collected_at_utc'] = snapshot['collected_at_utc']
         point['route'] = route
+        if 'collection_completed_at_utc' in snapshot:
+            point['collection_completed_at_utc'] = snapshot['collection_completed_at_utc']
+            point['collection_timing_status'] = 'completed_recorded'
+        else:
+            point['collection_timing_status'] = 'legacy_start_only'
         if snapshot.get('source_receipt_version') == 1:
             point['source_receipt_status'] = 'recorded'
             point['index_receipt'] = snapshot['index_receipt']
@@ -57,7 +62,7 @@ def report_text(key, point):
     return f'{CITY_NAMES[key]}（指定地点）{label}（{stamp}解析）'
 
 
-def read_display(repository, day, at, *, snapshot=None, commit=None, live_fallback=False):
+def read_display(repository, day, at, *, snapshot=None, commit=None, live_fallback=False, clock=None):
     result = {'target_date_jst': day, 'source': MAP}
     try:
         published, data_commit = read_published(repository, day, at, snapshot, commit)
@@ -70,8 +75,14 @@ def read_display(repository, day, at, *, snapshot=None, commit=None, live_fallba
     missing = [key for key, point in points.items() if point['status'] == 'unavailable']
     if live_fallback and missing and at.astimezone(JST).date().isoformat() == day:
         try:
-            direct = collect_display(at, cities=missing)
-            verified = fresh_snapshot(direct, day, at)
+            direct_start = clock() if clock else at
+            if direct_start.astimezone(JST).date().isoformat() != day:
+                raise ValueError('direct retrieval began outside the edition date')
+            direct = collect_display(direct_start, cities=missing)
+            direct_completed = clock() if clock else at
+            if clock is not None:
+                direct['collection_completed_at_utc'] = direct_completed.isoformat()
+            verified = fresh_snapshot(direct, day, direct_completed)
             result['direct_snapshot'] = verified
             for key in missing:
                 points[key] = point_record(verified, key, route='jma_direct')
@@ -79,6 +90,8 @@ def read_display(repository, day, at, *, snapshot=None, commit=None, live_fallba
             result['direct_error'] = str(exc)
 
     for key, point in points.items():
+        if point['status'] == 'unavailable':
+            point['source_receipt_status'] = 'not_applicable'
         point['report_ja'] = report_text(key, point)
     result['cities'] = points
     return result
@@ -99,9 +112,12 @@ def main():
         parser.error('invalid GitHub repository')
     if bool(args.snapshot) != bool(args.data_commit):
         parser.error('--snapshot and --data-commit must be used together')
-    result = read_display(args.repository, args.target_date_jst.isoformat(), dt.datetime.now(UTC),
+    started = dt.datetime.now(UTC)
+    result = read_display(args.repository, args.target_date_jst.isoformat(), started,
                           snapshot=args.snapshot, commit=args.data_commit,
-                          live_fallback=args.live_fallback)
+                          live_fallback=args.live_fallback, clock=lambda: dt.datetime.now(UTC))
+    result['reader_started_at_utc'] = started.isoformat()
+    result['reader_completed_at_utc'] = dt.datetime.now(UTC).isoformat()
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, ensure_ascii=False) + '\n', encoding='utf-8')
 

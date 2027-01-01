@@ -296,3 +296,21 @@ No named-storm-only shortcut, no zero-risk inference, and no WNP watch changes.
 ### WeatherNext radiation and WBGT reference (2026-12-14)
 
 The comparison requests direct horizontal radiation in addition to global horizontal radiation. Both are preceding-hour mean W/m², not instantaneous values. It validates direct <= global, derives diffuse radiation as their difference, integrates the 24 hourly means to MJ/m², and compares to identically timed IFS radiation when units and coverage match. A rejected optional direct-radiation request falls back to the original basic WN3 request; the responses are never spliced. The primary instantaneous IFS Liljegren WBGT is unchanged. The optional WN3 Liljegren diagnostic uses 25 endpoint values of hourly ensemble-mean temperature, dew point, MSLP and wind; derives RH from mean T/dew point, estimates surface pressure from reported elevation, uses each interval's mean radiation and approximate interval solar geometry. This is a nonlinear diagnostic of mean inputs, not the mean of member WBGT, an instantaneous maximum, or a replacement for the validated IFS product. Missing direct beam, elevation, endpoints, inconsistent radiation or nonfinite solver output leave the diagnostic unassessed. All supplements remain non-blocking.
+
+### Checksum-bound JMA Table 2 receipt
+
+Run the report-time reader as above regardless of the main bundle state. Retain
+its JSON even when both points are unavailable. Once Table 2 is available, use
+the **same** JSON to produce a separately attributed report-consumer table and
+receipt (do not alter the core manifest-bound table in place):
+
+```sh
+python3 scripts/annotate_kikikuru.py --target-date-jst YYYY-MM-DD --receipt jma.json \
+    --table2 table2.md --out-table2 report-table2.md --out-proof jma-table2-receipt.json
+```
+
+Use this resulting Table 2 in Part 2 and retain the original JMA reader JSON,
+original/generated table, report table and proof together. The proof binds
+the inputs and output by SHA-256 and records each point's status and actual
+read interval. A later edition correction is not proof of morning consumption;
+user-facing delivery is a separate acceptance check.

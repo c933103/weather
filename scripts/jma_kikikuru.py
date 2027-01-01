@@ -224,7 +224,10 @@ def fresh_snapshot(record, day, at):
             city = unavailable('invalid JMA inundation point')
         checked[key] = city
     collected = parse_time(record['collected_at_utc'])
-    if collected > at or collected.astimezone(JST).date().isoformat() != day:
+    completed = parse_time(record.get('collection_completed_at_utc', record['collected_at_utc']))
+    if (not collected <= completed <= at or
+            collected.astimezone(JST).date().isoformat() != day or
+            completed.astimezone(JST).date().isoformat() != day):
         raise ValueError('wrong JMA inundation collection time')
     if 'analysis_at_utc' in record:
         analysis = parse_time(record['analysis_at_utc'])
@@ -253,8 +256,13 @@ def main():
         print('Skipping the JMA inundation refresh outside the 05:45–06:00 JST window.')
         return
     record = collect_display(now)
+    completed = dt.datetime.now(UTC)
+    record['collection_completed_at_utc'] = completed.isoformat()
     if args.morning:
-        checked = fresh_snapshot(record, now.astimezone(JST).date().isoformat(), now)
+        if not dt.time(5, 45) <= completed.astimezone(JST).time() < dt.time(6):
+            print('Skipping publication: JMA inundation retrieval crossed the morning cutoff.')
+            return
+        checked = fresh_snapshot(record, now.astimezone(JST).date().isoformat(), completed)
         if not any(point['status'] in ('shaded', 'unshaded')
                    for point in checked['cities'].values()):
             print('Skipping publication: no usable JMA inundation point.')
