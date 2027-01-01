@@ -1,0 +1,23 @@
+CONTROL historical fallback, simulated consumer, not delivered: {"analysis": "2026-12-25T20:40:00+00:00", "blob": "3c3b289bfd1d192c32b228fbd060dfea045c7e80", "collection_in_window": null, "data_commit": "875fb3dfdd88846a32d2709b224e0a3901a7c345", "data_sha256": "a8eb866b8b9242810746a1b884fef7b56d890eb8dfdb977dfc4fb9a8c3be0870", "git_time": "2026-12-25T20:50:45+00:00", "git_time_before_cutoff": true, "index_sha256": null, "message_row_matched": true, "points": {"takamatsu": {"status": "unshaded", "tile_sha256": null}, "tokyo_minato": {"status": "unshaded", "tile_sha256": null}}, "reader_phase": "completed_by_cutoff", "required_independent_checks": ["scheduled vs recovery, actual publication time from job evidence", "original delivered message ID and timestamp; not a correction", "no claim of Android paint"]}
+TIMING crossed_cutoff
+TIMING started_after_cutoff
+REJECT regenerated valid proof with wrong data revision at tokyo_minato reader did not consume this published point: tokyo_minato
+REJECT regenerated valid proof with wrong data revision at takamatsu reader did not consume this published point: takamatsu
+REJECT one label lost missing, repeated or swapped delivered point: tokyo_minato
+REJECT label exchange missing, repeated or swapped delivered point: tokyo_minato
+REJECT duplicate table no unique delivered JMA row
+REJECT swapped header wrong delivered header
+REJECT proof mismatch consumer proof or output bytes differ
+REJECT changed output consumer proof or output bytes differ
+REJECT changed original consumer proof or output bytes differ
+REJECT wrong date wrong JMA inundation snapshot
+REJECT abbreviated revision expected the full data revision
+REJECT not on the data branch revision not verified on fetched publication branch
+CONTROL synthetic recorded source; two distinct point states, exact boundary
+REJECT regenerated proof replacing tile_receipt tokyo_minato reader did not consume this published point: tokyo_minato
+REJECT regenerated proof replacing index_receipt tokyo_minato reader did not consume this published point: tokyo_minato
+REJECT regenerated proof replacing tile_receipt takamatsu reader did not consume this published point: takamatsu
+REJECT regenerated proof replacing index_receipt takamatsu reader did not consume this published point: takamatsu
+REJECT regenerated receipt clears a shaded point reader did not consume this published point: tokyo_minato
+REJECT mixed direct and published routes are not ordinary two-point consumption reader did not consume this published point: tokyo_minato
+END: fixtures only
