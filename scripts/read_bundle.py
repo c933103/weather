@@ -242,10 +242,28 @@ def verify_report_product(key, entry, load):
     return blob
 
 
-def read_canonical(commit, base, day, now, max_age_hours):
+def check_morning_edition(manifest, start, cutoff, max_age):
+    """Both layouts must describe the same edition, even on a late retry."""
+    from dated_recovery import time as instant
+
+    if (instant(manifest['window_start_utc']) != start
+            or instant(manifest['window_end_utc']) != start + dt.timedelta(days=1)):
+        raise ValueError('WRONG_REPORT_WINDOW')
+    collected = instant(manifest['collection_utc'])
+    if not start - max_age <= collected <= cutoff:
+        raise ValueError('OUTSIDE_EDITION_COLLECTION')
+    products = require_object(manifest.get('products', {}), 'INVALID_PRODUCT_MANIFEST')
+    if products or 'calculated' in manifest['files']:
+        if not collected <= instant(products.get('prepared_at_utc')) <= cutoff:
+            raise ValueError('OUTSIDE_EDITION_PREPARATION')
+
+
+def read_canonical(commit, base, day, now, max_age_hours, *, edition_start=None):
     manifest = parse_object(get_bytes(base+'latest/manifest.json'), 'INVALID_MANIFEST_OBJECT')
     validate_manifest(manifest, day, now, max_age_hours)
     validate_envelope_shapes(manifest)
+    if edition_start is not None:
+        check_morning_edition(manifest, edition_start, now, dt.timedelta(hours=max_age_hours))
     if not all(isinstance(manifest.get(k), str) for k in ('long_end_utc', 'chart_end_utc')):
         raise ValueError('INVALID_REPORT_WINDOW')
     bundle = bundle_envelope(manifest)
@@ -295,7 +313,7 @@ def main():
     parser.add_argument('--max-age-hours', type=float, default=DEFAULT_MAX_AGE_HOURS)
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--dated-recovery', action='store_true',
-                        help='Read a verified same-edition recovery if canonical fails.')
+                        help='Apply the 06:00 JST cutoff to both sources, preferring valid canonical data.')
     parser.add_argument('--data-commit', help='Read an explicit immutable data commit.')
     args = parser.parse_args()
     if not re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', args.repository):
@@ -313,14 +331,19 @@ def main():
     if not isinstance(commit, str) or not re.fullmatch(r'[0-9a-f]{40}', commit):
         raise ValueError('INVALID_DATA_COMMIT')
     base = f'https://raw.githubusercontent.com/{args.repository}/{commit}/'
+    edition_start = None
+    cutoff = now
+    if args.dated_recovery:
+        from dated_recovery import JST, read_recovery_at_commit
+
+        edition_start = dt.datetime.combine(day, dt.time(6), JST)
+        cutoff = min(now, edition_start)
     try:
-        bundle, outputs = read_canonical(commit, base, day.isoformat(), now, args.max_age_hours)
+        bundle, outputs = read_canonical(commit, base, day.isoformat(), cutoff, args.max_age_hours,
+                                         edition_start=edition_start)
     except (OSError, ValueError, KeyError, TypeError) as canonical_error:
         if not args.dated_recovery:
             raise
-        from dated_recovery import JST, read_recovery_at_commit
-
-        cutoff = min(now, dt.datetime.combine(day, dt.time(6), JST))
         bundle, outputs = read_recovery_at_commit(
             args.repository, commit, day.isoformat(), cutoff, get_bytes,
             dt.timedelta(hours=args.max_age_hours))

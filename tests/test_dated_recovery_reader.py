@@ -150,7 +150,7 @@ class CLI(unittest.TestCase):
                     self.cli(tmp, response)
                 self.assertFalse(list(Path(tmp).iterdir()))
 
-    def test_canonical_wins_without_discovery(self):
+    def canonical(self, **changes):
         response, _, base = self.setup_responses()
         canonical = dict(base, schema=reader.MANIFEST_SCHEMA,
                          long_end_utc=WHEN.isoformat(), chart_end_utc=WHEN.isoformat(),
@@ -160,13 +160,75 @@ class CLI(unittest.TestCase):
             blob = packed({'key':key})
             canonical['files'][key] = dict(entry(blob), path=name)
             response[RAW+name] = blob
+        canonical.update(changes)
         response[RAW+'latest/manifest.json'] = packed(canonical)
+        return response
+
+    def test_canonical_wins_without_discovery(self):
+        response = self.canonical()
         with tempfile.TemporaryDirectory() as tmp:
             report, calls = self.cli(tmp, response)
         self.assertNotIn(DIR, calls)
         self.assertNotIn(REF_URL, calls)
         self.assertNotIn('recovery_run_id', report)
         self.assertFalse(report['quality']['ready'])
+
+    def test_late_canonical_collection_cannot_displace_morning_recovery(self):
+        late = WHEN + dt.timedelta(hours=4, minutes=12)
+        response = self.canonical(collection_utc=late.isoformat())
+        with patch(__name__+'.WHEN', late), tempfile.TemporaryDirectory() as tmp:
+            report, calls = self.cli(tmp, response)
+            self.assertEqual(report['recovery_run_id'], RUN)
+            self.assertIn(DIR, calls)
+            self.assertNotIn(RAW+'latest/official.json', calls)
+        with patch(__name__+'.WHEN', late), tempfile.TemporaryDirectory() as tmp:
+            report, calls = self.cli(tmp, response, dated=False)
+            self.assertNotIn(DIR, calls)
+            self.assertEqual(report['collection_utc'], late.isoformat())
+
+    def test_canonical_time_limits_at_edition_boundary(self):
+        moment = WHEN + dt.timedelta(minutes=2)
+        for key, value in [
+                ('collection_utc', '2026-12-13T06:00:00.001+09:00'),
+                ('collection_utc', '2026-12-12T20:59:00'),
+                ('products', ['malformed']),
+                ('window_start_utc', '2026-12-12T20:00:00Z'),
+                ('window_end_utc', '2026-12-13T20:00:00Z')]:
+            response = self.canonical(**{key: value})
+            with self.subTest(key=key, value=value), patch(__name__+'.WHEN', moment), \
+                    tempfile.TemporaryDirectory() as tmp:
+                report, _ = self.cli(tmp, response)
+                self.assertEqual(report['recovery_run_id'], RUN)
+
+    def test_late_invalid_or_unproven_preparation_falls_through_before_fetch(self):
+        for stamp in ('2026-12-12T21:00:00.001Z', '2026-12-12T20:07:10Z',
+                      '2026-12-12T20:30:00', 'bad', 0, None):
+            products = dict(table1=dict(entry(b'late'), path='latest/table1.md'))
+            if stamp is not None:
+                products['prepared_at_utc'] = stamp
+            response = self.canonical(products=products)
+            response[RAW+'latest/table1.md'] = b'late'
+            with self.subTest(stamp=stamp), tempfile.TemporaryDirectory() as tmp:
+                report, calls = self.cli(tmp, response)
+                self.assertEqual(report['recovery_run_id'], RUN)
+                self.assertNotIn(RAW+'latest/table1.md', calls)
+                self.assertNotEqual(Path(report['table1_local_path']).read_bytes(), b'late')
+
+    def test_timely_canonical_is_preferred_even_during_late_replay(self):
+        response = self.canonical(products={'prepared_at_utc': '2026-12-13T06:00:00+09:00'})
+        with patch(__name__+'.WHEN', WHEN+dt.timedelta(hours=4)), \
+                tempfile.TemporaryDirectory() as tmp:
+            report, calls = self.cli(tmp, response)
+            self.assertNotIn(DIR, calls)
+            self.assertNotIn('recovery_run_id', report)
+
+    def test_early_read_cannot_use_unprepared_canonical_or_recovery(self):
+        response = self.canonical(products={'prepared_at_utc': '2026-12-12T20:20:00Z'})
+        with patch(__name__+'.WHEN', WHEN-dt.timedelta(minutes=41)), \
+                tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(ValueError, 'NO_VALID_DATED_RECOVERY'):
+                self.cli(tmp, response)
+            self.assertFalse(list(Path(tmp).iterdir()))
 
     def test_disabled_keeps_canonical_error(self):
         response, _, _ = self.setup_responses()
