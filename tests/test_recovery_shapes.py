@@ -34,7 +34,8 @@ def candidate(prefix):
     manifest = json.loads(files['manifest.json'])
     calc = json.loads(files['calculated.json'])
     if prefix == LATEST:
-        manifest.update(schema=fixture.reader.MANIFEST_SCHEMA, files={}, products={},
+        manifest.update(schema=fixture.reader.MANIFEST_SCHEMA, files={},
+                        products={'prepared_at_utc': manifest['products']['prepared_at_utc']},
                         raw_artifact=manifest.pop('source_raw_original'),
                         long_end_utc=fixture.WHEN.isoformat(), chart_end_utc=fixture.WHEN.isoformat())
         for key in [*fixture.reader.CITIES, 'official', 'regional']:

@@ -51,7 +51,12 @@ This pins reads to one `data` commit, rejects another report date or a collectio
 
 The reviewed reader can be run with `--dated-recovery`. It first attempts the
 normal canonical snapshot and searches only the requested JST edition at the
-same pinned data commit if that attempt fails. Pass `--data-commit <sha>` to
+same pinned data commit if that attempt fails. In this mode, **both** layouts
+use the 06:00 JST edition window, age at that deadline and a collection and
+preparation cutoff of the earlier of read time and 06:00 JST. A delayed
+backup cannot displace an on-time recovery on replay. These timestamps do
+not prove publication or delivery by 06:00. To inspect a later canonical
+update using current-time freshness instead, omit this flag. Pass `--data-commit <sha>` to
 reproduce a specific retained snapshot. This fallback does not promote
 `latest/`, admit products prepared after the edition cutoff, or convert
 partial reports into complete ones. Use the explicit chart and table paths
