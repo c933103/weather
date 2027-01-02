@@ -45,8 +45,8 @@
     }
   },
   "schema": "east_asia_weather_validation_v1",
-  "generated_at_utc": "2027-01-01T01:24:46.381454+00:00",
-  "target_date_jst": "2027-01-01",
+  "generated_at_utc": "2027-01-02T01:12:47.900850+00:00",
+  "target_date_jst": "2027-01-02",
   "cities": {
     "Hong Kong": {
       "temperature": {
@@ -119,7 +119,7 @@
       },
       "official_warning": {
         "status": "ok",
-        "detail": "2 exact-area official alerts; zero is a current warning snapshot, not a 24h safety forecast"
+        "detail": "1 exact-area official alerts; zero is a current warning snapshot, not a 24h safety forecast"
       }
     },
     "Taipei": {
@@ -349,7 +349,7 @@
       },
       "official_warning": {
         "status": "ok",
-        "detail": "3 exact-area official alerts; zero is a current warning snapshot, not a 24h safety forecast"
+        "detail": "2 exact-area official alerts; zero is a current warning snapshot, not a 24h safety forecast"
       }
     }
   },
@@ -423,8 +423,8 @@
       "Urban inundation warning/risk feeds still need independent city-specific validation; rainfall and GloFAS point discharge alone do not establish inundation depth.",
       "Weathernews pollen numeric arrays were retrieved, but the public pages are closed for spring-season preparation; operational applicability remains unverified.",
       "Regional 3x3 sample grids provide actual 384h mean/spread guidance; official cyclone tracks and warnings must be combined with the grid at 06:00. The grid alone is not complete spatial cyclone coverage.",
-      "wra/river_level_warning: request failed (403)",
       "wra/inundation_warning: request failed (403)",
+      "wra/river_level_warning: request failed (403)",
       "wra/inundation_public_index: request failed (None)",
       "ecmwf/cyclone_product: request failed (404)"
     ],
@@ -433,7 +433,7 @@
   "products": {
     "chart": {
       "status": "ok",
-      "detail": "PNG signature ok, 291766 bytes"
+      "detail": "PNG signature ok, 286689 bytes"
     },
     "chart_svg": {
       "status": "ok",
@@ -441,7 +441,7 @@
     },
     "chart_aifs": {
       "status": "ok",
-      "detail": "PNG signature ok, 282366 bytes"
+      "detail": "PNG signature ok, 289398 bytes"
     },
     "chart_aifs_svg": {
       "status": "ok",
@@ -449,7 +449,7 @@
     },
     "chart_official": {
       "status": "ok",
-      "detail": "PNG signature ok, 274234 bytes"
+      "detail": "PNG signature ok, 268708 bytes"
     },
     "chart_official_svg": {
       "status": "ok",
