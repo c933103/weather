@@ -14,7 +14,9 @@ from email.utils import parsedate_to_datetime
 import hashlib
 import html
 import http.client
+import io
 from html.parser import HTMLParser
+from http.client import HTTPException
 import json
 import math
 import os
@@ -738,9 +740,24 @@ def hko_tides(source, year, start, end):
             'ready': len(points) == 24, 'astronomical_only': True}
 
 
-def source_freshness(source, now, max_age_hours=36):
+def source_freshness(source, now, max_age_hours=36, *, source_name=None):
     data = source.get('response')
     issued = None
+    if source_name == 'cwa/tide_api':
+        # The CWA tide envelope is not a warning XML format. This records
+        # when the product was sent, not whether its Tamsui edition qualifies.
+        try:
+            _, issued = _cwa_tide_product(source)
+        except (ValueError, ET.ParseError, OverflowError):
+            pass
+        data = None
+    if source_name == CWA_TIDE_PUBLIC_SOURCE:
+        try:
+            if source.get('ok') is True:
+                issued = _cwa_tide_timestamp(data['cwaopendata']['Sent'])
+        except (ValueError, TypeError, KeyError, AttributeError, OverflowError):
+            pass
+        data = None
     if isinstance(data, list) and data and isinstance(data[0], dict):
         stamps = [(row.get('reportDatetime'), row) for row in data if row.get('reportDatetime')]
         if stamps:
@@ -925,6 +942,34 @@ def jma_hourly_tides(source, year, start, end, station):
             'events': events, 'ready': len(points) == 24 and bool(events), 'astronomical_only': True}
 
 
+def _qualified_tamsui_window(events, start, end):
+    """Return report events only when both edges have continuity witnesses.
+
+    The conservative interval limit is a draft qualification rule bounded
+    to this district; an unbracketed source edge is unknown, not complete.
+    Adjacent events are evidence, not part of the report.
+    """
+    if start >= end:
+        return None
+    timed = sorted((dt.datetime.fromisoformat(row['time']), i, row)
+                   for i, row in enumerate(events))
+    before = [item for item in timed if item[0] < start]
+    inside = [item for item in timed if start <= item[0] < end]
+    after = [item for item in timed if item[0] >= end]
+    if not before or not after or {r['kind'] for _, _, r in inside} != {'high', 'low'}:
+        return None
+    bracket = [before[-1], *inside, after[0]]
+    for (a, _, left), (b, _, right) in zip(bracket, bracket[1:]):
+        if (left['kind'] not in ('high', 'low') or right['kind'] not in ('high', 'low')
+                or left['kind'] == right['kind'] or not dt.timedelta(0) < b - a <= dt.timedelta(hours=12)):
+            return None
+    # Check the witness timestamps as well as interior timestamps for duplicates.
+    bracket_times = {stamp for stamp, _, _ in bracket}
+    if sum(stamp in bracket_times for stamp, _, _ in timed) != len(bracket_times):
+        return None
+    return [row for _, _, row in inside]
+
+
 def cwa_tides(source, start, end):
     parser = TableRows()
     if source['ok'] and isinstance(source.get('response'), str):
@@ -951,16 +996,651 @@ def cwa_tides(source, start, end):
         try:
             hour, minute = map(int, row[1].split(':'))
             t = (day+dt.timedelta(hours=hour, minutes=minute)).astimezone(UTC)
-            if start <= t < end:
+            if 0 <= hour < 24 and 0 <= minute < 60 and start - dt.timedelta(days=1) <= t < end + dt.timedelta(days=1):
                 events.append({'time': t.isoformat(), 'kind': 'high' if row[0] == '滿潮' else 'low' if row[0] == '乾潮' else 'unknown',
                                'height_twvd': int(row[2]), 'height_local_msl': int(row[3]), 'height_chart_datum': int(row[4])})
         except ValueError:
             continue
-    events.sort(key=lambda v: v['time'])
+    events = _qualified_tamsui_window(events, start, end)
     return {'station': 'Tamsui (coastal reference for Taipei)', 'units': 'cm',
-            'datums': ['TWVD', 'local mean sea level', 'chart datum'], 'events': events,
-            'ready': len(events) >= 2 and {v['kind'] for v in events} == {'high', 'low'},
+            'datums': ['TWVD', 'local mean sea level', 'chart datum'], 'events': events or [],
+            'ready': events is not None,
             'hourly_ready': False, 'note': 'Public CWA product provides exact high/low events; no hourly astronomical series has been validated.'}
+
+
+CWA_TIDE_NAMESPACE = '{urn:cwa:gov:tw:cwacommon:0.1}'
+CWA_TAMSUI_LOCATION_ID = '65000100'
+CWA_TIDE_DATUM_FIELDS = {
+    'height_twvd': 'AboveTWVD',
+    'height_local_msl': 'AboveLocalMSL',
+    'height_chart_datum': 'AboveChartDatum',
+}
+
+
+def _cwa_tide_required(parent, tag):
+    nodes = parent.findall(CWA_TIDE_NAMESPACE + tag)
+    if len(nodes) != 1:
+        raise ValueError(f'CWA expected one {tag}')
+    return nodes[0]
+
+
+def _cwa_tide_timestamp(value):
+    result = dt.datetime.fromisoformat(value.replace('Z', '+00:00'))
+    if result.utcoffset() is None:
+        raise ValueError('CWA date is missing timezone')
+    return result.astimezone(UTC)
+
+
+def _cwa_tide_product(source):
+    """Validate the tide product envelope and return its official issue time."""
+    if not isinstance(source, dict) or source.get('ok') is not True:
+        raise ValueError('CWA source did not succeed')
+    body = source.get('response')
+    if not isinstance(body, str) or '<!DOCTYPE' in body or '<!ENTITY' in body:
+        raise ValueError('CWA tide product is not a supported XML response')
+    root = ET.fromstring(body)
+    if (root.tag != CWA_TIDE_NAMESPACE + 'cwaopendata'
+            or _cwa_tide_required(root, 'Dataid').text != 'F-A0021-001'):
+        raise ValueError('Unexpected CWA tide product')
+    return root, _cwa_tide_timestamp(_cwa_tide_required(root, 'Sent').text or '')
+
+
+def cwa_tide_datastore(source, start, end):
+    """Normalize only the official town-level product, never hourly station 1102.
+
+    Missing dates, conflicting entries, an incorrect unit/datum or an
+    unrecognized upstream response leave the fallback unqualified.
+    """
+    ns = CWA_TIDE_NAMESPACE
+    require_one = _cwa_tide_required
+    stamp = _cwa_tide_timestamp
+    taipei = ZoneInfo('Asia/Taipei')
+    day = start.astimezone(taipei).date()
+    days = set()
+    first_neighbor = day - dt.timedelta(days=1)
+    last_neighbor = end.astimezone(taipei).date() + dt.timedelta(days=1)
+    while day <= (end - dt.timedelta(microseconds=1)).astimezone(taipei).date():
+        days.add(day)
+        day += dt.timedelta(days=1)
+
+    try:
+        root, issued = _cwa_tide_product(source)
+        # Use the collector's existing 36 h freshness ceiling as an edition
+        # gate, rather than only annotating a stale fallback after selection.
+        if not start - dt.timedelta(hours=36) <= issued < start:
+            return None
+        path = lambda *tags: '/'.join(ns + tag for tag in tags)
+        eligible = []
+        for resource in root.findall(path('Resources', 'Resource')):
+            locations = []
+            for location in resource.findall(path('Data', 'TideForecasts', 'Location')):
+                ids = [item.text for item in location.findall(ns + 'LocationId')]
+                if CWA_TAMSUI_LOCATION_ID in ids:
+                    # Look at all IDs before filtering, so conflicting IDs
+                    # cannot be accepted or ignored based on document order.
+                    if ids != [CWA_TAMSUI_LOCATION_ID]:
+                        return None
+                    locations.append(location)
+            if not locations:
+                continue
+            metadata = require_one(resource, 'Metadata')
+            temporal = require_one(metadata, 'Temporal')
+            valid_start = stamp(require_one(temporal, 'StartTime').text or '')
+            valid_end = stamp(require_one(temporal, 'EndTime').text or '')
+            if not (valid_start <= start < end <= valid_end):
+                continue
+            units = []
+            for element in metadata.findall(path('WeatherElements', 'WeatherElement')):
+                tags = [item.text for item in element.findall(ns + 'TagName')]
+                if 'TideHeights' in tags:
+                    if tags != ['TideHeights']:
+                        return None
+                    units.append(require_one(element, 'Units').text)
+            if units != ['cm']:
+                continue
+            eligible.extend((location, valid_start, valid_end) for location in locations)
+        if len(eligible) != 1:
+            return None
+        seen_days = set()
+        by_time = {}
+        location, valid_start, valid_end = eligible[0]
+        for row in location.findall(path('TimePeriods', 'Daily')):
+            date = dt.date.fromisoformat(require_one(row, 'Date').text or '')
+            if not first_neighbor <= date <= last_neighbor:
+                continue
+            times = row.findall(ns + 'Time')
+            if date in seen_days or not times:
+                return None
+            seen_days.add(date)
+            for event in times:
+                when = stamp(require_one(event, 'DateTime').text or '')
+                if when.astimezone(taipei).date() != date:
+                    return None
+                if not valid_start <= when < valid_end:
+                    continue
+                kind = {'滿潮': 'high', '乾潮': 'low'}.get(require_one(event, 'Tide').text)
+                if kind is None:
+                    return None
+                heights = require_one(event, 'TideHeights')
+                values = {key: int(require_one(heights, field).text or '')
+                          for key, field in CWA_TIDE_DATUM_FIELDS.items()}
+                item = {'time': when.isoformat(), 'kind': kind, **values}
+                if when in by_time and by_time[when] != item:
+                    return None
+                by_time[when] = item
+        if not days <= seen_days:
+            return None
+        return _qualified_tamsui_window(by_time.values(), start, end)
+    except (ValueError, ET.ParseError, AttributeError, OverflowError):
+        return None
+
+
+CWA_TIDE_FILE_URL = 'https://opendata.cwa.gov.tw/fileapi/v1/opendataapi/F-A0021-001'
+CWA_TIDE_FILE_MAX = 24_000_000
+CWA_TIDE_FILE_CHUNK = 64 * 1024
+
+
+def read_cwa_tide_file(response, deadline):
+    """Read the whole official file, retaining only the target district and metadata."""
+    from xml.parsers import expat
+
+    n = CWA_TIDE_NAMESPACE
+    path = tuple(n + k for k in ('cwaopendata', 'Resources', 'Resource', 'Data', 'TideForecasts', 'Location'))
+    builder = ET.TreeBuilder()
+    parents = []
+    parser = expat.ParserCreate(namespace_separator='}')
+    parser.buffer_text = True
+
+    def tag(name):
+        return '{' + name if '}' in name else name
+
+    def opening(name, attrs):
+        if len(parents) >= 64:
+            raise ValueError('CWA_XML_DEPTH')
+        parents.append(builder.start(tag(name), {tag(k): v for k, v in attrs.items()}))
+
+    def closing(name):
+        item = builder.end(tag(name))
+        if (tuple(p.tag for p in parents) == path and
+                not any(node.text == CWA_TAMSUI_LOCATION_ID for node in item.findall(n + 'LocationId'))):
+            parents[-2].remove(item)
+            item.clear()
+        parents.pop()
+
+    def deny_dtd(*args):
+        raise ValueError('CWA_XML_DTD')
+
+    parser.StartElementHandler = opening
+    parser.EndElementHandler = closing
+    parser.CharacterDataHandler = builder.data
+    parser.StartDoctypeDeclHandler = deny_dtd
+    parser.ExternalEntityRefHandler = deny_dtd
+
+    expected = response.headers.get('Content-Length')
+    if expected is not None:
+        expected = int(expected)
+        if not 0 < expected <= CWA_TIDE_FILE_MAX:
+            raise ValueError('CWA_XML_SIZE')
+    reader = getattr(response, 'read1', response.read)
+    size = 0
+    digest = hashlib.sha256()
+    while True:
+        if time.monotonic() >= deadline:
+            raise TimeoutError('CWA_XML_DEADLINE')
+        chunk = reader(CWA_TIDE_FILE_CHUNK)
+        if time.monotonic() >= deadline:
+            raise TimeoutError('CWA_XML_DEADLINE')
+        if not chunk:
+            break
+        size += len(chunk)
+        if size > CWA_TIDE_FILE_MAX:
+            raise ValueError('CWA_XML_SIZE')
+        digest.update(chunk)
+        parser.Parse(chunk, False)
+    if expected is not None and expected != size:
+        raise ValueError('CWA_XML_TRUNCATED')
+    parser.Parse(b'', True)
+    return ET.tostring(builder.close(), encoding='unicode'), size, digest.hexdigest()
+
+
+def _request_cwa_tide_file_inline(token, start, end):
+    from xml.parsers.expat import ExpatError
+
+    source = {'url': CWA_TIDE_FILE_URL, 'method': 'GET', 'ok': False, 'http_status': None,
+              'fetched_at_utc': iso_now(), 'response': None, 'error': None,
+              'issued_at_utc': None, 'model_initialized_at_utc': None}
+    remaining = (start - dt.datetime.now(UTC)).total_seconds()
+    if remaining <= 0:
+        source['error'] = {'code': 'CWA_TIDE_EDITION_CLOSED'}
+        return source
+    deadline = time.monotonic() + min(remaining, 35)
+    params = urllib.parse.urlencode({'Authorization': token, 'format': 'XML'})
+    req = urllib.request.Request(CWA_TIDE_FILE_URL + '?' + params, headers={
+        'User-Agent': 'EastAsiaWeatherDaily/3.0 (github.com/c933103/weather)',
+        'Accept': 'application/xml, text/xml, application/octet-stream',
+    })
+    try:
+        opener = urllib.request.build_opener(TideFileRedirect(token))
+        with opener.open(req, timeout=min(remaining, 8)) as response:
+            source['http_status'] = response.status
+            if response.status != 200:
+                raise ValueError('CWA_XML_NOT_FULL_RESPONSE')
+            xml_text, size, digest = read_cwa_tide_file(response, deadline)
+            source.update(response_completed_at_utc=iso_now(), upstream_bytes=size,
+                          upstream_sha256=digest)
+        if dt.datetime.fromisoformat(source['response_completed_at_utc']) >= start:
+            source['error'] = {'code': 'CWA_TIDE_EDITION_CLOSED'}
+            return source
+        source.update(ok=True, response=xml_text)
+        if cwa_tide_datastore(source, start, end) is None:
+            source.update(ok=False, response=None, error={'code': 'CWA_TIDE_UNQUALIFIED'})
+            return source
+        source['issued_at_utc'] = dt.datetime.fromisoformat(
+            ET.fromstring(xml_text).findtext(CWA_TIDE_NAMESPACE + 'Sent')).astimezone(UTC).isoformat()
+    except urllib.error.HTTPError as exc:
+        source.update(http_status=exc.code, error={'code': 'CWA_TIDE_HTTP'})
+        exc.close()
+    except (ValueError, ExpatError, OSError, HTTPException):
+        # Never retain untrusted bodies or signed/credential-bearing URLs on error.
+        source.update(ok=False, response=None, error={'code': 'CWA_TIDE_TRANSFER_OR_XML'})
+    return source
+
+
+def request_cwa_tide_file(token, start, end):
+    """Limit the whole transfer (including slow DNS, headers, and body)."""
+    import subprocess
+
+    safe = {'url': CWA_TIDE_FILE_URL, 'method': 'GET', 'ok': False,
+            'http_status': None, 'fetched_at_utc': iso_now(), 'response': None,
+            'issued_at_utc': None, 'model_initialized_at_utc': None}
+    before = dt.datetime.now(UTC)
+    budget = min(35.0, (start - before).total_seconds())
+    if budget <= 0:
+        safe['error'] = {'code': 'CWA_TIDE_EDITION_CLOSED'}
+        return safe
+    env = {k: os.environ[k] for k in ('HTTPS_PROXY', 'https_proxy', 'HTTP_PROXY',
+           'http_proxy', 'NO_PROXY', 'no_proxy', 'SSL_CERT_FILE', 'SSL_CERT_DIR')
+           if k in os.environ}
+    try:
+        completed = subprocess.run(
+            [sys.executable, str(Path(__file__).resolve()), '--cwa-tide-file-worker'],
+            input=json.dumps([token, start.isoformat(), end.isoformat()]),
+            text=True, encoding='utf-8', env=env, stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL, check=True, timeout=budget)
+        outcome = json.loads(completed.stdout)
+        if dt.datetime.now(UTC) >= start:
+            safe['error'] = {'code': 'CWA_TIDE_EDITION_CLOSED'}
+            return safe
+        if not isinstance(outcome, dict) or outcome.get('url') != CWA_TIDE_FILE_URL:
+            raise ValueError('invalid isolated tide result')
+        return outcome
+    except subprocess.TimeoutExpired:
+        safe['error'] = {'code': 'CWA_TIDE_WALL_DEADLINE'}
+    except (subprocess.SubprocessError, OSError, ValueError):
+        safe['error'] = {'code': 'CWA_TIDE_WORKER_FAILED'}
+    return safe
+
+
+def _cwa_tide_file_worker():
+    token, start, end = json.load(sys.stdin)
+    result = _request_cwa_tide_file_inline(
+        token, dt.datetime.fromisoformat(start), dt.datetime.fromisoformat(end))
+    print(json.dumps(result, ensure_ascii=True), flush=True)
+    return 0
+
+
+
+CWA_TIDE_CATALOG_URL = 'https://data.gov.tw/dataset/7038'
+
+class CWATideCatalogLinks(HTMLParser):
+
+    def __init__(self):
+        super().__init__()
+        self.links = []
+        self.current = None
+
+    def handle_starttag(self, tag, attrs):
+        if tag == 'a':
+            self.current = [dict(attrs).get('href', ''), '']
+
+    def handle_data(self, data):
+        if self.current is not None:
+            self.current[1] += data
+
+    def handle_endtag(self, tag):
+        if tag == 'a' and self.current is not None:
+            self.links.append(self.current)
+            self.current = None
+
+def select_cwa_tide_catalog(doc):
+    parser = CWATideCatalogLinks()
+    parser.feed(doc)
+    urls = set()
+    for href, txt in parser.links:
+        u = urllib.parse.urljoin(CWA_TIDE_CATALOG_URL, href)
+        p = urllib.parse.urlparse(u)
+        if 'JSON' in txt.upper() and p.scheme == 'https' and (p.hostname == 'opendata.cwa.gov.tw') and (not p.username) and (not p.password) and (p.port in (443, None)) and (p.path.rstrip('/') == urllib.parse.urlsplit(CWA_TIDE_FILE_URL).path):
+            urls.add(u)
+    if len(urls) != 1:
+        raise ValueError('public resource ambiguous or missing')
+    return urls.pop()
+
+class PublicResourceError(ValueError):
+
+    def __init__(self, reason, host=None, scheme=None):
+        self.reason = reason
+        self.host = host
+        self.scheme = scheme
+CWA_FILE_HOST = 'cwaopendata.s3.ap-northeast-1.amazonaws.com'
+
+def _cwa_public_redirect_allowed(old, new):
+    a = urllib.parse.urlsplit(old)
+    b = urllib.parse.urlsplit(new)
+    if b.scheme != 'https' or b.username or b.password or (b.port not in (443, None)):
+        return False
+    return (a.hostname, b.hostname) == ('opendata.cwa.gov.tw', CWA_FILE_HOST) or a.hostname == b.hostname == 'data.gov.tw'
+
+class PublicRedirect(urllib.request.HTTPRedirectHandler):
+    max_redirections = 2
+
+    def http_error_302(self, req, fp, code, msg, headers):
+        # urllib drains intermediate responses with an unbounded read.
+        # Close the real body first, retaining its URL and hop validation.
+        fp.close()
+        with io.BytesIO() as empty:
+            return super().http_error_302(req, empty, code, msg, headers)
+
+    http_error_301 = http_error_303 = http_error_307 = http_error_308 = http_error_302
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not _cwa_public_redirect_allowed(req.full_url, newurl):
+            n = urllib.parse.urlsplit(newurl)
+            raise PublicResourceError('redirect_host', n.hostname if n.hostname and re.fullmatch('[a-z0-9.-]{1,120}', n.hostname) else None, n.scheme)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+class TideFileRedirect(PublicRedirect):
+    """Close intermediate XML bodies and allow only the CWA file delivery hop."""
+    max_redirections = 1
+
+    def __init__(self, token):
+        super().__init__()
+        self._token = token
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        dest = urllib.parse.urlsplit(newurl)
+        if (dest.netloc.lower() not in (CWA_FILE_HOST, CWA_FILE_HOST + ':443')
+                or self._token in urllib.parse.unquote_plus(newurl)
+                or any(key.lower() == 'authorization' for key, _ in
+                       urllib.parse.parse_qsl(dest.query, keep_blank_values=True))):
+            raise ValueError('CWA_XML_REDIRECT_REJECTED')
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _retrieve_cwa_public(url, limit):
+    opener = urllib.request.build_opener(PublicRedirect())
+    with opener.open(urllib.request.Request(url, headers={'User-Agent': 'EastAsiaWeatherDaily/3.0 (github.com/c933103/weather)'}), timeout=25) as r:
+        old = urllib.parse.urlsplit(url)
+        new = urllib.parse.urlsplit(r.geturl())
+        if (old.scheme, old.hostname) != (new.scheme, new.hostname) and (not _cwa_public_redirect_allowed(url, r.geturl())):
+            raise PublicResourceError('redirect_host', new.hostname if new.hostname and re.fullmatch('[a-z0-9.-]{1,120}', new.hostname) else None, new.scheme)
+        if r.status != 200:
+            raise PublicResourceError('http_status')
+        expected = r.headers.get('Content-Length')
+        if expected is not None and (not 0 < int(expected) <= limit):
+            raise PublicResourceError('body_limit')
+        b = r.read(limit + 1)
+        if expected is not None and len(b) != int(expected):
+            raise PublicResourceError('truncated')
+        if len(b) > limit:
+            raise PublicResourceError('body_limit')
+        return (b, r.status, new.hostname)
+
+def _cwa_json_pairs(pairs):
+    result = {}
+    for k, v in pairs:
+        if k in result:
+            raise ValueError('duplicate JSON key')
+        result[k] = v
+    return result
+
+def _cwa_json_repeat(x):
+    if isinstance(x, dict):
+        return [x]
+    if isinstance(x, list) and all((isinstance(y, dict) for y in x)):
+        return x
+    raise ValueError('invalid repeated element')
+
+def _cwa_json_objects(node, *path):
+    nodes = _cwa_json_repeat(node)
+    for key in path:
+        nxt = []
+        for item in nodes:
+            nxt.extend(_cwa_json_repeat(item[key]))
+        nodes = nxt
+    return nodes
+
+def _cwa_json_one(node, *path):
+    things = _cwa_json_objects(node, *path)
+    if len(things) != 1:
+        raise ValueError('expected singleton metadata element')
+    return things[0]
+
+def _cwa_json_integer(v):
+    if type(v) == int:
+        return v
+    if isinstance(v, str) and re.fullmatch('-?\\d+', v):
+        return int(v)
+    raise ValueError('invalid height')
+
+def _public_tide_qualified(doc, start, end, trace):
+    """Qualify the exact issued district and retain only validated metadata and events."""
+    if start >= end:
+        return None
+    r = doc['cwaopendata']
+    trace['stage'] = 'envelope'
+    if not isinstance(r, dict) or r['Dataid'] != 'F-A0021-001' or r['Status'] != 'Actual' or (r['MsgType'] != 'Issue') or (r['Scope'] != 'Public'):
+        return None
+    issued = _cwa_tide_timestamp(r['Sent'])
+    trace['issued_at_utc'] = issued.isoformat()
+    if not start - dt.timedelta(hours=36) <= issued < start:
+        return None
+    trace['stage'] = 'resource'
+    eligible = []
+    for resource in _cwa_json_objects(r, 'Resources', 'Resource'):
+        locations = [x for x in _cwa_json_objects(resource, 'Data', 'TideForecasts', 'Location') if str(x.get('LocationId')) == '65000100']
+        if not locations:
+            continue
+        metadata = _cwa_json_one(resource, 'Metadata')
+        trace['metadata_fields'] = sorted((k for k in metadata if re.fullmatch('[A-Za-z][A-Za-z0-9_]{0,60}', k)))
+        trace['stage'] = 'temporal'
+        temporal = _cwa_json_one(metadata, 'Temporal')
+        vs = _cwa_tide_timestamp(temporal['StartTime'])
+        ve = _cwa_tide_timestamp(temporal['EndTime'])
+        trace['valid_start_utc'] = vs.isoformat()
+        trace['valid_end_utc'] = ve.isoformat()
+        if not vs <= start < end <= ve:
+            continue
+        trace['stage'] = 'units'
+        elements = _cwa_json_objects(metadata, 'WeatherElements', 'WeatherElement')
+        units = [x['Units'] for x in elements if x.get('TagName') == 'TideHeights']
+        trace['tide_units'] = units if all((isinstance(x, str) and len(x) < 10 for x in units)) else []
+        if units != ['cm']:
+            continue
+        eligible.extend(((x, vs, ve) for x in locations))
+    trace['eligible_resource_locations'] = len(eligible)
+    if len(eligible) != 1:
+        return None
+    loc, vs, ve = eligible[0]
+    trace['stage'] = 'daily'
+    compact_days = []
+    tz = ZoneInfo('Asia/Taipei')
+    day = start.astimezone(tz).date()
+    last = (end - dt.timedelta(microseconds=1)).astimezone(tz).date()
+    required = set()
+    while day <= last:
+        required.add(day)
+        day += dt.timedelta(days=1)
+    first_neighbor = min(required) - dt.timedelta(days=1)
+    last_neighbor = max(required) + dt.timedelta(days=1)
+    seen_days = set()
+    out = {}
+    for daily in _cwa_json_objects(loc, 'TimePeriods', 'Daily'):
+        date = dt.date.fromisoformat(daily['Date'])
+        if not first_neighbor <= date <= last_neighbor:
+            continue
+        times = _cwa_json_repeat(daily['Time'])
+        if date in seen_days or not times:
+            return None
+        seen_days.add(date)
+        compact_times = []
+        for event in times:
+            when = _cwa_tide_timestamp(event['DateTime'])
+            if when.astimezone(tz).date() != date:
+                return None
+            if not vs <= when < ve:
+                continue
+            kind = {'滿潮': 'high', '乾潮': 'low'}.get(event['Tide'])
+            if kind is None:
+                return None
+            heights = _cwa_json_one(event, 'TideHeights')
+            row = {'time': when.isoformat(), 'kind': kind, **{k: _cwa_json_integer(heights[v]) for k, v in CWA_TIDE_DATUM_FIELDS.items()}}
+            if when in out:
+                return None
+            out[when] = row
+            compact_times.append({'DateTime': when.isoformat(), 'Tide': event['Tide'], 'TideHeights': {v: row[k] for k, v in CWA_TIDE_DATUM_FIELDS.items()}})
+        if compact_times:
+            compact_days.append({'Date': date.isoformat(), 'Time': compact_times})
+    trace['seen_days'] = sorted((x.isoformat() for x in seen_days))
+    if not required <= seen_days:
+        return None
+    trace['stage'] = 'bracket'
+    events = _qualified_tamsui_window(out.values(), start, end)
+    if events is None:
+        return None
+    compact = {'cwaopendata': {'Dataid': 'F-A0021-001', 'Status': 'Actual', 'MsgType': 'Issue', 'Scope': 'Public', 'Sent': issued.isoformat(), 'Resources': {'Resource': {'Metadata': {'Temporal': {'StartTime': vs.isoformat(), 'EndTime': ve.isoformat()}, 'WeatherElements': {'WeatherElement': {'TagName': 'TideHeights', 'Units': 'cm'}}}, 'Data': {'TideForecasts': {'Location': {'LocationId': CWA_TAMSUI_LOCATION_ID, 'TimePeriods': {'Daily': compact_days}}}}}}}}
+    return (events, compact)
+
+
+CWA_TIDE_PUBLIC_SOURCE = 'cwa/tide_public_catalog'
+
+
+def cwa_public_tide_events(source, start, end):
+    if not isinstance(source, dict) or source.get('ok') is not True:
+        return None
+    try:
+        result = _public_tide_qualified(source['response'], start, end, {})
+        return result[0] if result is not None else None
+    except (ValueError, TypeError, KeyError, AttributeError, OverflowError, RecursionError):
+        return None
+
+
+def _public_tide_source():
+    return {'url': CWA_TIDE_CATALOG_URL, 'method': 'GET', 'ok': False, 'http_status': None,
+            'fetched_at_utc': iso_now(), 'response': None, 'error': None,
+            'issued_at_utc': None, 'model_initialized_at_utc': None}
+
+
+def _request_cwa_public_tide_inline(start, end):
+    source = _public_tide_source()
+    if dt.datetime.now(UTC) >= start:
+        source['error'] = {'code': 'CWA_TIDE_EDITION_CLOSED'}
+        return source
+    stage = 'catalog'
+    try:
+        body, status, host = _retrieve_cwa_public(CWA_TIDE_CATALOG_URL, 3*1024*1024)
+        source.update(catalog_http_status=status, catalog_sha256=hashlib.sha256(body).hexdigest())
+        stage = 'select'
+        resource = select_cwa_tide_catalog(body.decode('utf-8'))
+        stage = 'file'
+        body, status, host = _retrieve_cwa_public(resource, 32*1024*1024)
+        source.update(http_status=status, upstream_bytes=len(body),
+                      upstream_sha256=hashlib.sha256(body).hexdigest(), upstream_host=host)
+        stage = 'qualify'
+        result = _public_tide_qualified(json.loads(body, object_pairs_hook=_cwa_json_pairs), start, end, {})
+        if result is None:
+            source['error'] = {'code': 'CWA_TIDE_PUBLIC_UNQUALIFIED'}
+        elif dt.datetime.now(UTC) >= start:
+            source['error'] = {'code': 'CWA_TIDE_EDITION_CLOSED'}
+        else:
+            _, compact = result
+            source.update(ok=True, response=compact,
+                response_completed_at_utc=iso_now(),
+                issued_at_utc=_cwa_tide_timestamp(compact['cwaopendata']['Sent']).isoformat())
+    except urllib.error.HTTPError as exc:
+        source.update(http_status=exc.code, error={'code': 'CWA_TIDE_PUBLIC_HTTP', 'stage':stage})
+        exc.close()
+    except (ValueError, TypeError, KeyError, AttributeError, OverflowError, RecursionError, OSError, HTTPException):
+        source['error'] = {'code': 'CWA_TIDE_PUBLIC_TRANSFER_OR_JSON', 'stage': stage}
+    return source
+
+
+def request_cwa_public_tide(start, end):
+    """One bounded low-volume catalog fallback; never send CWA_API_KEY."""
+    import subprocess
+    safe = _public_tide_source()
+    budget = min(35.0, (start-dt.datetime.now(UTC)).total_seconds())
+    if budget <= 0:
+        safe['error'] = {'code': 'CWA_TIDE_EDITION_CLOSED'}
+        return safe
+    env = {k: os.environ[k] for k in ('HTTPS_PROXY', 'https_proxy', 'HTTP_PROXY',
+           'http_proxy', 'NO_PROXY', 'no_proxy', 'SSL_CERT_FILE', 'SSL_CERT_DIR') if k in os.environ}
+    try:
+        completed = subprocess.run(
+            [sys.executable, str(Path(__file__).resolve()), '--cwa-public-tide-worker'],
+            input=json.dumps([start.isoformat(), end.isoformat()]),
+            text=True, encoding='utf-8', env=env, stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL, check=True, timeout=budget)
+        outcome = json.loads(completed.stdout)
+        if dt.datetime.now(UTC) >= start:
+            safe['error'] = {'code': 'CWA_TIDE_EDITION_CLOSED'}
+            return safe
+        if not isinstance(outcome, dict) or outcome.get('url') != CWA_TIDE_CATALOG_URL:
+            raise ValueError('invalid isolated public tide result')
+        return outcome
+    except subprocess.TimeoutExpired:
+        safe['error'] = {'code': 'CWA_TIDE_PUBLIC_WALL_DEADLINE'}
+    except (subprocess.SubprocessError, OSError, ValueError):
+        safe['error'] = {'code': 'CWA_TIDE_PUBLIC_WORKER_FAILED'}
+    return safe
+
+
+def _cwa_public_tide_worker():
+    start, end = json.load(sys.stdin)
+    result = _request_cwa_public_tide_inline(dt.datetime.fromisoformat(start), dt.datetime.fromisoformat(end))
+    print(json.dumps(result, ensure_ascii=True), flush=True)
+    return 0
+
+
+def next_tide_source(completed_name, sources, has_authenticated, start, end):
+    """Start at most one alternative, in strict HTML/XML/public JSON order."""
+    if completed_name == 'cwa/tamsui_tides':
+        if cwa_tides(sources[completed_name], start, end)['ready']:
+            return None
+        return 'cwa/tide_api' if has_authenticated else CWA_TIDE_PUBLIC_SOURCE
+    if completed_name == 'cwa/tide_api' and cwa_tide_datastore(sources[completed_name], start, end) is None:
+        return CWA_TIDE_PUBLIC_SOURCE
+    return None
+
+
+def replaced_tide_source(name, selected):
+    return (selected in ('cwa/tide_api', CWA_TIDE_PUBLIC_SOURCE) and name == 'cwa/tamsui_tides'
+            or selected == CWA_TIDE_PUBLIC_SOURCE and name == 'cwa/tide_api')
+
+
+def tamsui_extrema(sources, start, end):
+    result = cwa_tides(sources.get('cwa/tamsui_tides') or {'ok': False}, start, end)
+    result['event_source'] = 'cwa/tamsui_tides' if result['ready'] else None
+    if not result['ready']:
+        events = cwa_tide_datastore(sources.get('cwa/tide_api'), start, end)
+        if events is not None:
+            result.update(events=events, ready=True, event_source='cwa/tide_api',
+                          note='CWA Tamsui town forecast provides high/low events; hourly station 1102 remains reference only.')
+    if not result['ready']:
+        events = cwa_public_tide_events(sources.get(CWA_TIDE_PUBLIC_SOURCE), start, end)
+        if events is not None:
+            result.update(events=events, ready=True, event_source=CWA_TIDE_PUBLIC_SOURCE,
+                          note='CWA public catalog issued Tamsui JSON; hourly station 1102 remains reference only.')
+    return result
 
 
 def all_city_hourly_tides_ready(cities):
@@ -1103,11 +1783,11 @@ def build_jobs(day):
         jobs[f'hko/tide_extremes_{offset}'] = ('https://data.weather.gov.hk/weatherAPI/opendata/opendata.php', {
             'dataType': 'HLT', 'station': 'QUB', 'year': date.year,
             'month': date.month, 'day': date.day, 'rformat': 'json'}, False)
+    jobs[CWA_TIDE_PUBLIC_SOURCE] = (CWA_TIDE_CATALOG_URL, None, 'CWA_TIDE_PUBLIC_JSON')
     token = os.getenv('CWA_API_KEY')
     if token:
         # This URL is redacted before serialization, including failed attempts.
-        jobs['cwa/tide_api'] = ('https://opendata.cwa.gov.tw/api/v1/rest/datastore/F-A0021-001',
-                                {'Authorization': token, 'format': 'JSON', 'LocationName': '新北市淡水區'}, False)
+        jobs['cwa/tide_api'] = (CWA_TIDE_FILE_URL, {'Authorization': token}, 'CWA_TIDE_XML')
         # Official municipality warning product: W-C0033-001.  Keep the
         # existing public JS as an independent fallback when the API fails.
         jobs['cwa/official_warning_api'] = (
@@ -1167,6 +1847,7 @@ def collect(day, out, *, local_commit=None):
             'quality': {'ready': False, 'core_24h_ready': False, 'air_24h_ready': False,
                         'chart_320h_ready': False, 'reasons': []}}
     jobs = build_jobs(day)
+    tide_fallback = jobs.get('cwa/tide_api')
     cooldown = RateLimitCooldown()
     with (tempfile.TemporaryDirectory(prefix='weather-coastal-') as coastal_cache,
           futures.ThreadPoolExecutor(max_workers=8) as pool,
@@ -1181,6 +1862,12 @@ def collect(day, out, *, local_commit=None):
 
         def submit_source(name, spec, executor, managed=False):
             url, params, kind = spec
+            if kind == 'CWA_TIDE_PUBLIC_JSON':
+                pending[executor.submit(request_cwa_public_tide, start, end)] = name
+                return
+            if kind == 'CWA_TIDE_XML':
+                pending[executor.submit(request_cwa_tide_file, params['Authorization'], start, end)] = name
+                return
             if kind == 'HKO_PNG':
                 # Never write source images into the public output or CI artifact.
                 private = os.getenv('WEATHER_PRIVATE_HKO_DIR')
@@ -1214,6 +1901,8 @@ def collect(day, out, *, local_commit=None):
                 forecast_pending.add(job)
 
         for name, spec in jobs.items():
+            if name in ('cwa/tide_api', CWA_TIDE_PUBLIC_SOURCE):
+                continue  # Defer the full file until the public table proves unusable.
             phase = collection_job_priority((name, spec))
             if phase:
                 forecast_phases[phase].append((name, spec))
@@ -1251,7 +1940,7 @@ def collect(day, out, *, local_commit=None):
                 except Exception as exc:
                     source = {'ok': False, 'http_status': None, 'response': None,
                               'url': jobs[name][0], 'fetched_at_utc': iso_now(),
-                              'error': {'code': 'ADAPTER_EXCEPTION', 'message': str(exc)[:300]}}
+                              'error': {'code': 'ADAPTER_EXCEPTION', 'message': type(exc).__name__ if name in ('cwa/tide_api', CWA_TIDE_PUBLIC_SOURCE) else str(exc)[:300]}}
                 if name.endswith('/weathernext3'):
                     from weathernext import sanitize_source
                     # Never feed an untrusted optional payload into another
@@ -1263,7 +1952,10 @@ def collect(day, out, *, local_commit=None):
                     if name == CWA_PUBLIC_MUNICIPAL_SOURCE:
                         max_age = CWA_PUBLIC_MUNICIPAL_MAX_AGE_HOURS
                     root['sources'][name] = (source if jobs[name][2] == 'HKO_PNG' else
-                        source_freshness(source, now, max_age))
+                        source_freshness(source, now, max_age, source_name=name))
+                next_tide = next_tide_source(name, root['sources'], tide_fallback is not None, start, end)
+                if next_tide:
+                    submit_source(next_tide, jobs[next_tide], pool)
                 print(json.dumps({'source': name, 'http': source.get('http_status'),
                                   'ok': source['ok'], 'freshness': source.get('freshness'),
                                   'error_code': (source.get('error') or {}).get('code'),
@@ -1488,7 +2180,7 @@ def collect(day, out, *, local_commit=None):
             city['astronomical_tide']['ready'] = len(city['astronomical_tide']['time']) == 24
             city['astronomical_tide']['official_extrema_rows'] = [root['sources'][f'hko/tide_extremes_{offset}'].get('response') for offset in (0, 1)]
         else:
-            city['astronomical_tide'] = cwa_tides(root['sources']['cwa/tamsui_tides'], start, end)
+            city['astronomical_tide'] = tamsui_extrema(root['sources'], start, end)
             station = root['sources']['cwa/tamsui_hourly_tide'].get('response')
             rows = station.get('chart_data', []) if isinstance(station, dict) else []
             hourly = []
@@ -1556,7 +2248,10 @@ def collect(day, out, *, local_commit=None):
         'Regional 3x3 sample grids provide actual 384h mean/spread guidance; official cyclone tracks and warnings must be combined with the grid at 06:00. The grid alone is not complete spatial cyclone coverage.',
     ]
     q['weathernext3'] = {name: c['weathernext3']['status'] for name, c in root['cities'].items()}
+    selected_tide = root['cities'][CITIES['taipei'][0]]['astronomical_tide'].get('event_source')
     for name, source in root['sources'].items():
+        if replaced_tide_source(name, selected_tide):
+            continue  # preserve attempt status, but do not fail solely on a displaced fallback
         if name.endswith('/weathernext3') or name == CWA_PUBLIC_MUNICIPAL_SOURCE:
             continue  # separately logged, nonblocking supplemental sources
         if name.startswith(IFS_CYCLONE_PREFIX):
@@ -1564,7 +2259,11 @@ def collect(day, out, *, local_commit=None):
                 q['reasons'].append(f'{name}: {source["status"]} ({source.get("http_status")})')
         elif not source['ok']:
             q['reasons'].append(f'{name}: request failed ({source.get("http_status")})')
-        elif source.get('freshness', {}).get('status') == 'stale':
+        elif (name not in ('cwa/tide_api', CWA_TIDE_PUBLIC_SOURCE)
+              and source.get('freshness', {}).get('status') == 'stale'):
+            # The tide fallback has its own report-window issuance gate.
+            # Its collection-relative timestamp is provenance, not a new
+            # failure when the public table already supplies the edition.
             q['reasons'].append(f'{name}: stale source timestamp; not current evidence')
     for gate in ('core_24h_ready', 'air_24h_ready', 'chart_320h_ready', 'official_tides_ready', 'all_city_hourly_tides_ready', 'solar_3day_ready', 'coastal_surge_24h_ready', 'snow_probability_inputs_ready', 'regional_384h_sample_inputs_ready'):
         if not q[gate]:
@@ -1655,4 +2354,5 @@ def main():
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    sys.exit(_cwa_tide_file_worker() if sys.argv[1:] == ['--cwa-tide-file-worker'] else
+             _cwa_public_tide_worker() if sys.argv[1:] == ['--cwa-public-tide-worker'] else main())
